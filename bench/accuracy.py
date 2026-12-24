@@ -36,11 +36,8 @@ def file_id(path):
 
 
 def alone(book):
-    """A folder holding just this workbook."""
-    f = books.Folder.__new__(books.Folder)
-    book.period = "x"
-    f.series, f.skipped, f._python, f.path = {book.series: {"x": book}}, [], {}, book.path.parent
-    return f
+    """A folder holding one workbook."""
+    return books.Folder.of(book)
 
 
 def words(book):

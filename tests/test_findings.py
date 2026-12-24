@@ -100,6 +100,11 @@ def test_typed_totals_with_blank_rows_and_percentages():
     assert where(f) == ["C8"]
 
 
+def test_typed_total_of_the_last_block_only():
+    rows = [["Sales", 50, 60, 70, 80], ["Corporate:", None, None, None, 0], ["Allocated", 5, 6, 7, 8], ["Direct", 1, 2, 3, 4], ["Total corporate", 6, 8, 10, 12]]
+    assert not found({"S": table(["Item", "North", "South", "West", "East"], rows, 3)}, "wrong_total")
+
+
 def test_check_row():
     def sheet(*values):
         return {"S": {"A5": "Check", **{f"{'BCDEFG'[i]}5": (f"={'BCDEFG'[i]}3-{'BCDEFG'[i]}4", v) for i, v in enumerate(values)}}}
@@ -138,6 +143,7 @@ def test_date_stored_as_text():
     f, = found({"Ledger": ledger(B9="13/01/2025")}, "text_date")
     assert where(f) == ["B9"]
     assert not found({"Ledger": ledger(B9="to be agreed")}, "text_date")
+    assert not found({"Ledger": ledger(B9="summer 2002")}, "text_date")
 
 
 def test_name_typed_two_ways_in_one_list():
@@ -254,7 +260,7 @@ def test_decimal_point_in_the_wrong_place():
     assert not found({"S": table(["Shift", "Date", "Hours"], rows)}, "size_slip")
     rows[9][2] = 75
     f, = found({"S": table(["Shift", "Date", "Hours"], rows)}, "size_slip")
-    assert where(f) == ["C11"] and "7.5 would fit" in f.detail
+    assert where(f) == ["C11"] and "decimal point" in f.detail
     wide = [[f"Deal {i}", dt.datetime(2025, 1, 1 + i % 28), 100 * 1.4 ** i] for i in range(20)]
     assert not found({"S": table(["Deal", "Date", "Value"], wide)}, "size_slip")  # figures of every size
 
@@ -338,3 +344,291 @@ def test_bench_split_and_draw():
     assert first == again and max(Counter(f["group"] for f in first).values()) == 2
     low, high = accuracy.wilson(5, 10)
     assert low == pytest.approx(0.237, abs=0.001) and high == pytest.approx(0.763, abs=0.001)
+
+
+# ---- figures pasted between files ----
+
+NAMES = ["Alta", "Bravo", "Coral", "Delta", "Ember", "Fjord", "Grove", "Haven"]
+
+
+def pair(pasted, names=NAMES, source=None, head="Received", source_head="Received", sheet="Data"):
+    """A workbook that calculates eight figures by name, and one where the figures are typed."""
+    amounts = source or [120.5, 64, 87.25, 240, 33.5, 51, 402, 18.75]
+    made = book({"Summary": table(["Name", "Lines", source_head], [[n, i + 1, (f"=SUMIFS(X:X,Y:Y,A{i + 2})", v)] for i, (n, v) in enumerate(zip(NAMES, amounts))])}, series="orders")
+    return [made, book({sheet: table(["Name", head], [[n, v] for n, v in zip(names, pasted)])}, series="stock")]
+
+
+RIGHT = dict(zip(NAMES, [120.5, 64, 87.25, 240, 33.5, 51, 402, 18.75]))
+
+
+def test_paste_in_another_order_is_fine_when_each_name_has_its_figure():
+    names = NAMES[::-1]
+    got = found(pair([RIGHT[n] for n in names], names))
+    assert [f.kind for f in got] == ["manual_copy"]
+
+
+def test_paste_with_one_other_figure():
+    right = list(RIGHT.values())
+    f, = found(pair([*right[:3], 204, *right[4:]]), "stale_copy")
+    assert where(f) == ["B5", "C5"] and f.fixes[0][-1] == ("copy", "orders", "Summary", 5, 3)
+
+
+def test_paste_that_ignores_the_order_of_the_names():
+    names = [*NAMES[:4], "Haven", *NAMES[4:7]]  # the figures were pasted in the order of the source
+    f, = found(pair(list(RIGHT.values()), names), "wrong_rows")
+    assert where(f)[:4] == ["B6", "B7", "B8", "B9"]
+    assert {fix[3]: fix[-1][3] for fix in f.fixes} == {6: 9, 7: 6, 8: 7, 9: 8}  # each name gets the figure of its own row
+    assert not found(pair(list(RIGHT.values()), names), "stale_copy")
+
+
+def test_two_figures_that_changed_places():
+    right = list(RIGHT.values())
+    f, = found(pair([right[1], right[0], *right[2:]]), "wrong_rows")
+    assert where(f)[:2] == ["B2", "B3"]
+
+
+def test_equal_figures_beside_other_names_are_a_coincidence():
+    assert not found(pair(list(RIGHT.values()), [f"Machine {n}" for n in "ABCDEFGH"]))
+
+
+def test_figures_of_another_month_are_not_the_source():
+    assert found(pair(list(RIGHT.values()), head="Mar", source_head="Mar"), "manual_copy")
+    assert not found(pair(list(RIGHT.values()), head="Mar", source_head="Feb"), "manual_copy")
+    assert not found(pair(list(RIGHT.values()), source_head="Feb", sheet="Mar"), "manual_copy")
+
+
+def test_rounded_paste_is_the_same_figure():
+    exact = [120.5012, 64.0031, 87.2484, 240.0001, 33.5, 51, 402, 18.7512]
+    assert [f.kind for f in found(pair(list(RIGHT.values()), source=exact))] == ["manual_copy"]
+
+
+# ---- the same thing? ----
+
+def test_a_balance_and_a_count_beside_one_name():
+    def files(head, formula, value):
+        return [book({"By customer": table(["Customer", "Outstanding"], [[n, (f"=SUMIFS(L!H:H,L!A:A,A{i})", 50.5 + i)] for i, n in enumerate(NAMES, 2)])}, "2025-03", "debtors"),
+                book({"Customers": table(["Customer", head], [[n, (formula.format(i), value + i)] for i, n in enumerate(NAMES, 2)])}, "2025-03", "sales")]
+    assert not found(files("Lines", "=COUNTIFS(S!A:A,A{})", 1), "two_definitions")
+    assert not found(files("Net sales", "=SUMIFS(S!C:C,S!A:A,A{})", 900), "two_definitions")
+    f, = found(files("Outstanding", "=SUMIFS(S!C:C,S!A:A,A{})", 900), "two_definitions")  # one finding for the eight names
+    assert len(f.cells) == 16
+
+
+def stock(*extra):
+    rows = [[f"{NAMES[i % 8]} Ltd", i + 0.5] for i in range(30)]
+    return book({"Orders": table(["Supplier", "Amount"], [*rows, *extra])}, series="orders")
+
+
+@pytest.mark.parametrize("sheet, title", [("Suppliers old", None), ("Suppliers", "Do not use, see the new list")])
+def test_a_list_marked_as_old_is_not_the_master(sheet, title):
+    rows = [[f"{n} Ltd", "Net 30"] for n in NAMES]
+    now = book({"Suppliers": table(["Supplier", "Terms"], rows)}, series="suppliers")
+    assert found([stock(["Zenith Paper", 5]), now], "not_in_list")
+    old = book({sheet: {**table(["Supplier", "Terms"], rows, 3), **({"A1": title} if title else {})}}, series="suppliers")
+    assert not found([stock(["Zenith Paper", 5]), old], "not_in_list")
+
+
+def test_totals_headings_and_other_spellings_are_not_missing_names():
+    master = book({"Suppliers": table(["Supplier", "Terms"], [*([f"{n} Ltd", "Net 30"] for n in NAMES), ["Dr Mina Okonjo", "Net 30"]])}, series="suppliers")
+    rows = [[f"{n} Ltd", 4.5] for n in NAMES] + [["All, hours", ("=B9/60", 1)], [None], ["Date", "Reason"], ["Recount", 3]]
+    assert not found([book({"By supplier": table(["Supplier", "Amount"], rows)}, series="report"), master], "not_in_list")
+    assert not found([stock(["Okonjo, M.", 5]), master], "not_in_list")
+
+
+def test_the_same_number_buried_on_four_sheets_is_one_remark():
+    sheet = {f"C{r}": (f"=A{r}*0.35", 1) for r in range(2, 10)}
+    f, = found({f"Q{i}": sheet for i in range(1, 5)}, "buried_number")
+    assert len(f.cells) == 4 and "Q2, Q3, Q4" in f.detail
+
+
+def test_month_heading_between_dates_is_not_a_date_as_text():
+    rows = [[dt.datetime(2025, 1 + i // 15, 1 + i % 15), f"Payment {i}", 10.5 + i] for i in range(30)]
+    rows.insert(15, ["February 2025", None, None])
+    assert not found({"S": table(["Date", "Details", "Amount"], rows)}, "text_date")
+
+
+def test_figure_to_date_that_stands_still():
+    def file(period, bump, head):
+        return book({"P&L": table(["Item", head, "Now"], [[n, 1234.5 + i + (0 if n == "Ember" else bump), 2345.5 + i + bump] for i, n in enumerate(NAMES)])}, period, "report")
+    assert found([file("2025-01", 0, "Actual"), file("2025-02", 7, "Actual")], "not_updated")
+    assert not found([file("2025-01", 0, "Actual to date"), file("2025-02", 7, "Actual to date")], "not_updated")
+
+
+def test_a_count_cannot_have_a_decimal_point():
+    rows = [[f"Batch {i}", dt.datetime(2025, 1, 1 + i), [1, 2, 3, 5][i % 4]] for i in range(24)]
+    rows[9][2] = 125
+    assert not found({"S": table(["Batch", "Date", "Defects"], rows)}, "size_slip")
+
+
+def test_two_cells_on_a_line_with_the_same_other_formula():
+    cells = {f"{c}9": (f"={c}3-{c}7", 1) for c in "BCEFHI"} | {f"{c}9": (f"={c}3+{c}7", 1) for c in "DG"}
+    assert not found({"S": {"A9": "Surplus", **cells}}, "odd_formula")
+
+
+def test_average_among_sums_gets_no_correction():
+    rows = {f"{c}{r}": 0.5 + r for c in "BCDEFG" for r in range(2, 7)}
+    sums = {f"{c}7": (f"=SUM({c}2:{c}6)", 1) for c in "BCEFG"}
+    f, = found({"S": {"A7": "Group", **rows, **sums, "D7": ("=AVERAGE(D2:D6)", 1)}}, "odd_formula")
+    assert not f.fixes
+
+
+# ---- lists ----
+
+def invoice_lines(n=24, price=None):
+    prices = {"Alta": 12.5, "Bravo": 8, "Coral": 31.25, "Delta": 4.75}
+    rows = []
+    for i in range(n):
+        code, qty = NAMES[i % 4], 2 + i % 5
+        each = (price or {}).get(i, prices[code])
+        rows.append([dt.datetime(2025, 3, 1 + i), code, qty, each, (f"=C{i + 2}*D{i + 2}", qty * each)])
+    return rows, book({"Prices": table(["Code", "Price"], [[c, p] for c, p in prices.items()])}, series="price list")
+
+
+LINES = ["Date", "Code", "Qty", "Price", "Net"]
+
+
+def test_typed_number_between_calculated_rows():
+    rows, _ = invoice_lines()
+    rows.insert(12, [None])  # a gap, as weekly blocks have
+    assert not found({"S": table(LINES, rows)}, "typed_over")
+    rows[6][4] = 999
+    f, = found({"S": table(LINES, rows)}, "typed_over")
+    assert where(f) == ["E8"] and f.fixes[0][-1] == "=C8*D8"
+
+
+def test_price_that_is_not_the_one_on_the_list():
+    rows, prices = invoice_lines()
+    assert not found([book({"S": table(LINES, rows)}), prices], "list_differs")
+    rows, prices = invoice_lines(price={5: 80})
+    f, = found([book({"S": table(LINES, rows)}), prices], "list_differs")
+    assert where(f) == ["D7", "B3"] and not f.fixes
+    noted = {**table(LINES, rows), "F1": "Remarks", "F7": "Surcharge agreed"}
+    assert not found([book({"S": noted}), prices], "list_differs")
+
+
+def test_lookup_that_takes_another_column():
+    cells = {f"D{r}": (f"=VLOOKUP(A{r},Items!$A$2:$F$9,4,FALSE)", 5) for r in range(2, 12)}
+    items = table(["Item", "Name", "Unit", "Price", "Minimum"], [[f"I{i}", n, "kg", 2.5 + i, 20] for i, n in enumerate(NAMES)])
+    base = {**{f"A{r}": f"I{r % 8}" for r in range(2, 12)}, "A1": "Item", "D1": "Price"}
+    assert not found({"S": {**base, **cells}, "Items": items}, "odd_formula")
+    f, = found({"S": {**base, **cells, "D6": ("=VLOOKUP(A6,Items!$A$2:$F$9,5,FALSE)", 20)}, "Items": items}, "odd_formula")
+    assert where(f) == ["D6"] and f.fixes[0][-1] == "=VLOOKUP(A6,Items!$A$2:$F$9,4,FALSE)"
+
+
+def test_summary_cell_that_reads_the_sheet_of_another_column():
+    def sheets(wrong):
+        cells = {f"{c}{r}": (f"=SUMIFS({q}!E:E,{q}!C:C,$A{r})", 1) for c, q in zip("BCDE", ["Qa", "Qb", "Qc", "Qd"]) for r in range(2, 6)}
+        return {"Summary": {**table(["Type", "Qa", "Qb", "Qc", "Qd"], [[n] for n in NAMES[:4]]), **cells, **wrong}, **{q: {"A1": "x"} for q in ("Qa", "Qb", "Qc", "Qd")}}
+    assert not found(sheets({}), "odd_formula")
+    f, = found(sheets({"C4": ("=SUMIFS(Qa!E:E,Qa!C:C,$A4)", 1)}), "odd_formula")
+    assert where(f) == ["C4"] and "Qb" in f.fixes[0][-1]
+
+
+def test_total_that_misses_the_fifth_week():
+    rows = [[n, 8, 7, 8, 6, 5, (f"=SUM(B{i}:E{i})", 29)] for i, n in enumerate(NAMES, 2)]
+    f, = found({"S": table(["Name", "week_1", "week_2", "week_3", "week_4", "week_5", "hours"], rows)}, "short_total")
+    assert len(f.cells) == 8 and f.fixes[0][-1] == "=SUM(B2:F2)"
+    assert not found({"S": table(["Name", "week_1", "week_2", "week_3", "week_4", "rate", "hours"], rows)}, "short_total")
+
+
+def blocks(late=None):
+    cells, r = {"A1": "Item", "B1": "Material", "C1": "Cost"}, 3
+    for i in range(5):
+        cells |= {f"B{r + k}": NAMES[k] for k in range(3)} | {f"C{r + k}": 2.5 + i + k for k in range(3)}
+        cells |= {f"A{r + 3}": f"Material {i}", f"C{r + 3}": (f"=SUM(C{r + (i == late)}:C{r + 2})", 1)}
+        r += 5
+    return {"S": cells}
+
+
+def test_subtotal_that_starts_a_row_too_late():
+    assert not found(blocks(), "short_total")
+    f, = found(blocks(late=2), "short_total")
+    assert where(f) == ["C16"] and f.fixes[0][-1] == "=SUM(C13:C15)"
+
+
+def test_lookup_range_that_stops_above_the_name():
+    def sheets(end):
+        rows = [[f"C{i}", NAMES[i % 8], (f"=IFERROR(VLOOKUP(B{i + 2},Rates!$A$2:$B${end},2,FALSE),0)", 0)] for i in range(16)]
+        return {"Claims": table(["Claim", "Insurer", "Cover"], rows), "Rates": table(["Insurer", "Cover"], [[n, 0.5 + i / 100] for i, n in enumerate(NAMES)])}
+    assert not found(sheets(9), "short_range")
+    f, = found(sheets(8), "short_range")
+    assert where(f) == ["C9", "C17"] and "row 9" in f.detail
+
+
+def test_day_that_no_period_counts():
+    def sheets(last):
+        orders = table(["Date", "Item", "Qty"], [[dt.datetime(2025, 7, 1) + dt.timedelta(2 * i), "Gloves", 3] for i in range(40)])
+        ask = '=SUMIFS(Orders!$C:$C,Orders!$A:$A,">="&DATE(2025,{},1),Orders!$A:$A,"<"&DATE(2025,{},{}))'
+        return {"Orders": orders, "By month": {"A2": "All", "B1": "July", "C1": "August", "B2": (ask.format(7, *last), 1), "C2": (ask.format(8, 9, 1), 1)}}
+    assert not found(sheets((8, 1)), "short_range")
+    f, = found(sheets((7, 31)), "short_range")
+    assert where(f) == ["B2"] and "31 Jul 2025" not in f.detail.split("and the next")[0]
+
+
+def test_list_without_numbers_holds_a_row_twice():
+    rows = [[dt.datetime(2025, 2, 1 + i), NAMES[i % 8], "One-off", 20 + 5 * i] for i in range(20)]
+    assert not found({"S": table(["Date", "Donor", "Type", "Amount"], rows)}, "repeated_row")
+    f, = found({"S": table(["Date", "Donor", "Type", "Amount"], [*rows, rows[7]])}, "repeated_row")
+    assert where(f) == ["A9", "A22"]
+    split = [[d, n, t, a + 1] for d, n, t, a in rows[:3]]  # the same gift in two parts, so equal parts are normal here
+    assert not found({"S": table(["Date", "Donor", "Type", "Amount"], [*rows, *split, rows[7]])}, "repeated_row")
+
+
+def test_entry_in_the_lists_of_two_months():
+    def month(m, first, *extra):
+        rows = [[f"A{first + i}", dt.datetime(2025, m, 1 + i), NAMES[i % 8], 20 + i] for i in range(24)]
+        return book({"Visits": table(["visit_id", "Date", "Name", "Fee"], [*rows, *extra])}, f"2025-0{m}", "visits")
+    assert not found([month(1, 100), month(2, 200)], "repeated_row")
+    f, = found([month(1, 100), month(2, 200, ["A107", dt.datetime(2025, 1, 8), "Haven", 27])], "repeated_row")
+    assert where(f) == ["A26", "A9"]
+    regulars = [month(1, 100), month(2, 100)]  # the same clients every month
+    assert not found(regulars, "repeated_row")
+
+
+def test_stop_that_runs_past_midnight():
+    def rows(late):
+        spans = [(dt.time(8, i), dt.time(9, i)) for i in range(20)]
+        spans[4] = (dt.time(23, 30), dt.time(0, 15)) if late else spans[4]
+        return [[dt.datetime(2025, 5, 1 + i), a, z, (f"=(C{i + 2}-B{i + 2})*1440", (z.hour - a.hour) * 60 + z.minute - a.minute)] for i, (a, z) in enumerate(spans)]
+    assert not found({"S": table(["Date", "From", "To", "Minutes"], rows(False))}, "negative_time")
+    f, = found({"S": table(["Date", "From", "To", "Minutes"], rows(True))}, "negative_time")
+    assert where(f)[0] == "D6" and "midnight" in f.detail
+
+
+def test_date_with_the_year_of_last_time():
+    rows = [[dt.datetime(2024, 10, 1) + dt.timedelta(3 * i), NAMES[i % 8], 9.5 + i] for i in range(28)]
+    assert not found({"S": table(["Date", "Donor", "Amount"], rows)}, "odd_date")
+    rows[12][0] = rows[12][0].replace(year=2023)
+    f, = found({"S": table(["Date", "Donor", "Amount"], rows)}, "odd_date")
+    assert where(f) == ["A14"]
+    leases = [[f"Unit {i}", dt.datetime(2001, 1 + i % 6, 8)] for i in range(20)]  # in no order, so an outlier may well be right
+    leases[7][1] = dt.datetime(2002, 5, 8)
+    assert not found({"S": table(["Unit", "Ends"], leases)}, "odd_date")
+
+
+def test_age_group_turned_into_a_date():
+    rows = [[f"Session {i}", ["12-16", "16-25", "5-11", "60-75"][i % 4], 4 + i] for i in range(16)]
+    assert not found({"S": table(["Session", "Age group", "People"], rows)}, "turned_date")
+    rows[6][1] = dt.datetime(2024, 11, 5)
+    f, = found({"S": table(["Session", "Age group", "People"], rows)}, "turned_date")
+    assert where(f) == ["B8"]
+
+
+@pytest.mark.parametrize("label, odd", [("Refunds", True), ("Net change", False), ("Total non-operating income (expenses)", False)])
+def test_one_sign_against_the_line(label, odd):
+    months_ = ["January", "February", "March", "April", "May", "June", "July"]
+    got = found({"S": table(["Line", *months_], [["Sales", *[900.5 + i for i in range(7)]], [label, 190, 210, -420, 95, 125, 265, 180]])}, "sign_slip")
+    assert [where(f) for f in got] == ([["D3"]] if odd else [])
+
+
+@pytest.mark.parametrize("weeks, odd", [(["W23", "W24", "W24", "W26", "W27"], True), (["W23", "W24", "W25", "W26"], False), (["W23", "W23", "W24", "W24"], False)])
+def test_week_listed_twice(weeks, odd):
+    got = found({"S": table(["Week", "Good"], [[w, 10 + i] for i, w in enumerate(weeks)])}, "repeated_period")
+    assert [where(f) for f in got] == ([["A4", "A3"]] if odd else [])
+
+
+def test_text_number_that_can_be_read_two_ways_gets_no_correction():
+    f, = found({"Ledger": ledger(D9="1,250", E40=("=SUM(D2:D31)", 1))}, "text_number")
+    assert not f.fixes
+    f, = found({"Ledger": ledger(D9="1,250.50", E40=("=SUM(D2:D31)", 1))}, "text_number")
+    assert f.fixes[0][-1] == "=1250.5"

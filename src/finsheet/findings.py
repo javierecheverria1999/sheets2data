@@ -1,226 +1,31 @@
 """Find problems and manual steps by comparing cells. No AI: every finding is a fact about named cells."""
 from __future__ import annotations
 
-import datetime as dt
 import re
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
 
-from . import runtime
 from .books import Folder, same
-from .connections import key, name_findings_data, shared_lists, siblings, typos
+from .connections import _alike, key, name_findings_data, shared_lists, siblings, typos
+from .findings_base import (_DOCUMENT, _GIVEN_BACK, _NOTE, _SUMMARY, _TOTAL, TITLES, WRONG, Finding, Handoff, _basis, _by_book, _calls, _cell, _code,  # noqa: F401
+                            _count, _date, _digits, _fmt, _head, _head_value, _heading, _keys, _note, _number, _reads, _same_kind, _sheet, _sheets, _source,
+                            _split_added, _translate, _typed_columns, _value, _walk, _would_be)
+from .findings_lists import CHECKS
+from .findings_pasted import _SO_FAR, _copies, _files_disagree, handoffs
 from .formula import Unsupported, a1, constants, refs, to_python
 from .mapper import normalise
-from .runtime import ERRORS, ExcelError, Run
-from .safe import Unsafe, compile_formula
-from .values import Unsure
-
-TITLES = {
-    "typed_over": "Formula replaced by a typed number",
-    "odd_formula": "Formula differs from its neighbours",
-    "short_total": "Total misses a row",
-    "counted_twice": "Total counts some rows twice",
-    "short_range": "Formula stops before the end of the list",
-    "wrong_total": "Typed total does not equal its parts",
-    "failed_check": "Check does not come to zero",
-    "text_number": "Number stored as text, so totals skip it",
-    "loose_lookup": "Lookup can return the wrong row",
-    "added_number": "Extra amount typed onto a formula",
-    "stale_copy": "Pasted figure no longer matches its source",
-    "manual_copy": "Figures copied by hand between files",
-    "two_definitions": "Same name, different numbers",
-    "name_mismatch": "Same thing, spelled differently",
-    "not_in_list": "Missing from the master list",
-    "buried_number": "Fixed number buried in a formula",
-    "error_cell": "Cell shows an error",
-    "broken_link": "Formula has lost what it pointed at",
-    "repeated_row": "Same row entered more than once",
-    "text_date": "Date stored as text",
-    "odd_date": "Date out of order",
-    "size_slip": "Number 10, 100 or 1,000 times too big or small",
-    "sign_slip": "Plus and minus mixed up",
-    "opening_gap": "Does not start where the last one ended",
-    "not_counted": "Row that no line of the summary picks up",
-    "big_jump": "Figure far from last time",
-    "not_updated": "Figure not changed since last time",
-    "files_disagree": "Two files give different figures",
-    "hidden_row": "Total includes a hidden row",
-    "unused_sheet": "Sheet nothing uses",
-}
-WRONG = {"typed_over", "odd_formula", "short_total", "counted_twice", "short_range", "wrong_total", "failed_check", "text_number", "loose_lookup",
-         "added_number", "stale_copy", "error_cell", "broken_link", "repeated_row", "text_date",
-         "odd_date", "size_slip", "sign_slip", "opening_gap", "not_counted", "big_jump", "not_updated", "files_disagree", "hidden_row"}  # these can make a figure wrong
-
-
-@dataclass
-class Finding:
-    kind: str
-    cells: list          # "file › Sheet!A1"
-    detail: str
-    fixes: list = field(default_factory=list)  # (series, period, sheet, row, col, formula text or ("copy", ...))
-    id: str = ""
-
-    @property
-    def title(self):
-        return TITLES[self.kind]
-
-
-@dataclass
-class Handoff:
-    """A block pasted every period from one file into another."""
-    src: tuple  # (series, sheet, row, col) of the first cell
-    dst: tuple
-    size: int   # rows
-
-
-def _translate(folder, book, sheet, src, dst):
-    """The formula at src, moved to dst as Excel's copy and paste would. None if that runs off the sheet, or for an array formula, which cannot be
-    copied cell by cell."""
-    from openpyxl.formula.translate import Translator, TranslatorError
-    if src in book.sheets[sheet].arrays:
-        return None
-    try:
-        return Translator(book.sheets[sheet].formulas[src], origin=a1(*src)).translate_formula(a1(*dst))
-    except TranslatorError:
-        return None
-
-
-def _fmt(v):
-    if hasattr(v, "strftime"):
-        return f"{v.day} {v.strftime('%b %Y')}"
-    if not _number(v):
-        return str(v)
-    return f"{v:.3g}" if 0 < abs(v) < 0.1 else f"{v:,.2f}".rstrip("0").rstrip(".")
-
-
-def _sheets(folder):
-    for series, versions in folder.series.items():
-        for period, b in versions.items():
-            for name, sh in b.sheets.items():
-                yield series, period, b, name, sh
-
-
-def _number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
-
-
-def _count(n, one, many=None):
-    return f"{n:,} {one if n == 1 else many or one + 's'}"
-
-
-def _walk(tree):
-    """Every part of a parsed formula."""
-    yield tree
-    for part in tree[1:]:
-        for t in part if isinstance(part, list) else [part] if isinstance(part, tuple) and part and isinstance(part[0], str) else []:
-            yield from _walk(t)
-
-
-def _value(b, name, r, c, tree):
-    """What this formula gives in this cell, from the figures saved in the file. None if it cannot be worked out."""
-    try:
-        if tree is None or any(t[1] for t in refs(tree)):
-            return None
-        fn = compile_formula(to_python(tree, r, c))
-    except (Unsupported, SyntaxError, Unsafe):
-        return None
-    run = Run({(b.series, s): sh.values for s, sh in b.sheets.items()}, [])  # every cell as saved, so only this formula is worked out
-    run.logic[b.series, name, r, c] = fn
-    v = run.value(b.series, name, r, c)
-    return None if isinstance(v, (ExcelError, Unsure)) else v
-
-
-def _source(folder, b, name, r, c):
-    """The formula written relative to its cell, so that copies of one formula look the same. None if it cannot be read."""
-    if not hasattr(folder, "sources_"):
-        folder.sources_ = {}
-    at = (b.name, name, r, c)
-    if at not in folder.sources_:
-        folder.sources_[at] = folder.python(b, name, r, c)[0]
-    return folder.sources_[at]
-
-
-def _would_be(folder, b, name, src, cell):
-    """What the formula at src would give if it were copied to this cell."""
-    moved = _translate(folder, b, name, src, cell)
-    return _value(b, name, *cell, folder.tree(moved, b)) if moved else None
-
-
-def _split_added(tree):
-    """A sum taken apart: (the formula without the plain numbers added to it, those numbers)."""
-    if tree[0] == "num":
-        return None, [tree[1]]
-    if tree[0] != "bin" or tree[1] not in "+-":
-        return tree, []
-    left, a = _split_added(tree[2])
-    right, b = _split_added(tree[3])
-    b = [-k for k in b] if tree[1] == "-" else b
-    if left is None or right is None:
-        return left or (("neg", right) if right and tree[1] == "-" else right), a + b
-    return ("bin", tree[1], left, right), a + b
-
-
-def handoffs(folder: Folder) -> list[Handoff]:
-    votes, checked = Counter(), {}
-    home = {b.series: i for i, group in enumerate(siblings(folder)) for b in group}
-    for period in folder.periods:
-        index = defaultdict(list)
-        books = [(s, b) for s in folder.series if (b := folder.at(s, period))]
-        for s, b in books:
-            for name, sh in b.sheets.items():
-                for (r, c), v in sh.values.items():
-                    run = tuple(sh.values.get((r + i, c)) for i in range(3))
-                    if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in run) and len(set(run)) == 3:
-                        index[tuple(round(x, 6) for x in run)].append((s, name, r, c))
-        for s, b in books:
-            for name, sh in b.sheets.items():
-                for (r, c) in sh.values:
-                    run = tuple(sh.typed(r + i, c) for i in range(3))
-                    if None in run or len(set(run)) < 3:
-                        continue
-                    for (s2, n2, r2, c2) in index.get(tuple(round(x, 6) for x in run), ()):
-                        if home[s2] != home[s]:  # last week's file of the same report is not a source
-                            votes[(s2, n2, r2 - r, c2 - c), (s, name, c)] += 1
-                            checked.setdefault(((s2, n2, r2 - r, c2 - c), (s, name, c)), set()).add((period, r))
-    out, taken = [], set()
-    for (src, dst), n in votes.most_common():
-        s2, n2, dr, dc = src
-        s, name, c = dst
-        shared = [p for p in folder.periods if folder.at(s, p) and folder.at(s2, p)]
-        seen = {p for p, _ in checked[src, dst]}
-        if len(seen) * 2 < len(shared) or (s, name, c) in taken:
-            continue
-        # When both files hold typed copies, call the one with formulas (or the longer list) the source.
-        rows = {r + i for _, r in checked[src, dst] for i in range(3)}
-        latest = folder.at(s, shared[-1]).sheets.get(name)
-        source = folder.at(s2, shared[-1]).sheets.get(n2)
-        if latest is None or source is None:
-            continue
-        top, bottom = min(rows), max(rows)
-
-        def pair(r):
-            return latest.typed(r, c) is not None and isinstance(source.values.get((r + dr, c + dc)), (int, float))
-        while pair(top - 1):
-            top -= 1
-        while pair(bottom + 1):
-            bottom += 1
-        if (s2, n2, c + dc) in taken and not source.formulas:
-            continue
-        taken.add((s, name, c))
-        out.append(Handoff((s2, n2, top + dr, c + dc), (s, name, top, c), bottom - top + 1))
-    return out
+from .runtime import ERRORS
 
 
 def analyse(folder: Folder):
     """All findings, most serious first, plus the hand-offs between files."""
     links = handoffs(folder)
-    found = (_typed_over(folder) + _odd_formulas(folder) + _short_totals(folder) + _shorter_than_beside(folder) + _counted_twice(folder) + _copies(folder, links)
+    found = (_typed_over(folder) + _odd_formulas(folder) + _short_totals(folder) + _shorter_than_beside(folder) + _counted_twice(folder) + _copies(folder)
              + name_findings(folder, shared_lists(folder)) + _short_ranges(folder) + _wrong_totals(folder) + _failed_checks(folder)
              + _text_numbers(folder) + _loose_lookups(folder) + _added_numbers(folder) + _errors(folder)
               + _definitions(folder, links) + _buried(folder) + _unused(folder, links))
     def add(*finding):
         found.append(Finding(*finding))
-    for check in (_size_slips, _sign_slips, _dates, _repeated_rows, _carried_on, _jumps, _files_disagree, _hidden_rows):
+    for check in (_size_slips, _sign_slips, _dates, _repeated_rows, _carried_on, _jumps, _files_disagree, _hidden_rows, *CHECKS):
         check(folder, add)
     _not_counted(folder, add, {c for f in found if f.kind in {"name_mismatch", "not_in_list"} for c in f.cells})
     found = _told_once(found)
@@ -232,14 +37,14 @@ def analyse(folder: Folder):
 
 
 # Which finding to keep when several are about the same cell: the one that says most about the cause.
-_CLEAREST = ["short_total", "counted_twice", "short_range", "text_number", "opening_gap", "typed_over", "stale_copy", "size_slip", "sign_slip",
-             "name_mismatch", "not_in_list", "not_counted", "odd_formula", "files_disagree"]
+_CLEAREST = ["short_total", "counted_twice", "short_range", "text_number", "opening_gap", "typed_over", "wrong_rows", "stale_copy", "list_differs", "size_slip", "sign_slip",
+             "name_mismatch", "not_in_list", "not_counted", "odd_formula", "repeated_row", "files_disagree"]
 
 
 def _told_once(found):
     told, out = set(), [f for f in found if f.kind not in _CLEAREST]
     for f in sorted((f for f in found if f.kind in _CLEAREST), key=lambda f: _CLEAREST.index(f.kind)):
-        about = f.cells if f.kind in {"odd_formula", "not_in_list", "not_counted", "name_mismatch", "files_disagree"} else f.cells[:1]
+        about = f.cells if f.kind in {"odd_formula", "not_in_list", "not_counted", "name_mismatch", "repeated_row", "files_disagree"} else f.cells[:1]
         if f.kind == "files_disagree" and set(about) & told or f.kind != "name_mismatch" and set(about) <= told:
             continue
         told |= set(about if f.kind != "files_disagree" else f.cells[:1])
@@ -402,8 +207,8 @@ def _odd_formulas(folder):
                     continue  # an added number is reported as such, and a note explains the rest
                 if re.search(r"total|ytd|sum|average", sh.label(*run[i]), re.I) or i in ends and not _one_slip(folder.tree(sh.formulas[model], b), model, tree, run[i]):
                     continue
-                if often[src[i]] >= 3:
-                    continue  # used in other places too, so somebody meant it
+                if often[src[i]] >= 3 or src.count(src[i]) >= 2:
+                    continue  # used in other places too, or twice on this line, so somebody meant it
                 if len(odd) > 1 and _no_rates(src[i]) == _no_rates(common):
                     continue  # a share or a rate set by hand for each line
                 beside = [(run[i][0], run[i][1] + d) if down else (run[i][0] + d, run[i][1]) for d in (-1, 1)]
@@ -423,7 +228,9 @@ def _odd_formulas(folder):
     for (series, name, cell), seen in hits.items():
         _, b, model = seen[-1]
         sh = b.sheets[name]
-        fixes = [(series, p, name, *cell, text) for p, bk, m in seen if (text := _translate(folder, bk, name, m, cell))]
+        # An average among sums can be right, and the sums wrong for this line. Offer the neighbours' formula only when it is the same kind of formula.
+        used = [{t[1] for t in _walk(folder.tree(sh.formulas[k], b)) if t[0] == "fn"} for k in (cell, model)]
+        fixes = [(series, p, name, *cell, text) for p, bk, m in seen if (text := _translate(folder, bk, name, m, cell))] if used[0] == used[1] else []
         out.append(Finding("odd_formula", [bk.cell(name, *cell) for _, bk, _ in seen],
                            f'"{sh.label(*cell)}" is calculated as {folder.words(b, name, *cell)}, while the cells next to it '
                            f"use {folder.words(b, name, *model)}", fixes))
@@ -543,10 +350,6 @@ def _counted_twice(folder):
     return out
 
 
-def _sheet(b, name):
-    return next((sh for n, sh in b.sheets.items() if n.lower() == name.lower()), None)
-
-
 def _short_ranges(folder):
     """A formula that reads a list only down to a row where it once ended."""
     out = []
@@ -588,9 +391,6 @@ def _short_ranges(folder):
     return out
 
 
-_TOTAL = re.compile(r"\s*(grand |sub-?)?totals?\b", re.I)
-
-
 def _wrong_totals(folder):
     """A row of typed totals where most columns add up and one or two do not."""
     out = []
@@ -602,7 +402,7 @@ def _wrong_totals(folder):
             good, bad = 0, []
             for c in range(2, sh.cols + 1):
                 total = sh.typed(r, c)
-                if not total or re.search(r"%|percent|change|ratio|average|per\b", sh.header(r, c), re.I):
+                if not total or not _TOTAL.match(sh.row_label(r, c)) or re.search(r"%|percent|change|ratio|average|per\b", sh.header(r, c), re.I):
                     continue
                 parts, sums, q = [], [], r - 1
                 # Headings and blank rows may stand between the parts, so a total is right if it fits any of the blocks above it.
@@ -610,7 +410,7 @@ def _wrong_totals(folder):
                     v = sh.values.get((q, c))
                     if _number(v):
                         parts.append(v)
-                    elif parts:
+                    if parts:  # the total may add only the last few rows, under a heading that shows a figure of its own
                         sums.append((sum(parts), len(parts)))
                     q -= 1
                 sums.append((sum(parts), len(parts)))
@@ -620,8 +420,8 @@ def _wrong_totals(folder):
                 step = 10 ** -max(len(repr(float(v)).split(".")[1].rstrip("0")) if "e" not in repr(float(v)) else 6 for v in [*parts, total])
                 if any(abs(total - s) <= step * (n + 1) / 2 + 1e-6 * abs(total) for s, n in sums):
                     good += 1
-                else:
-                    bad.append((c, total, sums[0][0]))
+                elif sum(parts) and 1 / 20 <= total / sum(parts) <= 20:
+                    bad.append((c, total, sum(parts)))  # a figure nowhere near the sum, such as an average, was never meant to be one
             if good >= 2 and 1 <= len(bad) <= good // 2:
                 c, total, parts = bad[0]
                 out.append(Finding("wrong_total", [b.cell(name, r, c) for c, *_ in bad],
@@ -690,7 +490,8 @@ def _text_numbers(folder):
             hits[b.name].append((target, [b.cell(target, *k) for k in cells],
                                f'"{sh.label(*k)}" holds {_fmt(n)} as text' + (f", and so do {len(cells) - 1} more cells in that column" if len(cells) > 1 else "")
                                + f'. Excel leaves it out of "{b.sheets[name].label(r, c)}" ({name}!{a1(r, c)})',
-                               [(series, period, target, *k, f"={n:.15g}") for k, (n, *_) in cells.items()]))
+                               [(series, period, target, *k, f"={n:.15g}") for k, (n, *_) in cells.items()
+                                if not re.search(r"^\D*\d{1,3}[.,]\d{3}\s*$", sh.values[k])]))  # 1,250 is one and a quarter in half of Europe
     return _by_book("text_number", hits)
 
 
@@ -760,41 +561,6 @@ def _added_numbers(folder):
     return out
 
 
-def _by_book(kind, hits):
-    """One finding per workbook: the same list is often copied to several sheets."""
-    out = []
-    for group in hits.values():
-        cells = [c for g in group for c in g[1]]
-        out.append(Finding(kind, cells, group[0][2] + (f". The same on {', '.join(g[0] for g in group[1:6])}" if len(group) > 1 else ""),
-                           [f for g in group for f in (g[3] if len(g) > 3 else ())]))
-    return out
-
-
-def _copies(folder, links):
-    out = []
-    for h in links:
-        (s2, n2, r2, c2), (s, n, r, c) = h.src, h.dst
-        cells, stale = [], []
-        for period, b in folder.series[s].items():
-            src = folder.at(s2, period or folder.periods[-1])
-            if not src or n not in b.sheets or n2 not in src.sheets:
-                continue
-            cells.append(f"{b.cell(n, r, c)}:{a1(r + h.size - 1, c)}")
-            for i in range(h.size):
-                have, want = b.sheets[n].typed(r + i, c), src.sheets[n2].values.get((r2 + i, c2))
-                if have is not None and isinstance(want, (int, float)) and not same(have, want, 1e-6):
-                    stale.append((period, b, src, i, have, want))
-        first = next(iter(folder.series[s].values()))
-        out.append(Finding("manual_copy", cells,
-                           f'Every period {h.size} figures ("{first.sheets[n].label(r, c)}" and below) are pasted from '
-                           f"{s2} › {n2}!{a1(r2, c2)}:{a1(r2 + h.size - 1, c2)} into {s} › {n}"))
-        for period, b, src, i, have, want in stale:
-            out.append(Finding("stale_copy", [b.cell(n, r + i, c), src.cell(n2, r2 + i, c2)],
-                               f'"{b.sheets[n].label(r + i, c)}" is {_fmt(have)} in {b.name}, but its source now says {_fmt(want)}',
-                               [(s, period, n, r + i, c, ("copy", s2, n2, r2 + i, c2))]))
-    return out
-
-
 def name_findings(folder, shared):
     return [Finding(kind, cells, detail) for kind, cells, detail in name_findings_data(folder, shared) + typos(folder)]
 
@@ -838,23 +604,6 @@ def _errors(folder):
     return out
 
 
-def _reads(tree, sheet):
-    """The cells of this workbook a formula reads, leaving out very long ranges."""
-    for t in refs(tree):
-        if t[0] == "ref" and not t[1]:
-            yield (t[2] or sheet, *t[3][:2])
-        elif t[0] == "range" and not t[1] and t[4][0] and (t[4][0] - t[3][0] + 1) * (t[4][1] - t[3][1] + 1) <= 500:
-            yield from ((t[2] or sheet, r, c) for r in range(t[3][0], t[4][0] + 1) for c in range(t[3][1], t[4][1] + 1))
-
-
-_BASIS = re.compile(r"ytd|year|annual|quarter|\bq[1-4]\b|week|budget|plan|forecast|target|prior|previous|last|cumulative|to date|per |average|avg|%|percent|variance|difference|change", re.I)
-
-
-def _basis(sh, r, c):
-    """What a figure is measured on, from the words of its heading: a month, a year to date, a budget, a percentage."""
-    return {w.lower().strip() for w in _BASIS.findall(f"{sh.header(r, c)} {sh.row_label(r, c)}")}
-
-
 def _definitions(folder, links):
     """The same label calculated in two files, giving different numbers for the same period."""
     pasted = {(h.dst[0], h.dst[1], h.dst[2] + i, h.dst[3]) for h in links for i in range(h.size)}
@@ -873,7 +622,7 @@ def _definitions(folder, links):
                         # The first calculated figure on a line is the headline one.
                         where[label][series, name].setdefault(period, (v, b, r, c))
     home = {b.series: i for i, group in enumerate(siblings(folder)) for b in group}
-    out = []
+    out, hits = [], defaultdict(list)
     for label, places in where.items():
         keys = list(places)
         for i, a in enumerate(keys):
@@ -886,11 +635,31 @@ def _definitions(folder, links):
                 (va, ba, ra, ca), (vz, bz, rz, cz) = places[a][p], places[z][p]
                 if _basis(ba.sheets[a[1]], ra, ca) != _basis(bz.sheets[z[1]], rz, cz):
                     continue  # a month and a year to date, or a plan and a result, are meant to differ
-                out.append(Finding("two_definitions", [ba.cell(a[1], ra, ca), bz.cell(z[1], rz, cz)],
+                if not _same_measure(folder, (ba, a[1], ra, ca), (bz, z[1], rz, cz)):
+                    continue
+                hits[a, z].append(([ba.cell(a[1], ra, ca), bz.cell(z[1], rz, cz)],
                                    f'"{ba.sheets[a[1]].row_label(ra, ca)}" for {p} is {_fmt(va)} in {ba.name} '
                                    f"({folder.words(ba, a[1], ra, ca)}) but {_fmt(vz)} in {bz.name} "
                                    f"({folder.words(bz, z[1], rz, cz)})"))
+    for group in hits.values():
+        out.append(Finding("two_definitions", [c for cells, _ in group for c in cells],
+                           group[0][1] + (f". {_count(len(group) - 1, 'more name differs', 'more names differ')} between these sheets" if len(group) > 1 else "")))
     return out
+
+
+def _same_measure(folder, *places):
+    """Do two calculated cells measure the same thing? A balance and a number of invoices, both beside one customer's name, do not."""
+    counts, heads, named = set(), [], False
+    for b, name, r, c in places:
+        sh = b.sheets[name]
+        tree = folder.tree(sh.formulas[r, c], b) or ("num", 0)
+        functions = {t[1] for t in _walk(tree) if t[0] == "fn"}
+        counts.add(any(f.startswith("COUNT") for f in functions) and not any(f.startswith(("SUM", "AVERAGE")) for f in functions))
+        heads.append(_heading(sh, r, c))
+        # A formula that looks up its row's name says that the name is a customer or a product, so the heading says what is measured.
+        names = {(r, k) for k in range(1, c) if isinstance(sh.values.get((r, k)), str)}
+        named |= any(t[0] == "ref" and not t[1] and not t[2] and t[3][:2] in names for t in refs(tree))
+    return len(counts) == 1 and (not named or _alike(*heads))
 
 
 _NATURAL = {*range(13), 24, 30, 31, 52, 60, 100, 360, 365, 366, 1000, 1440, 3600, 86400, 1_000_000}  # hours, days, percent
@@ -906,14 +675,19 @@ def _buried(folder, enough=5):
                 if k not in _NATURAL:
                     # Sums with no cell in them only count together when they are the same sum.
                     seen[series, name][k, "" if any(refs(tree)) else text].append((period, b, r, c))
-    out = []
+    out, told = [], {}
     for (series, name), numbers in seen.items():
         often = {k: max(Counter(p for p, *_ in cells).values()) for k, cells in numbers.items()}
-        # One finding a sheet: the number used most, then the others.
+        # One finding a sheet: the number used most, then the others. The same number on another sheet is the same remark.
         top = sorted((k for k in often if often[k] >= enough), key=lambda k: -often[k])
         if not top:
             continue
         cells = numbers[top[0]]
+        if (series, top[0][0]) in told:
+            first, also = told[series, top[0][0]]
+            also.append(name)
+            first.cells.append(cells[-1][1].cell(name, *cells[-1][2:]))
+            continue
         _, b, r, c = cells[-1]
         n, others = len({p for p, *_ in cells}), list(dict.fromkeys(f"{k:g}" for k, _ in top[1:] if k != top[0][0]))
         out.append(Finding("buried_number", [b.cell(name, r, c)],
@@ -922,6 +696,9 @@ def _buried(folder, enough=5):
                            + (f" and has not changed in {n} periods" if n > 1 else "")
                            + (f". Also typed into formulas there: {', '.join(others[:6])}"
                               + (f" and {len(others) - 6} more" if len(others) > 6 else "") if others else "")))
+        told[series, top[0][0]] = out[-1], []
+    for f, also in told.values():
+        f.detail += f". The same on {', '.join(also[:5])}" + (f" and {len(also) - 5} more sheets" if len(also) > 5 else "") if also else ""
     return out
 
 
@@ -947,49 +724,6 @@ def _unused(folder, links):
                 out.append(Finding("unused_sheet", [f"{b.name} › {name}" for b in versions.values()],
                                    f'"{name}" in {series} is the same in all {len(versions)} files and no formula refers to it'))
     return out
-
-
-_NOTE = re.compile(r"\b(notes?|comments?|remarks?|reasons?|explanation)\b", re.I)
-_SUMMARY = re.compile(r"\s*(grand |sub-?)?(totals?|sum|average|mean|balance|net|month|year)\b", re.I)
-
-
-def _note(sh, r, c):
-    """What the owner wrote on this row to the right of the cell, if anything."""
-    for k in range(c + 1, sh.cols + 1):
-        v = sh.values.get((r, k))
-        if isinstance(v, str) and (r, k) not in sh.formulas and len(v.strip()) > 3 and (_NOTE.search(_head(sh, r, k)) or len(v) >= 25 and " " in v.strip()):
-            return v.strip()
-    return ""
-
-
-def _head(sh, r, c):
-    v = _head_value(sh, r, c)
-    return v if isinstance(v, str) else ""
-
-
-def _head_value(sh, r, c):
-    """The nearest text or date above a cell, in the file's own words."""
-    if not hasattr(sh, "heads"):
-        sh.heads = defaultdict(list)
-        for (q, k), v in sorted(sh.values.items()):
-            if (q, k) not in sh.formulas and (isinstance(v, str) and v.strip() or isinstance(v, (dt.date, dt.datetime))):
-                sh.heads[k].append((q, v))
-    top = sh.header_row
-    if top and top < r and sh.values.get((top, c)) is not None:
-        return sh.values[top, c]
-    above = [v for q, v in sh.heads.get(c, ()) if q < r]
-    return above[-1] if above else ""
-
-
-def _typed_columns(sh):
-    """{column: [(row, number)]} for the numbers typed below the headings, leaving out totals."""
-    if not hasattr(sh, "typed_cols"):
-        sh.typed_cols = defaultdict(list)
-        for (r, c) in sorted(sh.values):
-            v = sh.typed(r, c)
-            if v is not None and r > (sh.header_row or 0) and not _SUMMARY.match(sh.row_label(r, c)):
-                sh.typed_cols[c].append((r, v))
-    return sh.typed_cols
 
 
 def _named_cells(sh, dated=False):
@@ -1018,11 +752,22 @@ def _pairs(folder):
                     yield old, new, name, old.sheets[name], sh
 
 
-def _digits(v):
-    return len(f"{abs(v):.10g}".replace(".", "").strip("0"))
-
-
 # ---- typing slips ----
+
+
+def _alike_columns(sh):
+    """[(column, [(row, figure, column)])]. Columns with one heading but for a number, such as week_1, week_2 and week_3, are taken together."""
+    together = defaultdict(list)
+    for c, cells in _typed_columns(sh).items():
+        head = _heading(sh, cells[0][0], c)
+        plain = re.sub(r"\d+", "#", head.lower())
+        together[plain if re.search(r"[a-z]", plain) and "#" in plain else c].append((c, cells))
+    for group in together.values():
+        if len(group) == 1 or len(group) >= 3:
+            yield group[0][0], sorted((r, v, c) for c, cells in group for r, v in cells)
+        else:
+            yield from ((c, [(r, v, c) for r, v in cells]) for c, cells in group)
+
 
 def _size_slips(folder, out):
     """A number 10, 100 or 1,000 times away from the others like it."""
@@ -1043,31 +788,32 @@ def _size_slips(folder, out):
     for b in folder.books:
         for name, sh in b.sheets.items():
             hits, width = defaultdict(list), Counter(r for r, _ in sh.values)
-            for c, cells in _typed_columns(sh).items():
-                usual = sorted(width[r] for r, _ in cells)[len(cells) // 2]
-                cells = [(r, v) for r, v in cells if width[r] >= 0.6 * usual]  # leaving out lone figures under the table
-                values = [abs(v) for _, v in cells if v]
-                if len(values) < 12 or re.search(r"\b(id|no|number|code|ref|year|date|phone|account)\b|#", _head(sh, cells[0][0], c), re.I):
+            for c, cells in _alike_columns(sh):
+                usual = sorted(width[r] for r, _, _ in cells)[len(cells) // 2]
+                cells = [(r, v, k) for r, v, k in cells if width[r] >= 0.6 * usual]  # leaving out lone figures under the table
+                values = [abs(v) for _, v, _ in cells if v]
+                if len(values) < 8 or re.search(r"\b(id|no|number|code|ref|year|date|phone|account)\b|#", _head(sh, cells[0][0], c), re.I):
                     continue
                 ranked = sorted(values)
                 rest, big = ranked[:-1], ranked[-1]
                 low, middle, high = rest[0], rest[len(rest) // 2], rest[-1]
-                r = next(r for r, v in cells if abs(v) == big)
+                if len(values) < 12 and not (big >= 30 * high and high <= 4 * low):
+                    continue  # a short column must be very even to say anything
+                r, c = next((r, k) for r, v, k in cells if abs(v) == big)
                 if high > 4 * middle or _digits(big) < 2 or same(big, sum(rest), 1e-3) or _TOTAL.search(sh.row_label(r, c)) or re.search(r"\b(totals?|bal(ance)?|cumulative|opening|brought forward|b/f)\b", sh.row_label(r, c), re.I):
                     continue  # figures of all sizes, so a large one says nothing
                 fit = next((p for p in (10, 100, 1000) if big > 3 * high and (
                     Counter(rest)[big / p] >= 3 or big > 5 * high and middle / 2 <= big / p <= middle * 2 and low <= big / p)), None)
+                if fit and all(v == int(v) for v in rest) and big / fit != int(big / fit):
+                    continue  # nobody counts 1.25 pieces
                 if fit:
                     hits[r].append((c, big / fit, high, len(values)))
             for r, slips in hits.items():
-                c, fit, high, n = slips[0]
+                c, _, high, n = slips[0]
                 if len(slips) == 1 and (b.name, name, (r, c)) not in done and not _note(sh, r, c):  # a whole row of large figures is another kind of row
                     out("size_slip", [b.cell(name, r, c)],
-                        f'"{sh.row_label(r, c) or a1(r, c)}" has {_fmt(sh.values[r, c])} under {sh.header(r, c) or a1(r, c)}. The next largest of {n} is {_fmt(high)}. '
-                        f"{_fmt(fit)} would fit, so the decimal point may be in the wrong place")
-
-
-_GIVEN_BACK = re.compile(r"credit|refund|revers|return|correct|adjust|omit|discount|rebate|write.?off|cancel|recharge|transfer|less\b|cn\b", re.I)
+                        f'"{sh.row_label(r, c) or a1(r, c)}" has {_fmt(sh.values[r, c])} under {sh.header(r, c) or a1(r, c)}. The next largest of {n} is {_fmt(high)}, '
+                        "so check the decimal point and the unit")
 
 
 def _sign_slips(folder, out):
@@ -1095,18 +841,9 @@ def _sign_slips(folder, out):
                                                                f"Row {twin} is the same thing with {_fmt(-v)}, so they cancel out")
 
 
-def _same_kind(sh, r, q, c):
-    """Do two rows share a repeated text, such as an account or a supplier?"""
-    return any(isinstance(v := sh.values.get((r, k)), str) and len(v) > 2 and sh.values.get((q, k)) == v for k in range(1, sh.cols + 1) if k != c)
-
-
 # ---- dates ----
-
-_DATE_TEXT = re.compile(r"\s*(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/. ](\d{1,2}|[a-z]{3,9})[-/. ,]+\d{2,4}|[a-z]{3,9}[-/. ]+(\d{1,2},? +)?(19|20)\d\d)\s*", re.I)
-
-
-def _date(v):
-    return v if isinstance(v, dt.datetime) else dt.datetime(v.year, v.month, v.day) if isinstance(v, dt.date) else None
+_MONTH_WORD = r"(?:jan|ene|f[eé][bv]|m[aä]r|a[pbv]r|ma[yi]|ju[nli]|a[ugo]|sep|o[ck]t|nov|d[eéi][cz])[a-zéûä]*"
+_DATE_TEXT = re.compile(rf"\s*(\d{{4}}[-/.]\d{{1,2}}[-/.]\d{{1,2}}|\d{{1,2}}[-/. ](\d{{1,2}}|{_MONTH_WORD})[-/. ,]+\d{{2,4}}|{_MONTH_WORD}[-/. ]+(\d{{1,2}},? +)?(19|20)\d\d)\s*", re.I)
 
 
 def _date_columns(sh):
@@ -1128,7 +865,8 @@ def _dates(folder, out):
             cols = _date_columns(sh)
             for c, cells in cols.items():
                 first, last, head = cells[0][0], cells[-1][0], sh.header(cells[0][0], c)
-                texts = [r for r in range(first, last + 1) if isinstance(v := sh.values.get((r, c)), str) and (r, c) not in sh.formulas and _DATE_TEXT.fullmatch(v)]
+                texts = [r for r in range(first, last + 1) if isinstance(v := sh.values.get((r, c)), str) and (r, c) not in sh.formulas and _DATE_TEXT.fullmatch(v)
+                         and sum((r, k) in sh.values for k in range(1, sh.cols + 1)) > 1]  # 'May 2024' alone on a row is a heading
                 if texts and len(texts) <= 0.25 * len(cells):
                     hits.append((name, [b.cell(name, r, c) for r in texts],
                                  f'"{sh.values[texts[0], c].strip()}" under {head or "the dates"} on {name} is stored as text, while {len(cells):,} others are real dates'
@@ -1159,8 +897,6 @@ def _dates(folder, out):
 
 
 # ---- lists ----
-
-_DOCUMENT = re.compile(r"\b(invoice|inv|order|po|transaction|trans|receipt|ref|reference|document|doc|voucher|cheque|bill|payment)\b", re.I)
 
 
 def _plain_id(v):
@@ -1284,24 +1020,9 @@ def _not_counted(folder, out, named):
         _hidden_misses(folder, b, out)
 
 
-def _calls(tree):
-    return [t for t in _walk(tree) if t[0] == "fn" and t[1] in {"SUMIF", "SUMIFS", "COUNTIF", "COUNTIFS", "AVERAGEIF", "AVERAGEIFS"}] if tree else []
-
-
-def _code(v):
-    return str(int(v)) if isinstance(v, float) and v.is_integer() else str(v).strip().casefold()
-
-
 def _short(a, b):
     """'yes' and 'y', 'approved' and 'appr'. Numbers and single letters apart from yes and no are not short forms."""
     return a != b and not re.search(r"\d", a + b) and ({a, b} in ({"y", "yes"}, {"n", "no"}) or min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a)))
-
-
-def _cell(b, name, t):
-    if t[0] != "ref" or t[1]:
-        return None
-    sh = next((sh for n, sh in b.sheets.items() if n.lower() == (t[2] or name).lower()), None)
-    return sh.values.get(t[3][:2]) if sh else None
 
 
 def _hidden_misses(folder, b, out):
@@ -1332,14 +1053,8 @@ def _hidden_misses(folder, b, out):
                 out("not_counted", [b.cell(name, r, c)], f'"{want}" on {name} is "{twin}" on {target}, so the lookup does not find it. The formula hides that and shows {_fmt(b.sheets[name].values.get((r, c)))}')
 
 
-def _keys(sh, r1, r2, c):
-    store = sh.__dict__.setdefault("lookup_keys", {})
-    if (r1, r2, c) not in store:
-        store[r1, r2, c] = {v.strip().casefold(): v for r in range(r1, (r2 or sh.rows) + 1) if isinstance(v := sh.values.get((r, c)), str)}
-    return store[r1, r2, c]
-
-
 # ---- between versions and files ----
+
 
 def _jumps(folder, out):
     """Figures that hold steady from one version to the next, but for one; and figures that all move, but for one."""
@@ -1358,8 +1073,9 @@ def _jumps(folder, out):
                 if not _note(now, *cell):
                     out("big_jump", [new.cell(name, *cell), old.cell(name, *then)],
                         f'"{now.label(*cell)}" went from {_fmt(a)} in {old.name} to {_fmt(z)} in {new.name}. The other {len(steady)} in that column hardly moved')
-        # Typed every time and never the same twice, down to the last digit, except here.
-        pairs = [p for ps in columns.values() for p in ps if _digits(p[2]) >= 4]
+        # Typed every time and never the same twice, down to the last digit, except here. A figure to date stands still when nothing happened.
+        so_far = _SO_FAR.search(f"{name} {now.values.get((1, 1))}")
+        pairs = [p for ps in columns.values() for p in ps if _digits(p[2]) >= 4 and not so_far and not _SO_FAR.search(_heading(now, *p[0]))]
         still = [p for p in pairs if p[2] == p[3]]
         if len(pairs) >= 6 and len(still) == 1 and not _note(now, *still[0][0]):
             cell, then, a, _ = still[0]
@@ -1368,90 +1084,12 @@ def _jumps(folder, out):
                     f'"{now.label(*cell)}" is {_fmt(a)} in {new.name}, exactly as in {old.name}. The other {len(pairs) - 1} figures typed there all changed')
 
 
-def _keyed(folder):
-    """Columns of figures by name: totals by project, hours by person. Long lists are added up by name first."""
-    out = []
-    for b in folder.books:
-        for name, sh in b.sheets.items():
-            names = {}
-            for c in range(1, min(sh.cols, 30) + 1):
-                cells = {r: v for r in range((sh.header_row or 0) + 1, sh.rows + 1)
-                         if isinstance(v := sh.values.get((r, c)), str) and (r, c) not in sh.formulas and 2 <= len(v.strip()) <= 60 and not _SUMMARY.match(v)}
-                if len(cells) >= 5:
-                    names[c] = cells
-            for c in range(2, min(sh.cols, 60) + 1):
-                figures = {r: v for r in range((sh.header_row or 0) + 1, sh.rows + 1) if _number(v := sh.values.get((r, c)))}
-                if len(figures) < 5:
-                    continue
-                for k, cells in names.items():
-                    if k > c:
-                        continue
-                    sums, where = defaultdict(float), {}
-                    for r, v in cells.items():
-                        if r in figures:
-                            sums[key(v)] += figures[r]
-                            where.setdefault(key(v), (r, c, v.strip()))
-                    if len(sums) >= 5 and (len(sums) == len([r for r in cells if r in figures]) or sh.is_list and len(sums) <= 60):
-                        out.append((b, name, sh, c, dict(sums), where, len(sums) == len([r for r in cells if r in figures])))
-    return out
-
-
-_SO_FAR = re.compile(r"to date|year to|ytd|previous|prior|last|opening|brought forward|b/f|\bto [a-z]{3}", re.I)
-
-
-_SUMMING = re.compile(r"^=\+?(SUM\(|[A-Z]{1,3}\d+[-+][A-Z]{1,3}\d+)", re.I)  # a total or a difference on the same sheet
-
-
-def _files_disagree(folder, out):
-    """The same figures by name in two files, equal for nearly every name and not for one or two."""
-    if len(folder.books) < 2:
-        return
-    cols = _keyed(folder)
-    group = {b.name: i for i, g in enumerate(siblings(folder)) for b in g}
-    index = defaultdict(set)
-    for i, (*_, sums, _, _) in enumerate(cols):
-        for k, v in sums.items():
-            if v:
-                index[k, round(v, 2)].add(i)
-    votes = Counter()
-    for same_figure in index.values():
-        if len(same_figure) <= 40:
-            votes.update((i, j) for i in same_figure for j in same_figure if i < j)
-    told = set()
-    for (i, j), n in votes.most_common():
-        (b1, n1, s1, c1, v1, w1, single1), (b2, n2, s2, c2, v2, w2, single2) = cols[i], cols[j]
-        if n < 5 or b1 is b2 or not (single1 or single2):
-            continue
-        h1, h2 = _head_value(s1, s1.rows, c1), _head_value(s2, s2.rows, c2)
-        if group[b1.name] == group[b2.name] and (n1 == n2 and c1 == c2 or h1 == h2 or not isinstance(h1, str) or not isinstance(h2, str)):
-            continue  # the same column a month later is allowed to change
-        if b1.period != b2.period and b1.period and b2.period and not any(_SO_FAR.search(str(h)) for h in (h1, h2)):
-            continue
-        both = [k for k in v1 if k in v2]
-        equal = [k for k in both if same(v1[k], v2[k], 1e-6)]
-        # Totals built on a wrong figure are wrong too: tell only the figure itself.
-        off = [k for k in both if k not in set(equal) and not (single1 and single2 and w1[k][:2] in s1.formulas and w2[k][:2] in s2.formulas)
-               and not any(w[k][:2] in s.formulas and _SUMMING.search(s.formulas[w[k][:2]]) for w, s, one in ((w1, s1, single1), (w2, s2, single2)) if one and (single1 and single2))]
-        if len({round(v1[k], 2) for k in equal if v1[k]}) < 5 or not 1 <= len(off) <= 2 or len(equal) < 0.6 * len(both):
-            continue
-        for k in off:
-            # Point at the typed figure: the other one is worked out from the entries.
-            sides = [(b1, n1, s1, w1[k], v1[k], single1), (b2, n2, s2, w2[k], v2[k], single2)]
-            sides.sort(key=lambda s: (not s[5], s[2].typed(*s[3][:2]) is None))
-            (ba, na, sa, (r, c, label), a, _), (bb, nb, sb, (r2, c2_, _), z, _) = sides
-            if sa.typed(r, c) is None or (ba.name, na, r, c) in told or _note(sa, r, c):
-                continue
-            told.add((ba.name, na, r, c))
-            out("files_disagree", [ba.cell(na, r, c), bb.cell(nb, r2, c2_)],
-                f'"{label}" is {_fmt(a)} in {ba.name} ({na}) but {_fmt(z)} in {bb.name} ({nb}). The other {len(equal)} figures there agree')
-
-
 def _hidden_rows(folder, out):
     """A total over rows that are hidden, so nobody can see why the lines do not add up."""
     for b in folder.books:
         for name, sh in b.sheets.items():
             hidden = sh.hidden_rows
-            hits = defaultdict(list)
+            totals, under = [], []
             for (r, c), text in sorted(sh.formulas.items()) if hidden else ():
                 tree = folder.tree(text, b)
                 if r in hidden or not tree or tree[:2] != ("fn", "SUM"):
@@ -1461,8 +1099,10 @@ def _hidden_rows(folder, out):
                         rows = [q for q in range(t[3][0], t[4][0] + 1) if q in hidden and _number(v := sh.values.get((q, c))) and v]
                         shown = [q for q in range(t[3][0], t[4][0] + 1) if q not in hidden and _number(sh.values.get((q, c)))]
                         if rows and len(rows) <= 3 and len(shown) >= 3:  # whole groups folded away are how some reports work
-                            hits[tuple(rows)].append((r, c))
-            for rows, totals in hits.items():
-                r, c = totals[0]
-                out("hidden_row", [b.cell(name, *k) for k in totals] + [b.cell(name, q, c) for q in rows],
-                    f'"{sh.label(r, c)}" includes hidden row {", ".join(map(str, rows))} ("{sh.row_label(rows[0], c)}", {_fmt(sh.values[rows[0], c])}). Anyone adding up the lines they can see gets a different figure')
+                            totals.append((r, c, rows))
+                            under += [(q, c) for q in rows]
+            if totals:
+                r, c, rows = max(totals, key=lambda t: abs(sum(sh.values[q, t[1]] for q in t[2])))
+                out("hidden_row", [b.cell(name, *k[:2]) for k in totals] + [b.cell(name, *k) for k in under],
+                    f'"{sh.label(r, c)}" includes hidden row {", ".join(map(str, rows))} ("{sh.row_label(rows[0], c)}", {_fmt(sh.values[rows[0], c])}). Anyone adding up the lines they can see gets a different figure'
+                    + (f". {_count(len(totals) - 1, 'more total does', 'more totals do')} the same" if len(totals) > 1 else ""))

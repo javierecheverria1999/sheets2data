@@ -10,6 +10,7 @@ from rapidfuzz import fuzz
 from rapidfuzz.distance import OSA
 
 from .books import Folder, split_name
+from .findings_base import _tables
 from .formula import a1, refs
 from .periods import fold
 from .runtime import ERRORS
@@ -44,7 +45,7 @@ class Link:
 
 def key(value) -> str:
     """'Oakridge Packaging Ltd.' and 'OAKRIDGE PACKAGING' become the same."""
-    t = re.sub(r"[^a-z0-9]+", " ", fold(value).replace("&", " and ")).strip()
+    t = re.sub(r"[^a-z0-9]+", " ", re.sub(r"(?<=\w)['’`´](?=s\b)", "", fold(value)).replace("&", " and ")).strip()
     return re.sub(r"\s+", " ", _COMPANY.sub(" ", t)).strip() or t
 
 
@@ -154,23 +155,40 @@ def typos(folder: Folder):
     return out
 
 
+_RETIRED = re.compile(r"\b(old|do not use|don.?t use|not in use|superseded|replaced by|archived?|obsolete|outdated|expired|no longer|previous|prior|draft|test|example)\b", re.I)
+
+
 def _master(folder, c: Column):
-    """A plain list where each name appears once, such as a supplier list: no formulas, no month in the file name."""
+    """A plain list where each name appears once, such as a supplier list: no formulas, no month in the file name, and not marked as out of use."""
     versions = folder.series[c.series]
-    sh = list(versions.values())[-1].sheets[c.sheet]
+    book = list(versions.values())[-1]
+    sh = book.sheets[c.sheet]
+    titles = [str(v) for (r, _), v in sh.values.items() if r < (sh.header_row or 1) and isinstance(v, str)]
+    if any(_RETIRED.search(re.sub("_", " ", t)) for t in [c.sheet, book.path.stem, *titles]):
+        return False
     filled = sum(1 for (r, k), v in sh.values.items() if k == c.col and r > (sh.header_row or 0) and isinstance(v, str))
     return len(versions) == 1 and not sh.formulas and c.col <= 2 and filled == len(c.cells)
 
 
+_ELSEWHERE = re.compile(r"('[^']+'|[\w.\]\[]+)!\$?[A-Z]+\$?\d*(:\$?[A-Z]+\$?\d*)?")  # cells of another sheet
+
+
 def _entries(folder, c: Column):
-    """The values that name an entry: not headings with nothing beside them, not totals or averages of the rows above."""
+    """The values that name an entry: not headings with nothing beside them, not figures worked out from the rows above, not another table below."""
     sh = list(folder.series[c.series].values())[-1].sheets[c.sheet]
-    beside = {}
+    beside, end = {}, next((end for top, end in _tables(sh) if top == sh.header_row), sh.rows)
     for v, ref in c.cells.items():
         r = int(re.sub(r"\D", "", ref))
+        if r > end or re.match(r"(all|value|sum|average|count)\b", v, re.I):
+            continue
         row = [k for k in range(1, sh.cols + 1) if k != c.col and sh.values.get((r, k)) not in (None, "")]
-        adds = any(re.search(rf"\b{a1(1, k)[:-1]}\$?\d+:\$?{a1(1, k)[:-1]}\$?\d+", sh.formulas.get((r, k), "").replace("$", "")) for k in row)
+        adds = False
+        for k in row:  # =SUM(B4:B9) or =B9/60 below the entries, but not =B$2 for a rate that every entry uses
+            here, col = _ELSEWHERE.sub("", sh.formulas.get((r, k), "")), a1(1, k)[:-1]
+            adds = adds or bool(re.search(rf"(?<![A-Z]){col}(?!{r}\b)\d+|\b{col}\$?\d+:\$?{col}\$?\d+", here))
         beside[v] = 0 if adds else len(row)
+    if not beside:
+        return set()
     usual = sorted(beside.values())[len(beside) // 2]
     return {v for v, n in beside.items() if n >= usual / 2}
 
@@ -199,8 +217,8 @@ def name_findings_data(folder: Folder, shared):
                 score, y = max(((fuzz.ratio(x, y), y) for y in ys if len(y.split()) == len(x.split())), default=(0, ""))
                 if score >= 85 and _typo(x, y):
                     pairs.append((ys[y], xs[x]) if flip else (xs[x], ys[y]))
-        new = [p for p in dict.fromkeys(pairs) if frozenset(p) not in seen]
-        seen |= {frozenset(p) for p in new}
+        new = [p for p in dict.fromkeys(pairs) if frozenset(p) not in seen and (key(p[0]) == key(p[1]) or frozenset(map(key, p)) not in seen)]
+        seen |= {q for p in new for q in (frozenset(p), frozenset(map(key, p)))}
         if new:
             out.append(("name_mismatch", [cell(c, v) for p in new for c, v in zip((a, b), p)],
                         "; ".join(f'"{x}" and "{y}"' for x, y in new[:5]) + (f" and {len(new) - 5} more" if len(new) > 5 else "")
@@ -212,8 +230,11 @@ def name_findings_data(folder: Folder, shared):
             if home[m.series] == home[o.series] and m.series != o.series:
                 continue  # last week's list of the same report is not the master of this week's
             real = _entries(folder, o)
-            missing = [ko[k] for k in ko if k not in km and ko[k] in real and ko[k] not in paired and (ko[k], m.place) not in seen]
-            if missing and len(missing) <= 0.4 * len(ko):
+            # 'Okonjo-Reyes, M.' is on the list as 'Dr Mina Okonjo-Reyes': the same person, not a missing one.
+            words = Counter(w for k in km for w in set(k.split()) if len(w) >= 5 and not w.isdigit())
+            missing = [ko[k] for k in ko if k not in km and ko[k] in real and ko[k] not in paired and (ko[k], m.place) not in seen
+                       and not any(words[w] == 1 for w in k.split())]
+            if missing and sum(k not in km for k in ko) <= 0.4 * len(ko):
                 seen |= {(v, m.place) for v in missing}
                 out.append(("not_in_list", [cell(o, v) for v in missing],
                             f"{', '.join(repr(v) for v in missing[:6])} used in {o.place} but not in the list {m.place}"))
