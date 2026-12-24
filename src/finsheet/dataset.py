@@ -193,6 +193,7 @@ class Dataset:
                        for t in sorted(s["tables"], key=lambda t: kinds.get(t["kind"], 0))],
             "links": s["links"], "views": [v for v in s["views"] if v["name"] not in self.shown.values()],
             "asks": self.asks, "warnings": [self.note] * bool(self.note) + self.warnings,
+            "files": sum(bool(f["used"]) for f in s["files"]), "skipped": [[x["file"], x["why"]] for x in s["skipped"]],
             "left_out": p["left_out_reasons"], "sheets": [x for x in s["sheets"] if x["status"] not in ("understood", "calculated report")],
             "proof": {k: p[k] for k in ("figures_on_sheets", "in_data", "in_headers", "left_out", "lost", "counted_twice", "changed", "complete", "means",
                                         "totals", "other_formulas")},

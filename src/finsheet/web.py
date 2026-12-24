@@ -1,4 +1,4 @@
-"""The app inside a web page: the same findings, decisions and corrections as app.py, with no server and no assistant.
+"""The app inside a web page: the same tables, checks, decisions and corrections as app.py, with no server and no assistant.
 
 Pyodide runs this in the visitor's browser. The folders are in the memory of the browser tab, so the files never leave the
 computer. The page calls `handle` where the local app would send a request.
@@ -15,16 +15,36 @@ from .books import unreadable
 from .tools import ToolError
 
 DONE = {"typed_over": "Put the formula back in", "odd_formula": "Used the same formula as the cells next to it in",
-        "short_total": "Added the missing rows to", "stale_copy": "Updated the pasted figure"}
+        "short_total": "Added the missing rows to", "wrong_rows": "Moved the pasted figures to the right rows in", "stale_copy": "Updated the pasted figure"}
 
 
 class WebApp(App):
+    """Browsers give Python no threads. So work waits in line until the page asks for it: first the tables, then the checks."""
+
     def __init__(self, folder, results, tell=lambda stage: None):
-        self.tell = tell
+        self.tell, self.line = tell, []
         super().__init__(folder, results)
+        self.remake()
 
     def later(self, work):
-        work()  # browsers give Python no threads
+        self.line.append(work)
+
+    def new_files(self):
+        pass  # the tables were made first, and the files in a browser do not change
+
+    def work(self, job):
+        """Do this now, if it is waiting."""
+        if job in self.line:
+            self.line.remove(job)
+            job()
+        return self.state()
+
+    def _make(self):
+        self.tell("Making your tables")
+        super()._make()
+
+    def state(self):
+        return {**super().state(), "unchecked": self.refresh in self.line}
 
     @property
     def stage(self):
@@ -72,7 +92,7 @@ class WebApp(App):
             (s, n, r, c), (to, sheet, *_) = h.src, h.dst
             if moved & {b.cell(n, r + i, c) for b in self.ws.folder.series[s].values() for i in range(h.size)}:
                 out.append(f"Figures in “{n}” ({s}) moved. They are pasted by hand into “{sheet}” ({to}), so paste them again.")
-        return out
+        return list(dict.fromkeys(out))
 
 
 def handle(app, path, body=None):
@@ -81,6 +101,17 @@ def handle(app, path, body=None):
     try:
         if url.path == "/api/state":
             out = app.state()
+        elif url.path == "/api/tables":
+            out = app.work(app._make)
+        elif url.path == "/api/check":
+            out = app.work(app.refresh)
+        elif url.path == "/api/data":
+            out = app.made(0).view()
+        elif url.path == "/api/rows":
+            q = parse_qs(url.query)
+            out = app.rows(q.get("table", [""])[0], q.get("start", ["0"])[0])
+        elif url.path in ("/api/data/workbook", "/api/data/package"):
+            return app.take(url.path.split("/")[-1])
         elif url.path == "/api/effect":
             out = app.effect(parse_qs(url.query).get("id", [""])[0])
         elif url.path == "/api/decide":

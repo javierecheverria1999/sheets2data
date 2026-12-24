@@ -151,7 +151,7 @@ class App:
             self.plan = self.done = None
             if changed:
                 self.seen, self.activity = [], []
-            self.remake()
+            self.new_files()
             try:
                 self.stage = "Reading your files"
                 ws = Workspace(self.folder)
@@ -178,6 +178,9 @@ class App:
 
     # ---- the data ----
 
+    def new_files(self):
+        self.remake()
+
     def remake(self):
         """Build the tables again, beside everything else. Answers that arrive meanwhile are used in one more build."""
         with self.news:
@@ -190,7 +193,7 @@ class App:
     def _make(self):
         while True:
             with self.news:
-                turn, files, decisions = self.wanted, self.signature, dict(self.decisions)
+                turn, files, decisions = self.wanted, self._signature(), dict(self.decisions)
                 if self.data_of != files:
                     self.data = None  # tables of other files
             made, error = None, ""
@@ -224,7 +227,7 @@ class App:
     def rows(self, table, start):
         with self.data_lock:
             try:
-                return self.made(0).preview(table, int(start or 0), 5 if not start else 25)
+                return self.made(0).preview(table, int(start), 25 if int(start) else 5)
             except (KeyError, ValueError):
                 raise ToolError("That table is no longer there") from None
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Excel check-up</title>
+<title>Your data</title>
 <!-- web: head -->
 <style>
 :root{color-scheme:light dark;--ink:#19211f;--soft:#56625e;--line:#d8dedb;--bg:#f5f7f6;--card:#fff;--accent:#0b6b57;--on:#fff;--tint:#e6f1ed;--bad:#a5301d;--badbg:#faece8;--mark:#fff2cc}
@@ -41,17 +41,39 @@ aside h2{margin-top:0}aside>.card{position:sticky;top:20px}#log{max-height:46vh;
 .scroll{overflow-x:auto;padding:2px 0 6px}svg{height:auto;display:block}svg text{fill:var(--ink);font:600 14px system-ui,sans-serif}svg .f{fill:var(--soft);font:12.5px system-ui,sans-serif}
 svg rect{fill:var(--card);stroke:var(--line)}svg path{fill:none;stroke:var(--accent);stroke-width:2}svg path.same{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 5}svg marker path{fill:var(--accent);stroke:none}
 ul,ol{padding-left:20px;margin:0 0 10px}li{margin:0 0 6px;overflow-wrap:anywhere}
+.jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 4px}.jump a{padding:6px 0}
+details.table{padding:0}details.table>summary{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;width:auto;margin:0;padding:15px 20px;color:inherit;border-radius:10px;list-style:none}
+details.table>summary::-webkit-details-marker{display:none}details.table>summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details.table[open]>summary::before{transform:translateY(-3px) rotate(45deg)}details.table h3{margin:0}details.table summary .what{flex:1 0 100%;margin:0;padding-left:21px}
+.inside{padding:0 20px 16px}.rows{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:520px}.rows table{margin:0;font-size:.88rem;width:max-content;min-width:100%}
+.rows th,.rows td{padding:7px 12px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}.rows thead th{position:sticky;top:0;background:var(--tint);color:var(--ink);font-weight:600}
+.rows tbody tr:last-child td{border-bottom:0}.rows .n{padding-inline:12px!important}.rows .calc{font-style:italic}
+.links{list-style:none;padding:0;margin:14px 0 0}.links>li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);align-items:center;margin:0 0 18px}
+.box{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;overflow-wrap:anywhere}.box small{display:block;font-weight:400;color:var(--soft);font-size:.83rem}.box small.bad{color:var(--bad)}
+.links>li>.box{border-color:var(--accent);background:var(--tint)}.links ul{list-style:none;margin:0 0 0 18px;padding:0;position:relative}
+.links ul li{position:relative;margin:0;padding:4px 0 4px 26px}.links ul li::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--accent)}
+.links ul li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--accent)}.links ul li:first-child::after{top:50%}.links ul li:last-child::after{bottom:50%}
+.links ul::before{content:"";position:absolute;left:-18px;top:50%;width:18px;border-top:2px solid var(--accent)}.links li li:only-child::after{display:none}
+@media(max-width:640px){.links>li{grid-template-columns:minmax(0,1fr)}.links ul{margin:0 0 0 16px}.links ul::before{display:none}.links ul li:first-child::after{top:0}.links li li:only-child::after{display:block;bottom:50%}.links ul li{padding-left:20px}.links ul li::before{width:20px}
+ details.table>summary{padding:14px 16px}.inside{padding:0 16px 14px}}
 @media print{button,summary,aside,#bar,.top{display:none!important}.wrap{display:block}.card{break-inside:avoid}}
 </style></head><body>
 <header class="top"><b>finsheet</b><div id="links"><span class="soft small">This page runs on your computer</span></div></header>
 <!-- web: body -->
 <div class="wrap"><main>
- <h1 id="title">Your Excel check-up</h1>
+ <h1 id="title">Your data</h1>
  <p class="soft" id="lead"></p>
+ <div class="jump" id="jump"></div>
  <div id="status" role="status"><span id="dot"></span><span id="now">Connecting</span></div>
  <p id="said" class="unseen" role="status"></p>
  <div id="summary" style="margin-top:20px"></div>
  <section id="done"></section>
+ <section id="trouble"></section>
+ <section id="data"></section>
+ <section id="asks"></section>
+ <section id="joined"></section>
+ <section id="unsure"></section>
+ <section id="proof"></section>
  <section id="todo"></section>
  <section id="questions"></section>
  <section id="map"></section>
@@ -71,7 +93,7 @@ const api = web ? web.api : async (path, body) => {
   if (r.ok) return r; throw Object.assign(new Error((await r.json().catch(() => ({}))).error || "That did not work"), {told: true});
 };
 const STOPPED = web ? "Something went wrong in this page. Reload it to start again." : "The app has stopped. Ask Claude to start it again.";
-let S = {}, shown = {}, effects = {}, more = {}, notice = "", moved = null;
+let S = {}, D = null, seen = 0, shown = {}, effects = {}, more = {}, notice = "", moved = null;
 const redraw = (id, data, draw) => { const now = JSON.stringify(data); if (shown[id] === now) return; shown[id] = now; draw($(id)) };
 const say = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text };
 const act = async fn => { try { notice = ""; await fn() } catch (e) { notice = e.told ? e.message : STOPPED } await tick() };
@@ -87,12 +109,133 @@ function figure(label) {  // "Operating profit [Actual] (2025-03)" -> the name, 
   return [name || label, [col, when && plain(when)].filter(Boolean).join(", ")];
 }
 const amount = (v, label) => /margin|percent|%/i.test(label) && /^-?[01](\.\d+)?$/.test(v) ? (v * 100).toFixed(2).replace(/\.?0+$/, "") + "%" : /^-?\d+,[\d,]+\.\d$/.test(v) ? v + "0" : v;
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1), words = n => n.replace(/_/g, " ");
+// "One row for each po_number" -> "po number", but only for names that are really tables and columns, not file names.
+function nice(text) {
+  const has = new Map([...D.views.map(v => [v.name, v]), ...D.tables.flatMap(t => [[t.name, t], [t.id, t]])]), cols = new Set(D.tables.flatMap(t => t.columns.map(c => c.name)));
+  return plain(text.replace(/(?<![\w./-])[a-z]\w*(?:\.\w+)?(?![\w-]|\.\w)/g, w => {
+    const [t, c] = w.split(".");
+    return c ? has.has(t) && cols.has(c) ? `${words(has.get(t).name)} (${words(c)})` : w : w.includes("_") && (has.has(w) || cols.has(w)) ? words(has.get(w)?.name || w) : w;
+  }));
+}
 // What a ready-made correction does, or what the person can do when there is none.
 const ADVICE = {typed_over: "Put the formula back.", odd_formula: "Use the same formula as the cells next to it.", short_total: "Make the total include every row.",
   stale_copy: "Use the figure its source shows now.", error_cell: "Open the cell in Excel and check what it divides by or looks up.",
   manual_copy: "Check the pasted figures against their source each time, or replace them with links.", two_definitions: "Decide which one is right, and give the other a different name.",
   name_mismatch: "Pick one spelling and use it everywhere.", not_in_list: "Add it to the list, or correct the name.",
+  wrong_rows: "Put each figure on the row it belongs to.", list_differs: "Check which one is right, and use the same in both places.",
+  turned_date: "Format the cell as text and type it again.", negative_time: "Check the start and end times or dates.", repeated_period: "Check whether one of them should be the period that is missing.",
   buried_number: "Put the number in a cell of its own and point the formulas to it.", unused_sheet: "Delete the sheet if nobody needs it."};
+
+// ---- the tables ----
+const opened = new Set(); let rows = {}, first = true;
+const NO_COMMAS = /(^|_)(id|no|nr|number|code|year|zip|phone|account|ref)(_|$)/;
+function cell(v, c, cents) {
+  if (v == null) return "";
+  if (typeof v !== "number") return c?.type === "date" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${+v.slice(8)} ${MONTHS[v.slice(5, 7) - 1].slice(0, 3)} ${v.slice(0, 4)}` : c?.name === "period" ? plain(v) : String(v);
+  if (c?.type === "yes/no") return v ? "Yes" : "No";
+  if (NO_COMMAS.test(c?.name || "") && Number.isInteger(v)) return String(v);
+  return v.toLocaleString("en", c?.type === "percentage" ? {style: "percent", maximumFractionDigits: 2} : {minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: Math.abs(v) >= 10 ? 2 : 4});
+}
+function drawRows(t, box) {
+  const r = rows[t.name], info = new Map(t.columns.map(c => [c.name, c])), at = r.columns.map((n, i) => [n, i]).filter(([n]) => info.has(n));
+  const file = r.columns.indexOf("source_file"), sheet = r.columns.indexOf("source_sheet"), line = r.columns.findIndex(n => n === "source_row" || n === "source_cell");
+  const number = i => r.rows.some(x => typeof x[i] === "number"), cents = r.columns.map((n, i) => info.get(n)?.type === "money" || r.rows.some(x => typeof x[i] === "number" && !Number.isInteger(x[i]))), from = x => file < 0 ? "" : `${x[file]}, ${x[sheet]}${line < 0 ? "" : r.columns[line] === "source_row" ? ", row " + x[line] : ", " + x[line]}`;
+  const area = el("div", {className: "rows", tabIndex: 0, ariaLabel: `Rows of ${words(t.name)}`}, el("table", {}, el("thead", {}, el("tr", {}, ...at.map(([n, i]) => el("th", {scope: "col", className: (number(i) ? "n " : "") + (info.get(n).calculated ? "calc" : ""), title: info.get(n).calculated ? "Calculated" : "", textContent: cap(words(n))})),
+    file < 0 ? null : el("th", {scope: "col", textContent: "Where it is from"})), ),
+    el("tbody", {}, ...r.rows.map(x => el("tr", {}, ...at.map(([n, i]) => el("td", {className: number(i) ? "n" : "", textContent: cell(x[i], info.get(n), cents[i]), title: String(x[i] ?? "").length > 34 ? x[i] : ""})), file < 0 ? null : el("td", {className: "soft", textContent: from(x)}))))));
+  area.setAttribute("role", "region");
+  const left = r.total - r.rows.length;
+  box.replaceChildren(area, el("div", {className: "row", style: "margin-top:8px;align-items:center"}, el("span", {className: "soft small", textContent: left ? `${many(r.rows.length, "row")} of ${r.total.toLocaleString("en")}` : r.total === 1 ? "That is the only row" : `All ${many(r.total, "row")}`}),
+    left && r.rows.length < 500 ? el("button", {className: "link", textContent: `Show ${Math.min(left, 25)} more`, ariaLabel: `Show ${Math.min(left, 25)} more rows of ${words(t.name)}`, onclick: () => load(t, box, true)}) : null));
+}
+async function load(t, box, extra) {
+  try {
+    const have = rows[t.name];
+    if (!have || extra) {
+      const got = await (await api(`/api/rows?table=${encodeURIComponent(t.name)}&start=${have ? have.rows.length : 0}`)).json();
+      rows[t.name] = have ? {...have, rows: have.rows.concat(got.rows)} : got;
+    }
+    drawRows(t, box);
+  } catch (e) { box.replaceChildren(el("p", {className: "soft small", textContent: e.told ? e.message : STOPPED})) }
+}
+function tableCard(t) {
+  const box = el("div", {}, el("p", {className: "soft small", textContent: "Getting the rows"})), made = t.columns.some(c => c.calculated);
+  const d = el("details", {className: "card table", open: opened.has(t.id)}, el("summary", {}, el("h3", {textContent: cap(words(t.name))}), el("span", {className: "soft small", textContent: `${many(t.rows, "row")}, ${many(t.columns.length, "column")}`}),
+    el("p", {className: "what soft small", textContent: nice(t.description) + (/\bFrom |^Every name/.test(t.description) ? "" : ` From ${t.files.length > 1 ? `${t.files.length} files, ${t.files[0]} to ${t.files.at(-1)}` : t.files[0]}.`)})),
+    el("div", {className: "inside"}, box, el("details", {}, el("summary", {textContent: "What is in each column?"}), el("ul", {className: "small"}, ...t.columns.map(c => el("li", {}, el("b", {textContent: cap(words(c.name))}),
+      ": " + [c.calculated ? "calculated" : c.type + (c.currency ? `, ${c.currency}` : ""), c.key ? "tells the rows apart" : "", c.header && words(c.name) !== c.header.toLowerCase() ? `called “${c.header}” in Excel` : ""].filter(Boolean).join(", ") + ". " + nice(c.description || "")))),
+      el("p", {className: "soft small"}, "In the database this table is called ", el("code", {textContent: t.name}), made ? ", and with its calculated columns " : ".", made ? el("code", {textContent: t.name + "_full"}) : "", made ? "." : ""))));
+  d.ontoggle = () => { d.open ? (opened.add(t.id), load(t, box)) : opened.delete(t.id) };
+  return d;
+}
+function drawData(n) {
+  n.replaceChildren();
+  if (!D) return;
+  const big = D.tables.filter(t => t.kind !== "reference").sort((a, b) => b.rows - a.rows), lists = D.tables.filter(t => t.kind === "reference"), max = more.tables || 12;
+  if (!D.tables.length) return n.append(el("h2", {textContent: "No tables were found"}), el("p", {className: "soft", textContent: "These files hold no lists or reports that could be turned into tables."}));
+  if (first && big[0]) opened.add(big[0].id); first = false;
+  const s = D.since, news = !s || s.first_time ? [] : [
+    s.new_files?.length && `New since last time: ${s.new_files.join(", ")}.`, s.changed?.length && `${many(s.changed.length, "value")} in files you had before ${s.changed.length === 1 ? "is" : "are"} different now. The download lists them in the table about_changes.`,
+    s.kept_files?.length && `Kept from last time, although the file is no longer in the folder: ${s.kept_files.map(f => f.file || f).join(", ")}.`, ...(s.notes || [])].filter(Boolean);
+  n.append(el("div", {className: "card"}, el("h2", {style: "margin:0 0 6px", textContent: "Take your data with you"}), el("div", {className: "row", style: "margin:10px 0"},
+      el("button", {className: "main", textContent: "Download as one Excel file", onclick: () => act(() => save("/api/data/workbook", "Your data.xlsx"))}),
+      el("button", {textContent: "Download everything", onclick: () => act(() => save("/api/data/package", "Your data.zip"))})),
+    el("p", {className: "soft small", style: "margin:0", textContent: "The Excel file has one tidy sheet for each table. “Everything” is a zip with that file, a database (SQLite), CSV files and a description of every column."})),
+    ...news.map(t => el("p", {textContent: t})),
+    el("h2", {textContent: "Your tables"}), el("p", {className: "soft", textContent: "Open one to see its rows. Every row says which file and line it came from."}), ...big.slice(0, max).map(tableCard),
+    big.length > max ? el("button", {textContent: `Show ${big.length - max} more tables`, onclick: () => { more.tables = 1e9; shown.data = ""; draw() }}) : "");
+  if (lists.length) n.append(el("h3", {style: "margin-top:26px", textContent: "Lists they share"}), el("p", {className: "soft small", textContent: "Names that several tables use. Each one is written once, so the tables can be connected."}), ...lists.map(tableCard));
+}
+// Each list or table, with the tables that point at it.
+function drawLinks(n) {
+  n.replaceChildren(); if (!D?.tables.length) return;
+  const by = new Map(), name = t => cap(words(t)); for (const l of D.links) by.set(l.to, [...(by.get(l.to) || []), l]);
+  n.append(el("h2", {textContent: "How the tables connect"}));
+  if (!by.size) return n.append(el("p", {className: "soft", textContent: "No names or numbers were found that connect one table to another."}));
+  const alone = D.tables.filter(t => !D.links.some(l => l.from === t.name || l.to === t.name)).map(t => name(t.name));
+  n.append(el("p", {className: "soft", textContent: "A line means that a table uses the names in the coloured box, so what you know from both can be put together."}),
+    el("ul", {className: "links"}, ...[...by].sort((a, b) => b[1].length - a[1].length).map(([to, ls]) => el("li", {}, el("span", {className: "box", textContent: name(to)}),
+      el("ul", {}, ...ls.map(l => el("li", {}, el("span", {className: "box", title: l.why}, name(l.from), el("small", {textContent: "by " + l.from_columns.map(words).join(" and ")}),
+        l.not_found.length ? el("small", {className: "bad", textContent: `Not in ${words(to)}: ${l.not_found.slice(0, 4).join(", ")}${l.not_found.length > 4 ? ` and ${l.not_found.length - 4} more` : ""}`}) : null))))))),
+    alone.length ? el("p", {className: "soft small", textContent: `Not connected to anything: ${alone.join(", ")}.`}) : "",
+    el("details", {}, el("summary", {textContent: "How was this worked out?"}), el("ul", {className: "small"}, ...D.links.map(l => el("li", {textContent: `${name(l.from)} to ${words(l.to)}: ${nice(l.why)}. ${/formula/.test(l.basis) ? "A formula in your files says so." : /rows/.test(l.basis) ? "" : "Worked out from matching names, so check it."}`})))));
+}
+// Names and columns that may be the same. Nothing is merged before the person says so.
+const ASK = {merge_names: ["Yes, the same", "No, they are different"], join_columns: ["Yes, the same", "No, they are different"], reject_links: ["Yes, remove it", "No, keep it"], periods: ["Yes, use that", "No"]};
+const askItems = () => (D?.asks || []).map(a => ({...a, ids: [a.key], fs: []}));
+function drawAsks(n) {
+  const its = askItems(), open = its.filter(a => !choice(a)), done = its.filter(choice); n.replaceChildren(); if (!its.length) return;
+  const easy = open.filter(a => /^the same apart from/.test(a.why));
+  n.append(el("h2", {textContent: open.length ? "Are these the same?" : "Your answers about names"}), el("p", {className: "soft", textContent: open.length ? "Nothing is merged until you say so. Your answer is used in the tables here and in the downloads. Your files stay as they are." : "These are used in the tables and the downloads. You can change them."}));
+  if (easy.length > 1) n.append(el("div", {className: "row", style: "margin:0 0 14px"}, el("button", {textContent: `Yes to the ${easy.length} that differ only in capitals, spaces or punctuation`, onclick: () => decide(easy.map(a => a.key), "yes")})));
+  for (const a of [...open, ...done]) {
+    const c = choice(a), [yes, no] = ASK[a.kind], title = el("h3", {textContent: a.title, tabIndex: -1}), b = (t, v, main) => el("button", {textContent: t, className: main ? "main" : "", ariaLabel: `${t}: ${a.title}`, onclick: () => decide([a.key], v)});
+    const used = a.used && Object.entries(a.used).sort((x, y) => y[1] - x[1]).map(([k, v]) => `“${k}” is used ${v === 1 ? "once" : v + " times"}`).join(", ");
+    const card = c ? el("div", {className: "card done"}, el("div", {}, title, el("p", {className: "soft small", textContent: `${{yes, fine: no, unsure: "Not sure yet, so not changed"}[c]}.`})), el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + a.title, onclick: () => decide([a.key], null)})) :
+      el("div", {className: "card open"}, title, used && el("p", {textContent: used + "."}), a.why && el("p", {}, el("b", {textContent: a.by === "assistant" ? "Claude says: " : "Why it was noticed: "}), plain(a.why) + (/[.?!]$/.test(a.why) ? "" : ".")), el("p", {className: "soft small", textContent: "If yes: " + nice(a.detail)}),
+        el("div", {className: "row"}, b(yes, "yes", true), b(no, "fine"), b("Not sure", "unsure")));
+    card.dataset.k = a.key; n.append(card);
+  }
+  follow(n, its);
+}
+function drawUnsure(n) {
+  n.replaceChildren(); if (!D?.tables.length && !D?.skipped.length) return;
+  const w = D.warnings.map(t => (D.tables.some(x => t.startsWith(x.name)) ? cap : x => x)(nice(t.replace(/ 00:00:00\b/g, "")))), part = w.slice(0, 6), rest = w.slice(6), list = xs => el("ul", {}, ...xs.map(t => el("li", {textContent: t})));
+  n.append(el("h2", {id: "check", textContent: "Left out, or not certain"}));
+  if (D.skipped.length) n.append(el("p", {}, el("b", {textContent: `${many(D.skipped.length, "file")} could not be read:`})), list(D.skipped.map(([f, y]) => `${f}: ${y}`)));
+  if (w.length) n.append(el("p", {}, el("b", {textContent: "Please check:"})), list(part), rest.length ? el("details", {}, el("summary", {textContent: `See ${rest.length} more`}), list(rest.slice(0, 200))) : "");
+  if (D.left_out.length) n.append(el("p", {className: "soft", textContent: w.length ? "Not copied as data, and why:" : "Nothing needs your attention. These figures were not copied as data, and why:"}), el("ul", {className: "soft"}, ...D.left_out.map(x => el("li", {textContent: `${many(x.count, "figure")}: ${x.reason}.`}))));
+  if (D.sheets.length) n.append(el("details", {}, el("summary", {textContent: `${many(D.sheets.length, "sheet was", "sheets were")} not turned into a table`}), list(D.sheets.slice(0, 200).map(x => `${x.file}, sheet “${x.sheet}”: ${x.status}${x.note ? `, ${x.note}` : ""}`))));
+}
+function drawProof(n) {
+  n.replaceChildren(); const p = D?.proof; if (!p?.figures_on_sheets) return;
+  const num = x => x.toLocaleString("en"), none = (k, t) => p[k] ? `${num(p[k])} ${t}` : `none ${t}`, t = p.totals, o = p.other_formulas, all = t.all + o.all;
+  n.append(el("h2", {textContent: "Is everything there?"}), el("div", {className: "card"}, p.complete ? null : el("span", {className: "tag bad", textContent: "Not complete"}),
+    el("p", {textContent: `Your sheets hold ${num(p.figures_on_sheets)} figures and dates. ${num(p.in_data + p.in_headers)} are in the tables and ${num(p.left_out)} were left out, for the reasons listed above. ${cap(none("lost", "lost"))}, ${none("counted_twice", "counted twice")}, ${none("changed", "changed")}.`}),
+    all ? el("p", {textContent: `Working out your formulas again from the tables gives Excel's own result for ${num(t.equal + o.equal)} of ${num(all)}${t.all ? `, including ${num(t.equal)} of ${num(t.all)} totals` : ""}.` + (t.not_known + o.not_known ? ` For ${num(t.not_known + o.not_known)} there is no result to compare with.` : "")}) : null,
+    el("p", {className: "soft", style: "margin:0", textContent: p.means})));
+}
 
 // ---- one thing to look at ----
 function items() {
@@ -100,14 +243,14 @@ function items() {
   for (const i of S.plan?.improvements || []) {
     const fs = i.findings.map(id => left.get(id)).filter(Boolean);
     fs.forEach(f => left.delete(f.id));
-    out.push({title: i.title, why: i.why, how: i.how, effort: i.effort, cells: i.evidence, fs, ids: i.findings.length ? fs.map(f => f.id) : ["idea: " + i.title]});
+    out.push({mine: true, title: i.title, why: i.why, how: i.how, effort: i.effort, cells: i.evidence, fs, ids: i.findings.length ? fs.map(f => f.id) : ["idea: " + i.title]});
   }
   const rest = [...left.values()].sort((a, b) => b.wrong - a.wrong);
   return out.concat(rest.map(f => ({title: f.title, why: plain(f.detail) + (/[.?!]$/.test(f.detail) ? "" : "."), how: ADVICE[f.kind], cells: f.cells, fs: [f], ids: [f.id]})));
 }
 const choice = it => { const c = (it.fs.length ? it.fs.map(f => f.key) : it.ids).map(k => S.decisions[k]?.choice); return c.length && c.every(Boolean) ? c[0] : null };
 const fixable = it => it.fs.some(f => f.fixable);
-const said = (it, c) => ({yes: "Approved", fine: "Meant to be like that", unsure: web && !fixable(it) ? "To look into" : "Not sure yet"})[c];
+const said = (it, c) => it.kind ? {yes: "Done", fine: "Left as they are", unsure: "Not sure yet"}[c] : ({yes: "Approved", fine: "Meant to be like that", unsure: web && !fixable(it) ? "To look into" : "Not sure yet"})[c];
 const table = (heads, rows) => el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((h, i) => el("th", {scope: "col", className: i ? "n" : "", textContent: h})))),
   el("tbody", {}, ...rows.map(([name, note, a, z]) => el("tr", {}, el("th", {scope: "row"}, name, note && el("div", {className: "soft small", textContent: note})),
     el("td", {className: "n", textContent: amount(a, name)}), el("td", {className: "n new", textContent: amount(z, name)})))));
@@ -139,8 +282,8 @@ function card(it) {
   } else {
     const box = el("div"); effect(it, box);
     n = el("div", {className: "card open"},
-      !S.plan ? el("span", {className: "tag", textContent: it.cells[0].split(" › ")[0]}) : wrong ? el("span", {className: "tag bad", textContent: "Can make a figure wrong"}) : el("span", {className: "tag", textContent: it.effort ? `Takes ${it.effort}` : "Risk or manual work"}),
-      title, el("p", {textContent: it.why}), it.how && el("p", {}, el("b", {textContent: S.plan && it.effort ? "Proposal: " : fix ? "Correction: " : "What you can do: "}), it.how), box,
+      !it.mine ? el("span", {className: "tag", textContent: it.cells[0].split(" › ")[0]}) : wrong ? el("span", {className: "tag bad", textContent: "Can make a figure wrong"}) : el("span", {className: "tag", textContent: it.effort ? `Takes ${it.effort}` : "Risk or manual work"}),
+      title, el("p", {textContent: it.why}), it.how && el("p", {}, el("b", {textContent: it.mine ? "Proposal: " : fix ? "Correction: " : "What you can do: "}), it.how), box,
       el("details", {}, el("summary", {textContent: "Where is this?"}), el("ul", {className: "small"}, ...it.cells.map(c => el("li", {textContent: place(c)})))),
       !ids.length ? null : !web ? el("div", {className: "row"}, b("Yes, do it", "yes", true), b("It's meant to be like that", "fine"), b("Not sure", "unsure")) :
         fix ? el("div", {className: "row"}, b("Approve this correction", "yes", true), b("It's meant to be like that", "fine"), b("Not sure", "unsure")) :
@@ -176,7 +319,7 @@ function drawMap(box) {
     }
   }
   const joined = new Set([...flows.values(), ...same.values()].flat()), reps = all.filter(r => joined.has(r.name)), alone = all.length - reps.length;
-  box.append(el("h2", {textContent: "How your files fit together"}));
+  box.append(el("h2", {textContent: "How figures move between your files"}));
   if (!reps.length) return box.append(el("p", {className: "soft", textContent: "No figures or names were found that link one file to another."}));
   box.append(el("p", {className: "soft", textContent: "Arrows show figures moving from one file to another. Dotted lines mean the files use the same names."
     + (alone ? ` ${many(alone, "other report has", "other reports have")} no links that were found.` : "")}));
@@ -212,17 +355,29 @@ function drawMap(box) {
   box.append(el("div", {className: "scroll"}, svg), list);
 }
 
+const checked = () => S.stage === "ready" || !!S.findings;
 function draw() {
-  const its = items(), decided = its.filter(choice).length, act1 = S.activity?.at(-1), ready = S.stage === "ready" || S.findings;
-  say("title", "Your Excel check\u2011up" + (S.folder ? ": " + S.folder : ""));
-  const files = (S.reports || []).reduce((n, r) => n + r.files.length, 0), bad = (S.findings || []).filter(f => f.wrong).length, risks = (S.findings || []).length - bad;
-  say("lead", ready ? `${many(files, "file")} read. ${many(bad, "problem")} that can make a figure wrong, ${many(risks, "risk or manual step", "risks or manual steps")}. Your originals are never changed.` : "");
+  const its = items(), act1 = S.activity?.at(-1), data = S.data || {};
+  say("title", "Your data" + (S.folder ? ": " + S.folder : ""));
+  const files = D?.files ?? 0, count = (D?.tables || []).length, total = (D?.tables || []).reduce((n, t) => n + t.rows, 0);
+  say("lead", count ? `${many(files, "Excel file")} turned into ${many(count, "table")} with ${many(total, "row")}. Look through them before you use them. Your files were not changed.` : "");
+  redraw("jump", [D?.asks, D?.warnings, S.decisions, S.plan], n => {
+    const ask = askItems().filter(a => !choice(a)).length, warn = D?.warnings.length || 0;
+    n.replaceChildren(...[ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "proposal") + " from Claude"])(its.filter(i => i.mine && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
+  });
   const waiting = (S.chat || []).some(m => m.who === "you" && !m.sent), st = $("status");
-  let now = S.error || (S.stage !== "ready" ? (S.stage || "Connecting") + "…" : web ? "Checked inside this browser tab. Nothing was uploaded." : S.busy ? act1.text : S.listening ? "Claude is ready for your questions and answers" :
-    waiting ? "Claude has not picked up your message yet. In the Claude window, type: carry on" : S.plan ? "Finished. To ask something here, type “carry on” in the Claude window first" : "The checks are done. Claude writes the plan next");
+  const working = data.building ? D ? "Updating your tables" : "Making your tables" : "";
+  let now = working ? working + "…" : S.unchecked && !checking ? "Your tables are ready. Nothing was uploaded." : S.stage !== "ready" && S.stage !== "error" ? (S.stage || "Connecting") + "…" : S.error || (web ? "Made inside this browser tab. Nothing was uploaded." : S.busy ? act1.text : S.listening ? "Claude is ready for your questions and answers" :
+    waiting ? "Claude has not picked up your message yet. In the Claude window, type: carry on" : S.plan ? "Finished. To ask something here, type “carry on” in the Claude window first" : "Your tables are ready. Claude is reading the files next");
   if (notice) now = notice;
-  say("now", now); st.className = notice || S.error || (waiting && !S.listening && !S.busy) ? "off" : S.stage !== "ready" || S.busy ? "busy" : "";
-  if (!ready) return;
+  say("now", now); st.className = notice || S.error || (waiting && !S.listening && !S.busy) ? "off" : working || (S.stage !== "ready" && !(S.unchecked && !checking)) || S.busy ? "busy" : "";
+  // The tables. They do not wait for the checks, and the checks do not need them.
+  redraw("trouble", [data.error, !!D], n => n.replaceChildren(...(data.error ? [el("div", {className: "card"}, el("h2", {style: "margin:0 0 6px", textContent: D ? "The tables could not be updated" : "The tables could not be made"}), el("p", {style: "margin:0", textContent: data.error}))] : [])));
+  redraw("data", [D?.tables, D?.since], drawData);
+  redraw("asks", [D?.asks, S.decisions], drawAsks);
+  redraw("joined", [D?.links, D?.tables], drawLinks);
+  redraw("unsure", [D?.warnings, D?.left_out, D?.sheets, D?.skipped, D?.tables], drawUnsure);
+  redraw("proof", [D?.proof], drawProof);
   redraw("summary", [S.plan?.summary], n => n.replaceChildren(...(S.plan ? [el("p", {textContent: S.plan.summary})] : [])));
   redraw("done", [S.delivery], n => {
     const d = S.delivery; n.replaceChildren(); if (!d) return;
@@ -242,12 +397,21 @@ function draw() {
       d.edits?.length ? el("details", {}, el("summary", {textContent: "See every edit"}), el("table", {}, el("thead", {}, el("tr", {}, ...["Where", "Before", "After"].map(t => el("th", {textContent: t})))),
         el("tbody", {}, ...d.edits.slice(0, 500).map(x => el("tr", {}, ...x.map(t => el("td", {textContent: t}))))))) : null));
   });
-  redraw("todo", [S.plan, S.findings, S.decisions], n => {
-    const count = `${decided} of ${its.length} decided.`, wrong = i => i.fs.some(f => f.wrong);
-    if (!its.length) n.replaceChildren(el("h2", {textContent: "Nothing to fix"}), el("p", {className: "soft", textContent: "The checks found no problems in these files. That does not prove every figure is right."}));
-    else if (S.plan) n.replaceChildren(...group("all", its, decided < its.length ? "What to look at" : "All decided", count + " Most valuable first."));
-    else n.replaceChildren(...group("wrong", its.filter(wrong), "Can make a figure wrong", "These cells show an error, or do not match their neighbours, their source or the other months."),
-      ...group("rest", its.filter(i => !wrong(i)), "Risks and manual work", "Weak spots and work done by hand. Some may be harmless." + (web ? " This page has no ready-made corrections for these, so any change is yours to make in Excel." : "")), el("p", {className: "soft", style: "margin-top:16px", textContent: count}));
+  redraw("todo", [S.plan, S.findings, S.decisions, S.unchecked, checking, S.stage === "error"], n => {
+    const mine = its.filter(i => i.mine), hints = its.filter(i => !i.mine), done = mine.filter(choice).length; n.replaceChildren();
+    if (web) {
+      const fixed = "Fixed checks, with no AI, compare your formulas, totals and months. They miss most mistakes, and many of the things they point at are harmless.";
+      if (S.unchecked || checking) return n.append(el("h2", {textContent: "Worth a look"}), el("p", {className: "soft", textContent: fixed}), checking ? el("p", {textContent: "Checking. This page waits until it is done, and large files can take minutes."}) :
+        el("div", {}, el("p", {className: "soft", textContent: "These files are large, so this can take minutes, and the buttons above wait meanwhile. Download your data first."}), el("button", {textContent: "Run the checks", onclick: check})));
+      if (S.stage === "error" && !S.findings) return;
+      n.append(...(its.length ? group("all", its, "Worth a look", `${fixed} ${its.filter(choice).length} of ${its.length} decided.`) : [el("h2", {textContent: "Worth a look"}), el("p", {className: "soft", textContent: "The fixed checks found nothing. They miss most mistakes, so that does not mean the files are right."})]));
+    } else {
+      if (!checked()) return;
+      if (S.plan) n.append(...(mine.length ? group("mine", mine, "What Claude found", `${done} of ${mine.length} decided. Most valuable first. Nothing is changed until you approve it.`) : [el("h2", {textContent: "What Claude found"}), el("p", {className: "soft", textContent: "Claude proposes no changes. That does not prove every figure is right."})]));
+      else n.append(el("h2", {textContent: "What Claude finds"}), el("p", {className: "soft", textContent: "Claude reads every sheet and lists the mistakes and ideas here. That has not happened yet."}));
+      if (hints.length) n.append(el("details", {open: !!more.open, ontoggle: e => more.open = e.target.open}, el("summary", {textContent: `${many(hints.length, "hint")} from the fixed checks`}),
+        el("p", {className: "soft", textContent: "Claude uses these as a start. They miss most mistakes, and many point at nothing wrong."}), ...group("hints", hints)));
+    }
     follow(n, its);
   });
   redraw("questions", [S.plan?.questions], n => {
@@ -256,13 +420,13 @@ function draw() {
     go.onclick = () => { const t = boxes.filter(b => b[1].value.trim()).map(([q, a]) => `${q}\nAnswer: ${a.value.trim()}`).join("\n\n"); if (t) act(async () => { await api("/api/message", {text: t}); boxes.forEach(b => b[1].value = "") }) };
     n.append(el("h2", {textContent: "Questions only you can answer"}), el("div", {className: "card"}, ...boxes.map(([q, a]) => el("div", {className: "q"}, el("label", {htmlFor: a.id, textContent: q}), a)), go));
   });
-  redraw("map", [S.reports, S.links], drawMap);
-  redraw("about", [S.plan?.reports, S.skipped, S.proof], n => {
+  if (checked()) redraw("map", [S.reports, S.links], drawMap);
+  redraw("about", [S.plan?.reports, D ? 0 : S.skipped, S.proof], n => {
     n.replaceChildren();
     if (S.plan?.reports.length) n.append(el("h2", {textContent: "What each file is for"}), ...S.plan.reports.map(r => el("div", {className: "card"}, el("h3", {textContent: r.name}), el("p", {textContent: r.purpose}),
       r.monthly_steps.length ? el("details", {}, el("summary", {textContent: "What someone does by hand each time"}), el("ul", {}, ...r.monthly_steps.map(t => el("li", {textContent: t})))) : null)));
-    if (S.skipped?.length) n.append(el("h2", {textContent: "Not read, or read in part"}), el("ul", {}, ...S.skipped.map(([f, w]) => el("li", {textContent: `${f}: ${w}`}))));
-    if (S.proof) n.append(el("h2", {textContent: "Can the sums be trusted?"}), el("p", {className: "soft", textContent: `Every sum was worked out by code, not by AI. ${S.proof.matched.toLocaleString("en")} of ${S.proof.cells.toLocaleString("en")} formulas were recalculated and match the result Excel saved` + (S.proof.untranslated ? `; ${S.proof.untranslated.toLocaleString("en")} use something this tool cannot check yet.` : ".")}));
+    if (!D && S.skipped?.length) n.append(el("h2", {textContent: "Not read, or read in part"}), el("ul", {}, ...S.skipped.map(([f, w]) => el("li", {textContent: `${f}: ${w}`}))));
+    if (S.proof) n.append(el("h2", {textContent: "Who does the sums?"}), el("p", {className: "soft", textContent: `Every sum is worked out by code, not by AI. ${S.proof.matched.toLocaleString("en")} of ${S.proof.cells.toLocaleString("en")} formulas were recalculated and match the result Excel saved` + (S.proof.untranslated ? `; ${S.proof.untranslated.toLocaleString("en")} use something this tool cannot check yet.` : ".")}));
   });
   $("side").hidden = false;
   if (!web) redraw("log", S.chat, n => { n.replaceChildren(...S.chat.map(m => el("div", {className: "msg " + m.who, textContent: m.text}))); n.scrollTop = n.scrollHeight });
@@ -283,12 +447,20 @@ const save = async (path, name) => {
 const getFiles = () => act(() => save("/api/package", "new Excel files.zip"));
 $("ask").onsubmit = e => { e.preventDefault(); const t = $("text").value.trim(); if (t) act(async () => { await api("/api/message", {text: t}); $("text").value = "" }) };
 $("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("ask").requestSubmit() } };
-let timer, stamp;
+let timer, stamp, checking = false;
+async function check() {  // only in a browser. The local app does this by itself
+  checking = true; draw();
+  try { await act(() => api("/api/check", {})) } finally { checking = false; draw() }
+}
 async function tick() {
   clearTimeout(timer);
-  try { S = await (await api("/api/state")).json(); const f = JSON.stringify(S.findings); if (f !== stamp) { stamp = f; effects = {}; more = {} } if (notice === STOPPED) notice = "" }
-  catch (e) { notice = e.told ? e.message : STOPPED }
+  try {
+    S = await (await api("/api/state")).json();
+    if (web && S.data.building) { draw(); S = await (await api("/api/tables", {})).json() }
+    if (!S.data.ready) D = null, seen = 0; else if (S.data.version !== seen) { const got = await (await api("/api/data")).json(); D = got; seen = S.data.version; rows = {} }
+    const f = JSON.stringify(S.findings); if (f !== stamp) { stamp = f; effects = {}; more = {} } if (notice === STOPPED) notice = "";
+  } catch (e) { notice = e.told ? e.message : STOPPED }
   draw(); if (!web) timer = setTimeout(tick, 1500);
 }
-if (web) web.show = () => { S = {}; shown = {}; stamp = notice = ""; return tick() }; else tick();
+if (web) Object.assign(web, {check, stage: t => { if (checking) { S.stage = t; draw() } }, show: () => { S = {}; D = null; seen = 0; shown = {}; first = true; opened.clear(); stamp = notice = ""; return tick() }}); else tick();
 </script></body></html>

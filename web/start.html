@@ -2,7 +2,7 @@
 <!-- head -->
 <meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Find mistakes in your Excel files. Runs in your browser: your files are never uploaded.">
+<meta name="description" content="Turn your Excel files into connected, tidy data. Runs in your browser: your files are never uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b57'/%3E%3Cpath d='M8 11h16M8 21h9' stroke='%23fff' stroke-width='3'/%3E%3Crect x='19' y='18' width='6' height='6' fill='%23ffe08a'/%3E%3C/svg%3E">
 <style>
 body.start .wrap,body.start #bar{display:none!important}
@@ -26,20 +26,20 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
 <!-- body -->
 <div id="start">
 <main>
- <h1>Find what's wrong in your Excel files</h1>
- <p class="lead soft">Give this page the reports, ledgers and trackers you use. It finds formulas typed over, totals that miss a row, pasted figures that went stale and names spelled two ways. You approve what you agree with and download corrected copies.</p>
+ <h1>Turn your Excel files into proper data</h1>
+ <p class="lead soft">Give this page the reports, ledgers and trackers you use. It puts every month together, turns them into connected tables, and tells you what it left out. Download one tidy Excel file or a database.</p>
  <div id="oops" role="alert" hidden><p></p></div>
  <noscript><p>This page needs JavaScript, because all the work happens in your browser.</p></noscript>
  <div id="zone">
   <h2><span class="mouse">Drop your files or a folder here</span><span class="touch">Choose your files</span></h2>
-  <p class="soft">Works with .xlsx and .xlsm. Give it several months of the same report if you have them: it compares them.</p>
+  <p class="soft">Works with .xlsx, .xlsm and .csv. Give it every month of the same report if you have them: it puts them in one table.</p>
   <div class="row"><button class="main" id="pick">Choose files</button><button id="pickdir">Choose a folder</button></div>
-  <input type="file" id="file" multiple accept=".xlsx,.xlsm,.xls,.xlsb" hidden><input type="file" id="dir" webkitdirectory hidden>
-  <div id="example"><button id="try">Try the example company</button><p class="soft small">14 files of an invented coffee company, with mistakes planted in them.</p></div>
+  <input type="file" id="file" multiple accept=".xlsx,.xlsm,.csv,.xls,.xlsb" hidden><input type="file" id="dir" webkitdirectory hidden>
+  <div id="example"><button id="try">Try the example company</button><p class="soft small">14 files of an invented coffee company.</p></div>
  </div>
  <div id="work" hidden>
   <h2 id="job" tabindex="-1"></h2>
-  <ol id="steps"><li>Getting the calculator</li><li>Reading your files</li><li>Looking for problems</li><li>Checking the sums</li></ol>
+  <ol id="steps"><li>Getting the calculator</li><li>Reading your files and making the tables</li></ol>
   <progress id="part" max="1" aria-label="Download of the calculator"></progress>
   <p class="soft small" id="hint"></p><p class="unseen" role="status" id="aloud"></p>
   <button id="stop">Stop</button>
@@ -47,25 +47,26 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
  <div class="safe"><p><b>Your files stay on this device.</b> They are read inside this browser tab and are never uploaded. There is no account, no cookies and no tracking.</p>
   <details class="small"><summary>How can I be sure?</summary>
    <p>The page tells your browser to block it from contacting anything except this website and the public address it loads the Python language from (jsDelivr). Neither receives your files. As with any website, both can see that you visited.</p>
-   <p>You can test it. Try the example company, turn off your internet, then choose “Check other files” and use your own. It still works. The <a href="{{REPO}}">code is public</a>.</p></details></div>
+   <p>You can test it. Try the example company, turn off your internet, then choose “Use other files” and use your own. It still works. The <a href="{{REPO}}">code is public</a>.</p></details></div>
 </main>
 <div>
- <section aria-labelledby="sample"><h2 id="sample">What a finding looks like</h2>
-  <div class="card"><span class="tag bad">Can make a figure wrong</span><h3>Formula replaced by a typed number</h3>
-   <p>“Marketing (Actual)” is typed in as 6,500. In January and February it was calculated.</p>
-   <table><thead><tr><th scope="col">Figure</th><th scope="col" class="n">Now</th><th scope="col" class="n">Corrected</th></tr></thead>
-   <tbody><tr><th scope="row">Operating profit<div class="soft small">Actual, March 2025</div></th><td class="n">41,919.04</td><td class="n new">40,710.43</td></tr></tbody></table></div>
-  <p class="soft small">From the example company.</p></section>
+ <section aria-labelledby="sample"><h2 id="sample">What you get</h2>
+  <div class="card"><h3>Costs ledger</h3><p class="soft small">156 rows, put together from 3 monthly files</p>
+   <div class="rows" tabindex="0" role="region" aria-label="Rows of the example"><table><thead><tr><th scope="col">Date</th><th scope="col">Supplier</th><th scope="col" class="n">Amount</th></tr></thead>
+   <tbody><tr><td>2 Jan 2025</td><td>Finca Clara Export</td><td class="n">2,718.61</td></tr><tr><td>20 Jan 2025</td><td>Finca Clara Export</td><td class="n">2,641.26</td></tr><tr><td>20 Jan 2025</td><td>Alta Vista Beans</td><td class="n">1,985.79</td></tr></tbody></table></div>
+   <p class="small" style="margin:12px 0 0">Connected to <b>Supplier list</b> by supplier, and to <b>Categories</b> by category.</p></div>
+  <p class="soft small">From the example company. Every row says which file and line it came from.</p></section>
  <section id="help" class="card"><h2>What this page cannot do</h2>
-  <p>It runs fixed checks and has no AI. It can miss things, and it cannot tell a mistake from a deliberate choice.</p>
-  <p><b>For explanations, answers and bigger changes,</b> use finsheet with Claude: <a href="{{REPO}}#start">open the project in Claude Code</a> and say “check my Excel files”. Claude reads parts of your files, so those parts are sent to Anthropic. You need a Claude plan or API key.</p></section>
+  <p>It has no AI. It can misunderstand a layout, so look at the tables before you use them. It also points at a few things worth a look, but misses most mistakes in the files.</p>
+  <p><b>For better names, a review of every sheet, and answers to your questions,</b> use finsheet with Claude: <a href="{{REPO}}#start">open the project in Claude Code</a> and say “check my Excel files”. Claude reads parts of your files, so those parts are sent to Anthropic. You need a Claude plan or API key.</p></section>
 </div>
 </div>
 <script>
 {
   document.body.className = "start";
   const $ = id => document.getElementById(id), here = new URL(".", location).href;
-  const READS = /\.xls[xm]$/i, OTHER = /\.(xls|xlsb|csv|numbers)$/i, total = {{PYODIDE_BYTES}} + {{ENGINE_BYTES}};
+  const READS = /\.(xls[xm]|csv)$/i, OTHER = /\.(xls|xlsb|numbers)$/i, total = {{PYODIDE_BYTES}} + {{ENGINE_BYTES}};
+  const SMALL = 600_000;  // bytes. The checks run by themselves on files up to this size
   let worker, waiting = new Map(), count = 0, loading, unsaved = false, slow, turn = 0;
 
   // ---- the worker that does the job ----
@@ -81,7 +82,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
       worker = new Worker(url, {type: "module"});
       worker.onmessage = ({data: d}) => {
         if (d.got) return void ($("part").value = Math.min(1, d.got / total));
-        if (d.stage) return stage(d.stage);
+        if (d.stage) return stage(d.stage), finsheetWeb.stage?.(d.stage);
         const w = waiting.get(d.id); waiting.delete(d.id);
         d.error ? w?.no(new Error(d.error)) : w?.yes(d.out);
       };
@@ -95,7 +96,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
       let out;
       try { out = await ask("api", {path, body: body && JSON.stringify(body)}) }
       catch { throw told("The calculation stopped, most likely because these files are too large for a browser. Reload the page to start again, or use the version you install.") }
-      if (typeof out !== "string") { unsaved = false; return {blob: async () => new Blob([out], {type: "application/zip"})} }
+      if (typeof out !== "string") { unsaved = false; return {blob: async () => new Blob([out], {type: "application/octet-stream"})} }
       const data = JSON.parse(out);
       if (data?.error && !("stage" in data)) throw told(data.error);
       if (path === "/api/decide") unsaved = true;
@@ -105,13 +106,13 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
 
   // ---- progress ----
   function stage(text) {
-    const at = {"Reading your files": 1, "Looking for problems": 2, "Checking the sums": 3, ready: 4}[text];
+    const at = {"Making your tables": 1, ready: 2}[text];
     if (at === undefined) return;
     $("part").hidden = true;
     [...$("steps").children].forEach((li, i) => { li.className = i < at ? "ok" : i === at ? "now" : ""; i === at ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current") });
     $("aloud").textContent = text === "ready" ? "Done" : text;
     $("hint").textContent = "";
-    clearTimeout(slow); slow = setTimeout(() => $("hint").textContent = "Still working. Large files can take several minutes in a browser. You can leave this tab open and come back, or stop.", 15000);
+    clearTimeout(slow); slow = setTimeout(() => $("hint").textContent = "Still working. Large files can take minutes in a browser. You can leave this tab open and come back, or stop.", 15000);
   }
   const help = $("help"), corner = help.parentElement;
   function screen(name) {
@@ -131,15 +132,20 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
     try {
       const [args] = await Promise.all([get(), prepare()]);
       await ask("open", args, (args.files || []).map(f => f.data));
-      const s = await (await finsheetWeb.api("/api/state")).json();
+      let s = await (await finsheetWeb.api("/api/tables", {})).json();
       if (mine !== turn) return;
-      if (s.stage === "error" && !s.findings) return oops(s.error);
+      const none = !s.data.ready || !(await (await finsheetWeb.api("/api/data")).json()).tables.length;
+      if (none) s = await (await finsheetWeb.api("/api/check", {})).json();  // it says why files could not be read
+      if (mine !== turn) return;
+      if (none && s.stage === "error" && !s.findings) return oops(s.error);
       unsaved = false; $("chat").hidden = true;
       screen("results"); await finsheetWeb.show(); $("title").tabIndex = -1; $("title").focus({preventScroll: true}); scrollTo(0, 0);
+      const size = (args.files || []).reduce((n, f) => n + f.size, 0);
+      if (s.unchecked && size < SMALL) finsheetWeb.check();
     } catch (e) {
       if (mine !== turn) return;  // stopped by the person
       if (!e.told) end(e);
-      oops(e.told ? e.message : "These files could not be checked here. They may be too large for a browser. Try fewer files, or use the version you install.");
+      oops(e.told ? e.message : "These files could not be read here. They may be too large for a browser. Try fewer files, or use the version you install.");
     }
   }
   $("stop").onclick = () => { turn++; end(new Error("stopped")); screen("choose"); $("pick").focus() };
@@ -149,18 +155,18 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
     list = list.filter(f => !/(^|\/)(~\$|\.)/.test(f.path));
     const good = list.filter(f => READS.test(f.path)), old = list.filter(f => OTHER.test(f.path)), top = good[0]?.path.split("/");
     if (!good.length) return oops(old.length ? `“${old[0].path.split("/").pop()}” is in a format this page cannot read. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), then use the new file.`
-      : list.length ? "There are no Excel files here. This page reads .xlsx and .xlsm files." : "That folder is empty. Choose one with .xlsx files in it.");
+      : list.length ? "There are no Excel files here. This page reads .xlsx, .xlsm and .csv files." : "That folder is empty. Choose one with .xlsx files in it.");
     const name = top.length > 1 && good.every(f => f.path.startsWith(top[0] + "/")) ? top[0] : "my files";
-    run(`Checking ${good.length === 1 ? "1 file" : good.length + " files"}`, async () => ({name, files: await Promise.all([...good, ...old].map(async f =>
+    run(`Reading ${good.length === 1 ? "1 file" : good.length + " files"}`, async () => ({name, files: await Promise.all([...good, ...old].map(async f =>
       // A file it cannot read is passed on by name only, so the results can say so.
-      ({path: f.path.replace(/\.\w+$/, x => x.toLowerCase()), data: READS.test(f.path) ? await f.file.arrayBuffer().catch(() => { throw told(`“${f.path}” could not be read. If it is kept online, download it to this device first. If it changed since you chose it, choose it again.`) }) : new ArrayBuffer(0)})))}));
+      ({size: f.file.size, path: f.path.replace(/\.\w+$/, x => x.toLowerCase()), data: READS.test(f.path) ? await f.file.arrayBuffer().catch(() => { throw told(`“${f.path}” could not be read. If it is kept online, download it to this device first. If it changed since you chose it, choose it again.`) }) : new ArrayBuffer(0)})))}));
   }
   const picked = input => { const list = [...input.files].map(file => ({file, path: file.webkitRelativePath || file.name})); input.value = ""; if (list.length) choose(list) };
   $("pick").onclick = () => { $("file").click(); prepare().catch(() => {}) };
   $("pickdir").onclick = () => { $("dir").click(); prepare().catch(() => {}) };
   $("file").onchange = $("dir").onchange = e => picked(e.target);
   $("pickdir").hidden = !("webkitdirectory" in $("dir")) || matchMedia("(hover: none)").matches;
-  $("try").onclick = () => run("Checking the example company", async () => {
+  $("try").onclick = () => run("Reading the example company", async () => {
     const r = await fetch("{{EXAMPLE}}").catch(() => null);
     if (!r?.ok) throw told("The example did not download. Check your internet connection and try again.");
     return {name: "example company", zip: await r.arrayBuffer()};
@@ -182,8 +188,8 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
   });
 
   // ---- the results screen ----
-  const again = Object.assign(document.createElement("button"), {className: "link", hidden: true, textContent: "Check other files", onclick() {
-    if (unsaved && !confirm("Your answers will be lost. Check other files?")) return;
+  const again = Object.assign(document.createElement("button"), {className: "link", hidden: true, textContent: "Use other files", onclick() {
+    if (unsaved && !confirm("Your answers will be lost. Use other files?")) return;
     screen("choose"); unsaved = false; $("pick").focus(); scrollTo(0, 0);
   }});
   const code = Object.assign(document.createElement("a"), {href: "{{REPO}}", textContent: "Code"});
