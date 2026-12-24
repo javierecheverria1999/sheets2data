@@ -352,3 +352,28 @@ def test_approximate_lookup_in_a_list_out_of_order():
 def test_circular_formulas_have_no_figure(tmp_path):
     got, _ = _values(*_folder(tmp_path, lambda wb: [wb.active.append(r) for r in (["=B1+1", "=SUM(A1:A1)"], ["=SUM(A1:A2)", 3])]))
     assert set(got.values()) == {"not known"}
+
+
+def test_a_list_typed_in_a_formula_is_allowed_to_run():
+    from finsheet.formula import parse, to_python
+    from finsheet.safe import compile_formula
+    for text in ("=SUMPRODUCT(A1:A3,{1;2;3})", "=VLOOKUP(A1,{1,\"a\";2,\"b\"},2,FALSE)", "=SUM(SUMIFS(B1:B9,A1:A9,{\"x\",\"y\"}))"):
+        assert callable(compile_formula(to_python(parse(text), 9, 9)))
+
+
+def test_a_formula_that_is_refused_does_not_stop_the_others(tmp_path, monkeypatch):
+    import openpyxl
+    from finsheet import books
+    from finsheet.safe import Unsafe, compile_formula
+    wb = openpyxl.Workbook()
+    for row in ([1], ["=A1+1"], ["=A1*7"]):
+        wb.active.append(row)
+    wb.save(tmp_path / "a.xlsx")
+
+    def picky(src):
+        if "7" in src:
+            raise Unsafe("no")
+        return compile_formula(src)
+    monkeypatch.setattr(books, "compile_formula", picky)
+    run = books.Folder(tmp_path).run("")
+    assert run.value("a", "Sheet", 2, 1) == 2 and [u[2:] for u in run.unknown] == [(3, 1)]

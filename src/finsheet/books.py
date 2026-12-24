@@ -447,9 +447,12 @@ class Folder:
                 kept = {}
                 for (r, c), text in sh.formulas.items():
                     src, _ = self.python(b, name, r, c)
-                    if src is not None:
-                        if src not in self._compiled:
+                    if src is not None and src not in self._compiled:
+                        try:
                             self._compiled[src] = compile_formula(src)
+                        except (Unsafe, SyntaxError):
+                            self._compiled[src] = None  # never run, and the other formulas are still worked out
+                    if src is not None and self._compiled[src]:
                         run.logic[series, name, r, c] = self._compiled[src]
                         continue
                     run.unknown.append((series, name, r, c))

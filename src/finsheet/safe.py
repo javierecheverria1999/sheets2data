@@ -24,7 +24,7 @@ class Unsafe(ValueError):
 
 _VIEW = {n for n, v in vars(runtime._View).items() if callable(v) and not n.startswith("_")}  # what x offers: x.range, x.offset
 _WORDS = {n for n, v in vars(runtime).items() if callable(v) and not isinstance(v, type) and n != "rule"
-          and str(getattr(v, "__module__", "")).startswith("finsheet.")} | {"BLANK", "x", "r", "c"}
+          and str(getattr(v, "__module__", "")).startswith("finsheet.")} | {"BLANK", "Range", "x", "r", "c"}
 _SHAPES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp, ast.Call, ast.Lambda, ast.arguments, ast.arg,
            ast.keyword, ast.Constant, ast.Tuple, ast.List, ast.Load, ast.boolop, ast.unaryop, ast.cmpop, ast.Add, ast.Sub, ast.Mult, ast.Div)
 

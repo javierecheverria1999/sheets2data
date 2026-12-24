@@ -211,13 +211,16 @@ def calculate(folder, original):
             for name, sh in b.sheets.items():
                 for (r, c), text in sh.formulas.items():
                     src, _ = folder.python(b, name, r, c)
-                    if src is None or missing_file(b, period, text):
+                    if src is not None and src not in compiled:
+                        try:
+                            compiled[src] = compile_formula(src)
+                        except (Unsafe, SyntaxError):
+                            compiled[src] = None  # never run
+                    if src is None or compiled[src] is None or missing_file(b, period, text):
                         run.sheets[series, name][r, c] = saved(b, name, r, c)
                         if count:
                             unknown.add((b.name, name, r, c))
                         continue
-                    if src not in compiled:
-                        compiled[src] = compile_formula(src)
                     run.logic[series, name, r, c] = compiled[src]
                 if count:
                     here.append((b, name, sh))
