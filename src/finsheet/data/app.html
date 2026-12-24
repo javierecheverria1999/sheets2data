@@ -125,6 +125,12 @@ const ADVICE = {typed_over: "Put the formula back.", odd_formula: "Use the same 
   name_mismatch: "Pick one spelling and use it everywhere.", not_in_list: "Add it to the list, or correct the name.",
   wrong_rows: "Put each figure on the row it belongs to.", list_differs: "Check which one is right, and use the same in both places.",
   turned_date: "Format the cell as text and type it again.", negative_time: "Check the start and end times or dates.", repeated_period: "Check whether one of them should be the period that is missing.",
+  counted_twice: "Make the total count each row once.", short_range: "Make the formula reach the end of the list.", wrong_total: "Check the total against its parts, and use a formula.",
+  failed_check: "Find out why it does not come to zero.", text_number: "Type it again as a number.", loose_lookup: "Make the lookup ask for an exact match.",
+  added_number: "Put the extra amount in a row of its own, with a note.", broken_link: "Point the formula at the right cell again.", repeated_row: "Check whether it was entered twice, and remove one if so.",
+  text_date: "Type it again as a date.", odd_date: "Check the day, month and year.", size_slip: "Check the figure against its document.", sign_slip: "Check whether it should be plus or minus.",
+  opening_gap: "Check which of the two is right.", not_counted: "Add a line for it to the summary, or correct its name.", big_jump: "Check that it is right.", not_updated: "Check that it is still right this time.",
+  files_disagree: "Decide which file is right, and correct the other.", hidden_row: "Show the row, and check that it belongs in the total.",
   buried_number: "Put the number in a cell of its own and point the formulas to it.", unused_sheet: "Delete the sheet if nobody needs it."};
 
 // ---- the tables ----
@@ -173,6 +179,7 @@ function drawData(n) {
   n.replaceChildren();
   if (!D) return;
   const big = D.tables.filter(t => t.kind !== "reference").sort((a, b) => b.rows - a.rows), lists = D.tables.filter(t => t.kind === "reference"), max = more.tables || 12;
+  if (!D.files && !D.skipped.length) return;
   if (!D.tables.length) return n.append(el("h2", {textContent: "No tables were found"}), el("p", {className: "soft", textContent: "These files hold no lists or reports that could be turned into tables."}));
   if (first && big[0]) opened.add(big[0].id); first = false;
   const s = D.since, news = !s || s.first_time ? [] : [
@@ -212,7 +219,7 @@ function drawAsks(n) {
   for (const a of [...open, ...done]) {
     const c = choice(a), [yes, no] = ASK[a.kind], title = el("h3", {textContent: a.title, tabIndex: -1}), b = (t, v, main) => el("button", {textContent: t, className: main ? "main" : "", ariaLabel: `${t}: ${a.title}`, onclick: () => decide([a.key], v)});
     const used = a.used && Object.entries(a.used).sort((x, y) => y[1] - x[1]).map(([k, v]) => `“${k}” is used ${v === 1 ? "once" : v + " times"}`).join(", ");
-    const card = c ? el("div", {className: "card done"}, el("div", {}, title, el("p", {className: "soft small", textContent: `${{yes, fine: no, unsure: "Not sure yet, so not changed"}[c]}.`})), el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + a.title, onclick: () => decide([a.key], null)})) :
+    const card = c ? el("div", {className: "card done"}, el("div", {}, title, el("p", {className: "soft small", textContent: ({yes, fine: no, unsure: "Not sure yet, so not changed"})[c] + "."})), el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + a.title, onclick: () => decide([a.key], null)})) :
       el("div", {className: "card open"}, title, used && el("p", {textContent: used + "."}), a.why && el("p", {}, el("b", {textContent: a.by === "assistant" ? "Claude says: " : "Why it was noticed: "}), plain(a.why) + (/[.?!]$/.test(a.why) ? "" : ".")), el("p", {className: "soft small", textContent: "If yes: " + nice(a.detail)}),
         el("div", {className: "row"}, b(yes, "yes", true), b(no, "fine"), b("Not sure", "unsure")));
     card.dataset.k = a.key; n.append(card);

@@ -221,6 +221,8 @@ class Dataset:
                 touched.append(a)
             return sqlite3.SQLITE_OK if action in allowed and (action != sqlite3.SQLITE_FUNCTION or str(b).lower() in FUNCTIONS) else sqlite3.SQLITE_DENY
         try:
+            if not re.match(r"\s*(select|with)\b", query, re.I):
+                raise ValueError("Only SELECT on the tables and views is allowed. Start with SELECT or WITH")
             db.set_authorizer(allow)
             db.set_progress_handler(lambda: time.monotonic() > end, 5000)
             c = db.execute(query)
