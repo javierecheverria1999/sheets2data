@@ -1,0 +1,194 @@
+<!-- The first screen of the browser version. build.py puts "head" and "body" into data/app.html and fills in {{NAMES}}. -->
+<!-- head -->
+<meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Find mistakes in your Excel files. Runs in your browser: your files are never uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b57'/%3E%3Cpath d='M8 11h16M8 21h9' stroke='%23fff' stroke-width='3'/%3E%3Crect x='19' y='18' width='6' height='6' fill='%23ffe08a'/%3E%3C/svg%3E">
+<style>
+body.start .wrap,body.start #bar{display:none!important}
+#start{max-width:1160px;margin:0 auto;padding:30px 20px 80px;display:grid;gap:44px 56px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){#start{grid-template-columns:minmax(0,1fr);padding-top:14px}}
+#start h1{font-size:clamp(1.85rem,1.2rem + 2.6vw,2.75rem);line-height:1.1;letter-spacing:-.026em;max-width:15em;margin-bottom:14px}
+.lead{font-size:1.1rem;max-width:36em;margin-bottom:22px}
+#zone{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;padding:30px 26px;background:var(--card)}
+#zone.over{border-style:solid;border-color:var(--accent);background:var(--tint)}
+#zone h2{margin:0 0 4px}.touch{display:none}@media(hover:none){.touch{display:inline}.mouse{display:none}}
+#example{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}#example p{margin:0}
+.safe{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin-top:22px}.safe p:last-of-type{margin:0}
+#oops{background:var(--badbg);border-radius:8px;padding:12px 16px;margin:0 0 16px}#oops p{margin:0}
+#work{border:1px solid var(--line);border-radius:14px;padding:26px;background:var(--card)}#work h2{margin:0 0 14px}
+#steps{list-style:none;padding:0;margin:0 0 16px}#steps li{display:flex;gap:12px;align-items:baseline;color:var(--soft)}#steps li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:2px solid var(--line)}
+#steps li.now{color:var(--ink);font-weight:600}#steps li.now::before,#steps li.ok::before{background:var(--accent);border-color:var(--accent)}#steps li.ok{color:var(--ink)}
+progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0 0 14px}
+#start section h2{margin-top:0}#start section+section{margin-top:34px}
+</style>
+<!-- end head -->
+<!-- body -->
+<div id="start">
+<main>
+ <h1>Find what's wrong in your Excel files</h1>
+ <p class="lead soft">Give this page the reports, ledgers and trackers you use. It finds formulas typed over, totals that miss a row, pasted figures that went stale and names spelled two ways. You approve what you agree with and download corrected copies.</p>
+ <div id="oops" role="alert" hidden><p></p></div>
+ <noscript><p>This page needs JavaScript, because all the work happens in your browser.</p></noscript>
+ <div id="zone">
+  <h2><span class="mouse">Drop your files or a folder here</span><span class="touch">Choose your files</span></h2>
+  <p class="soft">Works with .xlsx and .xlsm. Give it several months of the same report if you have them: it compares them.</p>
+  <div class="row"><button class="main" id="pick">Choose files</button><button id="pickdir">Choose a folder</button></div>
+  <input type="file" id="file" multiple accept=".xlsx,.xlsm,.xls,.xlsb" hidden><input type="file" id="dir" webkitdirectory hidden>
+  <div id="example"><button id="try">Try the example company</button><p class="soft small">14 files of an invented coffee company, with mistakes planted in them.</p></div>
+ </div>
+ <div id="work" hidden>
+  <h2 id="job" tabindex="-1"></h2>
+  <ol id="steps"><li>Getting the calculator</li><li>Reading your files</li><li>Looking for problems</li><li>Checking the sums</li></ol>
+  <progress id="part" max="1" aria-label="Download of the calculator"></progress>
+  <p class="soft small" id="hint"></p><p class="unseen" role="status" id="aloud"></p>
+  <button id="stop">Stop</button>
+ </div>
+ <div class="safe"><p><b>Your files stay on this device.</b> They are read inside this browser tab and are never uploaded. There is no account, no cookies and no tracking.</p>
+  <details class="small"><summary>How can I be sure?</summary>
+   <p>The page tells your browser to block it from contacting anything except this website and the public address it loads the Python language from (jsDelivr). Neither receives your files. As with any website, both can see that you visited.</p>
+   <p>You can test it. Try the example company, turn off your internet, then choose “Check other files” and use your own. It still works. The <a href="{{REPO}}">code is public</a>.</p></details></div>
+</main>
+<div>
+ <section aria-labelledby="sample"><h2 id="sample">What a finding looks like</h2>
+  <div class="card"><span class="tag bad">Can make a figure wrong</span><h3>Formula replaced by a typed number</h3>
+   <p>“Marketing (Actual)” is typed in as 6,500. In January and February it was calculated.</p>
+   <table><thead><tr><th scope="col">Figure</th><th scope="col" class="n">Now</th><th scope="col" class="n">Corrected</th></tr></thead>
+   <tbody><tr><th scope="row">Operating profit<div class="soft small">Actual, March 2025</div></th><td class="n">41,919.04</td><td class="n new">40,710.43</td></tr></tbody></table></div>
+  <p class="soft small">From the example company.</p></section>
+ <section id="help" class="card"><h2>What this page cannot do</h2>
+  <p>It runs fixed checks and has no AI. It can miss things, and it cannot tell a mistake from a deliberate choice.</p>
+  <p><b>For explanations, answers and bigger changes,</b> use finsheet with Claude: <a href="{{REPO}}#start">open the project in Claude Code</a> and say “check my Excel files”. Claude reads parts of your files, so those parts are sent to Anthropic. You need a Claude plan or API key.</p></section>
+</div>
+</div>
+<script>
+{
+  document.body.className = "start";
+  const $ = id => document.getElementById(id), here = new URL(".", location).href;
+  const READS = /\.xls[xm]$/i, OTHER = /\.(xls|xlsb|csv|numbers)$/i, total = {{PYODIDE_BYTES}} + {{ENGINE_BYTES}};
+  let worker, waiting = new Map(), count = 0, loading, unsaved = false, slow, turn = 0;
+
+  // ---- the worker that does the job ----
+  const ask = (name, args = {}, move = []) => new Promise((yes, no) => { waiting.set(++count, {yes, no}); worker.postMessage({id: count, name, args}, move) });
+  const told = text => Object.assign(new Error(text), {told: true});
+  function end(why) { worker?.terminate(); worker = loading = null; const all = [...waiting.values()]; waiting.clear(); all.forEach(w => w.no(why)) }
+  function prepare() {
+    return loading ??= (async () => {
+      const code = await fetch("{{WORKER}}");
+      if (!code.ok) throw new Error("worker");
+      // Made from a blob so that this page's security policy covers the worker too.
+      const url = URL.createObjectURL(new Blob([await code.text()], {type: "text/javascript"}));
+      worker = new Worker(url, {type: "module"});
+      worker.onmessage = ({data: d}) => {
+        if (d.got) return void ($("part").value = Math.min(1, d.got / total));
+        if (d.stage) return stage(d.stage);
+        const w = waiting.get(d.id); waiting.delete(d.id);
+        d.error ? w?.no(new Error(d.error)) : w?.yes(d.out);
+      };
+      worker.onerror = e => { e.preventDefault?.(); end(new Error("worker")) };
+      await ask("load", {pyodide: "{{PYODIDE}}", engine: here + "{{ENGINE}}"});
+      URL.revokeObjectURL(url);
+    })().catch(e => { end(e); throw told(navigator.onLine === false ? "You seem to be offline. The calculator has to download once. Connect to the internet and try again." : "The calculator did not load. Check your internet connection, or whether a blocker or company network stops cdn.jsdelivr.net, and try again.") });
+  }
+  window.finsheetWeb = {
+    async api(path, body) {
+      let out;
+      try { out = await ask("api", {path, body: body && JSON.stringify(body)}) }
+      catch { throw told("The calculation stopped, most likely because these files are too large for a browser. Reload the page to start again, or use the version you install.") }
+      if (typeof out !== "string") { unsaved = false; return {blob: async () => new Blob([out], {type: "application/zip"})} }
+      const data = JSON.parse(out);
+      if (data?.error && !("stage" in data)) throw told(data.error);
+      if (path === "/api/decide") unsaved = true;
+      return {json: async () => data};
+    },
+  };
+
+  // ---- progress ----
+  function stage(text) {
+    const at = {"Reading your files": 1, "Looking for problems": 2, "Checking the sums": 3, ready: 4}[text];
+    if (at === undefined) return;
+    $("part").hidden = true;
+    [...$("steps").children].forEach((li, i) => { li.className = i < at ? "ok" : i === at ? "now" : ""; i === at ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current") });
+    $("aloud").textContent = text === "ready" ? "Done" : text;
+    $("hint").textContent = "";
+    clearTimeout(slow); slow = setTimeout(() => $("hint").textContent = "Still working. Large files can take several minutes in a browser. You can leave this tab open and come back, or stop.", 15000);
+  }
+  const help = $("help"), corner = help.parentElement;
+  function screen(name) {
+    (name === "results" ? $("side") : corner).append(help);
+    const working = name === "work";
+    document.body.className = name === "results" ? "" : "start";
+    $("start").hidden = name === "results"; again.hidden = name !== "results"; $("zone").hidden = working; $("work").hidden = !working; clearTimeout(slow);
+  }
+  function oops(text) { screen("choose"); $("oops").hidden = false; $("oops").firstElementChild.textContent = text; $("oops").scrollIntoView({block: "center"}) }
+
+  async function run(title, get) {
+    const mine = ++turn;
+    $("oops").hidden = true; $("job").textContent = title; screen("work"); $("job").focus();
+    [...$("steps").children].forEach((li, i) => li.className = i ? "" : "now");
+    $("part").hidden = false; $("aloud").textContent = "Getting the calculator";
+    $("hint").textContent = worker ? "" : "The first time, this downloads about 7 MB. After that your browser keeps it.";
+    try {
+      const [args] = await Promise.all([get(), prepare()]);
+      await ask("open", args, (args.files || []).map(f => f.data));
+      const s = await (await finsheetWeb.api("/api/state")).json();
+      if (mine !== turn) return;
+      if (s.stage === "error" && !s.findings) return oops(s.error);
+      unsaved = false; $("chat").hidden = true;
+      screen("results"); await finsheetWeb.show(); $("title").tabIndex = -1; $("title").focus({preventScroll: true}); scrollTo(0, 0);
+    } catch (e) {
+      if (mine !== turn) return;  // stopped by the person
+      if (!e.told) end(e);
+      oops(e.told ? e.message : "These files could not be checked here. They may be too large for a browser. Try fewer files, or use the version you install.");
+    }
+  }
+  $("stop").onclick = () => { turn++; end(new Error("stopped")); screen("choose"); $("pick").focus() };
+
+  // ---- choosing files ----
+  function choose(list) {
+    list = list.filter(f => !/(^|\/)(~\$|\.)/.test(f.path));
+    const good = list.filter(f => READS.test(f.path)), old = list.filter(f => OTHER.test(f.path)), top = good[0]?.path.split("/");
+    if (!good.length) return oops(old.length ? `“${old[0].path.split("/").pop()}” is in a format this page cannot read. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), then use the new file.`
+      : list.length ? "There are no Excel files here. This page reads .xlsx and .xlsm files." : "That folder is empty. Choose one with .xlsx files in it.");
+    const name = top.length > 1 && good.every(f => f.path.startsWith(top[0] + "/")) ? top[0] : "my files";
+    run(`Checking ${good.length === 1 ? "1 file" : good.length + " files"}`, async () => ({name, files: await Promise.all([...good, ...old].map(async f =>
+      // A file it cannot read is passed on by name only, so the results can say so.
+      ({path: f.path.replace(/\.\w+$/, x => x.toLowerCase()), data: READS.test(f.path) ? await f.file.arrayBuffer().catch(() => { throw told(`“${f.path}” could not be read. If it is kept online, download it to this device first. If it changed since you chose it, choose it again.`) }) : new ArrayBuffer(0)})))}));
+  }
+  const picked = input => { const list = [...input.files].map(file => ({file, path: file.webkitRelativePath || file.name})); input.value = ""; if (list.length) choose(list) };
+  $("pick").onclick = () => { $("file").click(); prepare().catch(() => {}) };
+  $("pickdir").onclick = () => { $("dir").click(); prepare().catch(() => {}) };
+  $("file").onchange = $("dir").onchange = e => picked(e.target);
+  $("pickdir").hidden = !("webkitdirectory" in $("dir")) || matchMedia("(hover: none)").matches;
+  $("try").onclick = () => run("Checking the example company", async () => {
+    const r = await fetch("{{EXAMPLE}}").catch(() => null);
+    if (!r?.ok) throw told("The example did not download. Check your internet connection and try again.");
+    return {name: "example company", zip: await r.arrayBuffer()};
+  });
+  async function walk(entry, path = "") {
+    if (entry.isFile) return [{path: path + entry.name, file: await new Promise((y, n) => entry.file(y, n))}];
+    const reader = entry.createReader(), out = [];
+    for (let part; (part = await new Promise((y, n) => reader.readEntries(y, n))).length;) for (const e of part) out.push(...await walk(e, path + entry.name + "/"));
+    return out;
+  }
+  const choosing = () => !$("start").hidden && !$("zone").hidden;
+  addEventListener("dragover", e => { e.preventDefault(); if (choosing()) { $("zone").classList.add("over"); prepare().catch(() => {}) } });
+  addEventListener("dragleave", e => { if (!e.relatedTarget) $("zone").classList.remove("over") });
+  addEventListener("drop", async e => {
+    e.preventDefault(); $("zone").classList.remove("over");
+    if (!choosing()) return;
+    const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
+    try { choose((await Promise.all(entries.map(x => walk(x)))).flat()) } catch { oops("Those files could not be opened. Try “Choose files” instead.") }
+  });
+
+  // ---- the results screen ----
+  const again = Object.assign(document.createElement("button"), {className: "link", hidden: true, textContent: "Check other files", onclick() {
+    if (unsaved && !confirm("Your answers will be lost. Check other files?")) return;
+    screen("choose"); unsaved = false; $("pick").focus(); scrollTo(0, 0);
+  }});
+  const code = Object.assign(document.createElement("a"), {href: "{{REPO}}", textContent: "Code"});
+  $("links").replaceChildren(again, code);
+  addEventListener("beforeunload", e => { if (unsaved) e.preventDefault() });
+}
+</script>
+<!-- end body -->
