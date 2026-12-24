@@ -111,6 +111,27 @@ def convert(a):
     return 1 if bad else 0
 
 
+def data(a):
+    from .structure import ModelError, build
+    out = Path(a.out)
+    if out.resolve() == Path(a.folder).resolve():
+        print("Choose another folder for the results, so your own files are left alone", file=sys.stderr)
+        return 1
+    try:
+        result = build(a.folder, json.loads(Path(a.model).read_text("utf-8")) if a.model else None)
+    except (ModelError, OSError, ValueError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    result.write(out)
+    s = result.summary()
+    for t in s["tables"]:
+        print(f"{t['name']}: {t['rows']:,} rows, {len(t['columns'])} columns")
+    for w in s["warnings"]:
+        print(f"! {w if isinstance(w, str) else w.get('text', w)}")
+    print(f"{len(s['tables'])} tables, {len(s['links'])} links between them, {len(s['views'])} views -> {out / 'data.sqlite'}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="finsheet", description="Agents that work out what a company's Excel files do, and improve them.")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -157,6 +178,12 @@ def main(argv=None):
     p.add_argument("--model-url", default=os.getenv("FINSHEET_MODEL_URL"), help="OpenAI-compatible address for --ai local")
     p.add_argument("--plan", help="use a saved plan.json instead of running the agents")
     p.set_defaults(run=explore)
+
+    p = sub.add_parser("data", help="turn a folder of Excel files into a small, connected database")
+    p.add_argument("folder")
+    p.add_argument("-o", "--out", default="data")
+    p.add_argument("--model", help="a model.json you changed: names, descriptions, approved merges")
+    p.set_defaults(run=data)
 
     p = sub.add_parser("fix", help="write corrected copies for the findings you choose")
     p.add_argument("folder")
