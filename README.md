@@ -1,92 +1,132 @@
-# finsheet
+# Sheets2Data
 
-**Find what's wrong in your Excel files, fix it safely, and see every number that changed.**
+**Turn the Excel files your company runs on into proper, connected data.**
 
-Open this folder in [Claude Code](https://claude.com/claude-code) and say *"check my Excel files"*. Claude reads the reports,
-ledgers, rotas and trackers you run on, works out how they fit together, and shows what it found on a page on your own
-computer. You approve what you agree with. Claude makes those changes in copies, and code recalculates every formula it can to show
-which figures moved and which did not.
+Give it a folder of reports, ledgers, rotas, price lists and trackers. It finds the real tables inside them, joins the months
+together, connects them, and gives you a small, clean database where every number leads back to its cell. With Claude, it also
+reads the files like a careful finance consultant: it finds the mistakes, explains them, and corrects copies once you agree.
 
-![The page: what is wrong, what is proposed, and the figures before and after](docs/page.png)
+![The page: your tables, how they connect, and what needs your attention](docs/page.png)
 
 *The company in the picture is invented.*
 
-## Start
+**[Try it in your browser](https://javierecheverria1999.github.io/sheets2data/).** Nothing to install, no account, and your files stay on
+your computer. There is an example company if you just want to look.
 
-You need Claude Code with a Claude plan or API key, and Python 3.9 or newer. It is an early version, best for
-someone who knows their spreadsheets and can judge whether a proposal makes sense.
+## Start with Claude
+
+You need [Claude Code](https://claude.com/claude-code) with a Claude plan or API key, and Python 3.9 or newer. In Claude Code, type:
+
+```
+/plugin install sheets2data --marketplace javierecheverria1999/sheets2data
+```
+
+Then open Claude Code in the folder with your files and say **"check my Excel files"**. A page opens on your own computer, and
+you decide everything there.
+
+<details><summary>Other ways to start</summary>
+
+**From a download,** if you prefer to keep everything in one folder. Put copies of your files in `my-files`.
 
 ```bash
-git clone https://github.com/javierecheverria1999/finsheet
-cd finsheet
+git clone https://github.com/javierecheverria1999/sheets2data
+cd sheets2data
 claude
 ```
 
-Then type **"check my Excel files, use the example company"**. For your own, put copies in `my-files` and say "check my Excel files".
+**Without any AI.** Nothing is sent anywhere. After the first-time setup it works without internet.
 
-What happens:
+```bash
+./sheets2data data my-files -o my-data          # the database
+./sheets2data explore my-files -o my-report     # how the files connect, and basic hints about mistakes
+```
 
-1. **Understand.** What each file is for, what people type or paste by hand, and how the files connect.
-2. **Find.** Formulas typed over, totals that stop a row short, pasted figures that went stale, misspelled suppliers.
-3. **Propose.** Improvements in plain words, each with the figures before and after where they can be worked out.
-4. **You decide.** *Yes, do it*, *It's meant to be like that*, or *Not sure*. You can ask questions on the page.
-5. **Implement.** Claude makes the approved changes in copies. You get the new files and a list of every figure that changed.
+On Windows, write `.\sheets2data` in PowerShell or `sheets2data` in the Command Prompt.
 
-## What keeps it honest
+**With another assistant.** `./sheets2data serve my-files` offers the read-only tools to any assistant that supports MCP.
+</details>
 
-- **The AI does no sums.** Code reads the formulas, finds the problems and calculates the figures.
-- **Claims are checked.** A plan or a reply on the page is sent back if it contains a figure of 1,000 or more, or with decimals, that no tool returned. Plans must also cite cells that exist.
-- **Originals are never changed.** Changes that would create new errors are refused.
-- **It can still be wrong.** Code cannot check the AI's reasoning or tell a mistake from a deliberate choice. Read before you approve. This is not financial advice.
+## What you get
 
-**What leaves your computer.** The page and the calculations run locally. The parts of your files that Claude reads are sent to
-Anthropic, as in any Claude conversation. Make sure you are allowed to share them. To check files without any AI, run
-`./finsheet explore FOLDER -o results/report`, then open `results/report/report.html`. After the first-time setup, that uses no internet.
+| | |
+|---|---|
+| **A database** | One SQLite file, plus the same tables as CSV and as SQL that loads in PostgreSQL |
+| **An explanation** | What each table and column means, what identifies a row, and how the tables connect |
+| **A trail** | The file, sheet and cell every value came from, and a list of what was left out and why |
+| **A list of mistakes** (with Claude) | In plain words, with the figures before and after |
+| **Corrected copies** (with Claude) | Only what you approved, with every figure that moved. Your originals are never changed |
+
+Next month, add the new files and run it again: the new period is added, and changes to past months are reported.
 
 ## How well it works
 
-| Test | Result |
+We had four companies invented by someone who did not work on the tool: a wholesaler, a dental group, a charity and a manufacturer. 33
+files, 56 planted mistakes, and notes on what the right tables would be. Then we froze the code and ran it **once**.
+
+**Turning files into data**
+
+| | |
 |---|---|
-| Invented company, 13 planted problems | all 13 found, no false alarms |
-| Invented company, every formula recalculated | 972 of 972 give Excel's result |
-| Invented company, the whole job done by Claude Opus 5.6 from "can you check my excel files?" | one run: 10 proposals; the 8 approved were made and the other 2 left alone. About $0.84 and 2 minutes of Claude's time |
-| 150 real finance workbooks ([Finch](https://huggingface.co/datasets/FinWorkBench/Finch)) | 145 read, 5 too slow. 99.6% of 517,733 formulas translated; 498,098 of the 498,099 that could be compared match |
-| 395 forum workbooks ([SpreadsheetBench](https://huggingface.co/datasets/KAKA22/SpreadsheetBench)) | all read. 79% of 27,397 formulas translated; 14,090 of 14,166 compared match |
+| Tables | 35 of 44 right, 5 nearly, 4 wrong |
+| Connections between tables | 39 of 39 found |
+| Numbers lost or repeated | 0 of 13,001 |
+| Formulas recalculated | 4,662 of 4,662 give Excel's result |
 
-Read these with care:
+We have since worked on the faults behind the 9 tables that were not right. That has not been tested on new companies yet.
 
-- The checks were developed on the invented company, so 13 of 13 shows that they work, not how they do on your files.
-- Both real sets were also used to find and fix bugs. They are not unseen data. Most Finch formulas sit in a few large files.
-- How many findings on real files are true problems **has not been measured**. Expect some harmless ones.
-- Neither real set is a connected folder from one company. Public collections of those are scarce, so connections between files are tested only on the invented company.
-- Nobody outside the project has used it on their own files yet.
-- It can miss things. A clean result does not prove a file is right.
+**Finding mistakes**
 
-Reproduce with `bench/real_files.py FOLDER` on the downloaded workbooks.
+| | Found | Not a planted mistake |
+|---|---|---|
+| Claude Opus 5.6 with this tool | **56 of 56** | 1 of 57, marked "probably" |
+| The built-in checks alone, no AI | 13 of 56 | 84 of 99 |
 
-## Not covered
+So use Claude to look for mistakes. The built-in checks are only hints, and in the browser version they are all there is.
 
-Old `.xls` files, macros, pivot tables, Power Query, array formulas, table references and formulas that point at other workbooks' files. Formulas it cannot translate are listed and keep Excel's value. Charts and images are lost in the corrected copies.
+**Read this before you trust it**
 
-## Other ways to use it
+- **Do not expect 56 of 56 on your files.** These companies were small, tidy folders, invented and reviewed by the same kind of AI, and
+  tested once. Real files are messier.
+- **On 545 public workbooks, no number was lost and no calculated formula differed from Excel,** but we used those files to fix the tool, so
+  they are not a fair test. On a sample of 50 untidy ones, before the latest fixes, only about half gave a table we would call sensible.
+- **Nobody outside the project has used it on their own company yet.** If you do, [tell us how it went](../../issues).
+- A clean result does not prove that a file is right. This is not an audit or financial advice.
 
-- `./finsheet explore FOLDER` writes a report and a Python version of the formulas, with no AI. `./finsheet fix FOLDER --only F1,F4` writes corrected copies.
-- `./finsheet explore FOLDER --ai local --model-url URL --model NAME` uses a model on your own machine. This has only been tested against a stand-in server.
-- `./finsheet serve FOLDER` offers the read-only tools to any assistant that supports MCP.
-- `./finsheet convert FILE.xlsx` turns one profit and loss workbook, in English or Spanish, into a standard format.
+How we measured: [the fair test](docs/fair-test.md), [findings on real files](docs/accuracy.md), [an earlier test that went badly](docs/blind-test.md).
+
+## What leaves your computer
+
+| How you use it | What is sent |
+|---|---|
+| In the browser, or `data` and `explore` | Nothing. Your files are read on your computer |
+| With Claude | The parts of your files that Claude reads go to Anthropic, as in any Claude conversation. Which rules apply depends on your Claude account, so check that you are allowed to share them |
+
+The page runs on your own computer only. How we guard against hostile files is in [SECURITY.md](SECURITY.md).
+
+## What keeps it honest
+
+- **Code does the sums, not the AI.** Every formula it can read is recalculated and compared with Excel's own result.
+- **Every number is accounted for:** in the data, or on a list with the reason it was left out.
+- **Nothing is guessed quietly.** Names spelled two ways, renamed columns and unclear tables are shown to you to decide.
+- **Nothing is changed without your approval,** and the changes are made in copies, with a dated record.
+- **Claude's figures are checked.** A plan or a reply on the page is sent back if it holds a figure of 1,000 or more, or with decimals, that no tool
+  returned.
+
+## Is this the right tool?
+
+| If you need | Use |
+|---|---|
+| A quick check while you type | Excel's own error checking |
+| Help building or editing one open workbook | Copilot in Excel or Claude for Excel |
+| Expert review of one large financial model | PerfectXL or Operis OAK |
+| A signed opinion for a bank or an investor | An accountancy or model audit firm |
+| **A folder of everyday files that belong together, turned into data you can use, with its mistakes found and fixed** | **Sheets2Data** |
+
+**It does not handle well:** forms and free layouts, two tables that touch, macros, pivot tables, Power Query and `LINEST`. Old `.xls` files
+need an extra package (`xlrd`) and give figures only. Charts, pictures and shapes are lost in corrected copies; the record names what was lost.
 
 ## Inside
 
-| File | Job |
-|---|---|
-| `.claude/skills/check-my-files` | how Claude does the job, step by step |
-| `books.py`, `formula.py` | read workbooks and formulas |
-| `findings.py`, `connections.py` | find problems and links |
-| `runtime.py`, `pipeline.py` | recalculate and compare with Excel |
-| `tools.py` | what the AI may look at |
-| `delivery.py` | make approved changes in copies and list what moved |
-| `app.py`, `client.py`, `data/app.html` | the page on localhost |
+[How the data is built](docs/data-model.md) · [Add a check or an Excel function](CONTRIBUTING.md) · [Report a security problem](SECURITY.md) · [What changed](CHANGELOG.md)
 
-Works on macOS; written for Windows (with Git Bash) and Linux too, but not tested there.
-
-MIT licence.
+MIT licence. Not affiliated with Microsoft or Anthropic.
