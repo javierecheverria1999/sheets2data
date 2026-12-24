@@ -17,6 +17,7 @@ import shutil
 import sys
 import threading
 import time
+import traceback
 import zipfile
 from types import SimpleNamespace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -203,7 +204,8 @@ class App:
             except (Unsafe, PermissionError) as e:
                 error = f"{e}." if isinstance(e, Unsafe) else "The data file is open in another program. Close it there, then answer or change something here."
             except Exception as e:
-                error = f"The tables could not be made from these files ({type(e).__name__}: {e}). The rest of this page still works."
+                traceback.print_exc()  # in results/server.log, for whoever is asked to help
+                error = f"The tables could not be made from these files ({type(e).__name__}). The rest of this page still works."
             with self.news:
                 if turn != self.wanted:
                     continue

@@ -216,7 +216,8 @@ function drawAsks(n) {
   const easy = open.filter(a => /^the same apart from/.test(a.why));
   n.append(el("h2", {textContent: open.length ? "Are these the same?" : "Your answers about names"}), el("p", {className: "soft", textContent: open.length ? "Nothing is merged until you say so. Your answer is used in the tables here and in the downloads. Your files stay as they are." : "These are used in the tables and the downloads. You can change them."}));
   if (easy.length > 1) n.append(el("div", {className: "row", style: "margin:0 0 14px"}, el("button", {textContent: `Yes to the ${easy.length} that differ only in capitals, spaces or punctuation`, onclick: () => decide(easy.map(a => a.key), "yes")})));
-  for (const a of [...open, ...done]) {
+  const max = more.asks || 8, show = [...open.slice(0, max), ...done.slice(0, Math.max(max, 20))], left = open.length + done.length - show.length;
+  for (const a of show) {
     const c = choice(a), [yes, no] = ASK[a.kind], title = el("h3", {textContent: a.title, tabIndex: -1}), b = (t, v, main) => el("button", {textContent: t, className: main ? "main" : "", ariaLabel: `${t}: ${a.title}`, onclick: () => decide([a.key], v)});
     const used = a.used && Object.entries(a.used).sort((x, y) => y[1] - x[1]).map(([k, v]) => `“${k}” is used ${v === 1 ? "once" : v + " times"}`).join(", ");
     const card = c ? el("div", {className: "card done"}, el("div", {}, title, el("p", {className: "soft small", textContent: ({yes, fine: no, unsure: "Not sure yet, so not changed"})[c] + "."})), el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + a.title, onclick: () => decide([a.key], null)})) :
@@ -224,6 +225,7 @@ function drawAsks(n) {
         el("div", {className: "row"}, b(yes, "yes", true), b(no, "fine"), b("Not sure", "unsure")));
     card.dataset.k = a.key; n.append(card);
   }
+  if (left) n.append(el("button", {textContent: `Show ${Math.min(left, 25)} more of ${left}`, onclick: () => { more.asks = max + 25; shown.asks = ""; draw() }}));
   follow(n, its);
 }
 function drawUnsure(n) {
@@ -367,7 +369,7 @@ function draw() {
   const its = items(), act1 = S.activity?.at(-1), data = S.data || {};
   say("title", "Your data" + (S.folder ? ": " + S.folder : ""));
   const files = D?.files ?? 0, count = (D?.tables || []).length, total = (D?.tables || []).reduce((n, t) => n + t.rows, 0);
-  say("lead", count ? `${many(files, "Excel file")} turned into ${many(count, "table")} with ${many(total, "row")}. Look through them before you use them. Your files were not changed.` : "");
+  say("lead", count ? `${many(files, "file")} turned into ${many(count, "table")} with ${many(total, "row")}. Look through them before you use them. Your files were not changed.` : "");
   redraw("jump", [D?.asks, D?.warnings, S.decisions, S.plan], n => {
     const ask = askItems().filter(a => !choice(a)).length, warn = D?.warnings.length || 0;
     n.replaceChildren(...[ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "proposal") + " from Claude"])(its.filter(i => i.mine && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
