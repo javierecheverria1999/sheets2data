@@ -6,12 +6,14 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
 from functools import cached_property
 
 from openpyxl.utils import range_boundaries
 
 from .books import Folder
 from .connections import connections
+from .dataset import LETTERS, ROWS, SECONDS, Dataset, notes as written
 from .findings import WRONG, analyse
 from .formula import Unsupported, a1, parse, refs, to_python
 from .pipeline import generate, impact, load_rules, prove
@@ -53,6 +55,12 @@ class Workspace:
     @cached_property
     def links(self):
         return connections(self.folder, self.handoffs)
+
+    @cached_property
+    def data(self):
+        """The tables made from the files. The app puts its own here, with what the person approved."""
+        self._made = tempfile.TemporaryDirectory(prefix="finsheet-")
+        return Dataset(self.path, self._made.name)
 
     @cached_property
     def pipeline(self):
@@ -258,6 +266,61 @@ def compare(ws, report, sheet):
     return "Typed or pasted cells that change between periods:\n" + "\n".join(out or ["  none"])
 
 
+def data(ws):
+    d = ws.data
+    v, out = d.view(), []
+    for t in v["tables"]:
+        code = {w["name"]: c for c, w in d.ids[t["id"]]["columns"].items()} if t["id"] in d.ids else {}
+        out.append(f"TABLE {t['name']}" + (f" (id {t['id']})" if t["id"] != t["name"] else "") + f": {t['rows']:,} rows. {_say(t['description'], 600)}")
+        for c in t["columns"]:
+            about = [c["type"], c["currency"], "part of the key" if c["key"] else "", f"calculated, in {d.shown[t['name']]}" if c["calculated"] else "",
+                     f"id {code[c['name']]}" if code.get(c["name"], c["name"]) != c["name"] else ""]
+            head = f" “{_say(c['header'])}”" if c["header"] and c["header"] != c["name"] else ""
+            out.append(f"  {c['name']}{head}: {', '.join(filter(None, about))}" + (f". {_say(c['description'])}" if c["description"] else ""))
+    out.append("Every row also has source_file, source_sheet and source_row or source_cell")
+    out += ["", "VIEWS, for sql"] + [f"  {n}: {t} with its calculated columns" for t, n in d.shown.items() if n != t]
+    out += [f"  {x['name']}: {_say(x['description'], 600)}" for x in v["views"]]
+    out += ["", "LINKS"] + ([f"  {x['id']}: {_say(x['why'], 600)}" + (f". Not found there: {_say(', '.join(map(str, x['not_found'][:8])), 600)}" if x["not_found"] else "")
+                             for x in v["links"]] or ["  none found"])
+    out += ["", "TO APPROVE, by the person on the page"] + (
+        [f"  {_say(a['title'], 600)} {_say(a['detail'], 600)} Why: {_say(a['why'], 600)}" for a in v["asks"]] or ["  nothing"])
+    out += ["", "WARNINGS. Look at each one"] + ([f"  {_say(w, 1000)}" for w in v["warnings"]] or ["  none"])
+    out += [f"  sheet not used: {x['file']}, {x['sheet']}: {x['status']}" + (f", {_say(x['note'])}" if x["note"] else "") for x in v["sheets"]]
+    p = v["proof"]
+    out += ["", f"PROOF: {p['figures_on_sheets']:,} figures on the sheets, {p['in_data']:,} in the tables, {p['left_out']:,} left out on purpose, {p['lost']:,} lost, "
+                f"{p['counted_twice']:,} counted twice. {p['totals']['equal']:,} of {p['totals']['all']:,} totals come out the same. {p['means']}"]
+    return "\n".join(out)
+
+
+def sql(ws, query):
+    try:
+        names, rows = ws.data.sql(query)
+    except ValueError as e:
+        raise ToolError(str(e)) from None
+    out, size = [" | ".join(names)], 0
+    for r in rows[:ROWS]:
+        out.append(" | ".join("" if v is None else _say(v) for v in r))
+        size += len(out[-1])
+        if size > LETTERS:
+            return "\n".join(out) + "\nThe answer was cut here because it is very long. Ask for fewer columns or rows"
+    return "\n".join(out) + (f"\nOnly the first {ROWS} rows are shown. Use GROUP BY, WHERE or LIMIT" if len(rows) > ROWS else "\nNo rows" if not rows else "")
+
+
+def notes(ws):
+    found, unread = written(ws.folder)
+    out, size, last = [], 0, ""
+    for n, (how, text, places) in enumerate(found):
+        if how != last:
+            out.append(how.upper())
+            last = how
+        out.append(f"  {places[0]}" + (f" and {len(places) - 1} more like it" if len(places) > 1 else "") + f": {_say(text, 600)}")
+        size += len(out[-1])
+        if size > LETTERS:
+            out.append(f"{len(found) - n - 1} more are not shown. Use search for a word, or read a sheet")
+            break
+    return "\n".join((out or ["No notes, comments or remarks were found"]) + unread + ["Text boxes and pictures are not read"])
+
+
 def _schema(**props):
     return {"type": "object", "properties": {k: {"type": "string", "description": d} for k, d in props.items()},
             "required": [k for k in props if k != "area"], "additionalProperties": False}
@@ -276,9 +339,16 @@ TOOLS = {
              _schema(file="File name, or a report name such as costs to get every period", sheet="Sheet name",
                      formula='Excel formula, such as =SUMIF(C:C,"Nordic Freight",E:E). Other sheets of the same file are allowed')),
     "search": (search, "Find text in any file.", _schema(text="Text to look for")),
+    "data": (data, "The tables made from the files: columns, links, what is uncertain, and what the person must approve.", _schema()),
+    "sql": (sql, f"Ask the data anything with one read-only SQLite SELECT, across files and months. At most {ROWS} rows and {SECONDS} seconds.",
+            _schema(query="SELECT ... on the tables and views that data lists")),
+    "notes": (notes, "Every comment, note and remark that people wrote in the files, with its place.", _schema()),
     "compare": (compare, "Show which typed cells change between versions of a report. These are the manual inputs.",
                 _schema(report="Report name from overview, such as costs", sheet="Sheet name")),
 }
+
+
+DATA_TOOLS = {"data", "sql"}
 
 
 def call(ws, name, args):

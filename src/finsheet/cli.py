@@ -112,6 +112,7 @@ def convert(a):
 
 
 def data(a):
+    """With a folder: write its data to another folder. Without one: what the app that is open made, for an assistant."""
     from .structure import ModelError, build
     out = Path(a.out)
     if out.resolve() == Path(a.folder).resolve():
@@ -154,12 +155,17 @@ def main(argv=None):
     p.add_argument("--no-browser", action="store_true")
     p.set_defaults(run=show(lambda a: client.start(a.folder, not a.no_browser)))
     for name, (_, text, schema) in TOOLS.items():
+        if name == "data":
+            continue  # below, because it can also be given a folder
         p = sub.add_parser(name, help=text)
         p.add_argument("values", nargs="*", metavar=" ".join(k.upper() for k in schema["properties"]) or "")
         p.set_defaults(run=show(lambda a: client.tool(a.command, a.values)))
     p = sub.add_parser("submit", help="hand in the improvement plan (a JSON file)")
     p.add_argument("plan")
     p.set_defaults(run=show(lambda a: client.submit(a.plan)))
+    p = sub.add_parser("model", help="hand in names and descriptions for the tables, and what to merge (a JSON file)")
+    p.add_argument("file")
+    p.set_defaults(run=show(lambda a: client.submit(a.file, "/cli/model")))
     p = sub.add_parser("deliver", help="make the approved changes in copies (a JSON file of steps)")
     p.add_argument("changes")
     p.set_defaults(run=show(lambda a: client.submit(a.changes, "/cli/deliver")))
@@ -179,11 +185,11 @@ def main(argv=None):
     p.add_argument("--plan", help="use a saved plan.json instead of running the agents")
     p.set_defaults(run=explore)
 
-    p = sub.add_parser("data", help="turn a folder of Excel files into a small, connected database")
-    p.add_argument("folder")
+    p = sub.add_parser("data", help="turn a folder of Excel files into a small, connected database. Without a folder: list the tables of the app that is open")
+    p.add_argument("folder", nargs="?")
     p.add_argument("-o", "--out", default="data")
     p.add_argument("--model", help="a model.json you changed: names, descriptions, approved merges")
-    p.set_defaults(run=data)
+    p.set_defaults(run=lambda a: data(a) if a.folder else show(lambda a: client.tool("data", []))(a))
 
     p = sub.add_parser("fix", help="write corrected copies for the findings you choose")
     p.add_argument("folder")
