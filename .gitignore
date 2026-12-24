@@ -13,4 +13,4 @@ bench/data/
 *.xlsx
 *.xls
 # the invented example company
-!demo/company/*.xlsx
+!demo/*/*.xlsx
