@@ -1,0 +1,241 @@
+{
+ "mistakes": [
+  {
+   "file": "Sales Jan 25.xlsx",
+   "sheet": "Sales",
+   "cell": "H23",
+   "shows": 468.72,
+   "should_be": 334.8,
+   "why": "Net is a typed number instead of the formula: 10 cases at 33.48 is 334.80 (468.72 is 14 cases, and the stock sheet confirms 10 went out).",
+   "sure": "yes"
+  },
+  {
+   "file": "Sales Feb 25.xlsx",
+   "sheet": "Sales",
+   "cell": "F18",
+   "shows": 24.6,
+   "should_be": 42.6,
+   "why": "The digits of the list price for DS-301 were swapped: the price list says 42.60, there is no note about a special price, and 24.60 is below cost.",
+   "sure": "yes"
+  },
+  {
+   "file": "Sales Feb 25.xlsx",
+   "sheet": "By customer",
+   "cell": "D18",
+   "shows": 8896.87,
+   "should_be": 9985.47,
+   "why": "The total adds D4:D16 and misses the last customer, Yarrow Street Deli (1,088.60), so it disagrees with the Sales sheet and the wrong total was pasted into the Q1 summary. The figure is before correcting the DS-301 price.",
+   "sure": "yes"
+  },
+  {
+   "file": "Sales March 2025.xlsx",
+   "sheet": "Sales",
+   "cell": "F16",
+   "shows": 144,
+   "should_be": 14,
+   "why": "144 cases of scourers were invoiced on Q-4165, but the stock sheet shows only 50 cases despatched in March and the other invoices use 36, which leaves 14.",
+   "sure": "yes"
+  },
+  {
+   "file": "Sales March 2025.xlsx",
+   "sheet": "Sales",
+   "cell": "D39",
+   "shows": "Fennik & Daughters",
+   "should_be": "Fennick & Daughters",
+   "why": "The customer name is misspelled, so this 301.53 line is missing from Fennick & Daughters and from the total on the By customer sheet.",
+   "sure": "yes"
+  },
+  {
+   "file": "Aged debtors 31 Mar 2025.xlsx",
+   "sheet": "Debtors",
+   "cell": "D18",
+   "shows": 30,
+   "should_be": 60,
+   "why": "Glasswing Hotels has 60-day terms in the customer list and on its other lines here, so this 1,072.14 invoice is shown as overdue when it is not yet due.",
+   "sure": "yes"
+  },
+  {
+   "file": "Aged debtors 31 Mar 2025.xlsx",
+   "sheet": "Debtors",
+   "cell": "F20",
+   "shows": 186.48,
+   "should_be": -186.48,
+   "why": "This is a credit note for broken mugs but it was entered as a positive amount, so it adds to what Glasswing owes instead of reducing it.",
+   "sure": "yes"
+  },
+  {
+   "file": "Aged debtors 31 Mar 2025.xlsx",
+   "sheet": "Debtors",
+   "cell": "C30",
+   "shows": "2025-03-02",
+   "should_be": "2025-02-03",
+   "why": "Day and month were swapped: invoice Q-4130 is dated 3 February in the sales file, so it is 26 days overdue and not 'not due'.",
+   "sure": "yes"
+  },
+  {
+   "file": "Purchase orders 2025.xlsx",
+   "sheet": "POs",
+   "cell": "G9",
+   "shows": 2.2,
+   "should_be": 26.4,
+   "why": "The cost was entered per bottle, but the column and quantity are per case of 12: 12 x 2.20 = 26.40, as in the price list, so the received value is 26.40 instead of 316.80.",
+   "sure": "yes"
+  },
+  {
+   "file": "Purchase orders 2025.xlsx",
+   "sheet": "POs",
+   "cell": "A29",
+   "shows": "PO-0888 entered a second time",
+   "should_be": "line removed",
+   "why": "This line repeats row 25 exactly (same order number, product, quantity and dates) and sits out of order, so 40 cases and 208.00 are counted twice, also in the February stock sheet.",
+   "sure": "yes",
+   "also": [
+    "F29",
+    "K29"
+   ]
+  },
+  {
+   "file": "Stock 2025.xlsx",
+   "sheet": "Feb",
+   "cell": "C18",
+   "shows": 53,
+   "should_be": 34,
+   "why": "Opening stock for DS-302 points at January's opening (Jan!C18) instead of January's closing (Jan!G18), so 19 cases too many are carried into February and March.",
+   "sure": "yes"
+  },
+  {
+   "file": "Stock 2025.xlsx",
+   "sheet": "Mar",
+   "cell": "D24",
+   "shows": 30,
+   "should_be": 32,
+   "why": "The received column was pasted in the purchase file's order, where TW-408 is last, but here TW-408 sits after TW-401, so the tableware figures landed on the wrong rows (correct: D24 32, D25 30, D26 36, D28 12, D29 24; D27 is 12 either way).",
+   "sure": "yes",
+   "also": [
+    "D25",
+    "D26",
+    "D28",
+    "D29"
+   ]
+  },
+  {
+   "file": "Q1 summary.xlsx",
+   "sheet": "Summary",
+   "cell": "D5",
+   "shows": 11704.5,
+   "should_be": 9753.75,
+   "why": "March net sales was pasted from the gross (VAT included) total; the net total in the March file is 9,753.75 before correcting the 144 cases on Q-4165 (8,590.25 after).",
+   "sure": "yes"
+  },
+  {
+   "file": "Q1 summary.xlsx",
+   "sheet": "Summary",
+   "cell": "C8",
+   "shows": 16857.6,
+   "should_be": 16575.6,
+   "why": "Digits were swapped when pasting: the February stock sheet total is 16,575.60, and this figure also feeds March opening stock.",
+   "sure": "yes"
+  },
+  {
+   "file": "Q1 summary.xlsx",
+   "sheet": "Summary",
+   "cell": "D15",
+   "shows": 426,
+   "should_be": 246,
+   "why": "March van and fuel is almost double January (212) and February (229) with no note, which looks like 246 with the digits swapped; check it against the card statement.",
+   "sure": "probably"
+  }
+ ],
+ "checked_and_fine": [
+  {
+   "file": "Sales Jan 25.xlsx",
+   "sheet": "Sales",
+   "cell": "A36",
+   "why": "Saturday date, but the note says it was a Saturday trade counter day."
+  },
+  {
+   "file": "Sales Feb 25.xlsx",
+   "sheet": "Sales",
+   "cell": "F13",
+   "why": "Zero price is a free sample, as noted."
+  },
+  {
+   "file": "Sales Feb 25.xlsx",
+   "sheet": "Sales",
+   "cell": "B32",
+   "why": "Looks like a copy of Q-4144, but the notes show two standing orders for two sites and stock despatched agrees with both."
+  },
+  {
+   "file": "Sales Feb 25.xlsx",
+   "sheet": "Sales",
+   "cell": "A5",
+   "why": "February dates are typed as text (03.02.2025); the dates are right and no formula uses them."
+  },
+  {
+   "file": "Sales March 2025.xlsx",
+   "sheet": "Sales",
+   "cell": "G19",
+   "why": "Below list price, but the note says a clearance price was agreed."
+  },
+  {
+   "file": "Sales March 2025.xlsx",
+   "sheet": "Sales",
+   "cell": "F45",
+   "why": "Negative quantity is a noted return, and the stock sheet shows it as -3 despatched."
+  },
+  {
+   "file": "Purchase orders 2025.xlsx",
+   "sheet": "POs",
+   "cell": "G26",
+   "why": "21.50 against a 19.20 list cost is a noted one-off small batch surcharge."
+  },
+  {
+   "file": "Purchase orders 2025.xlsx",
+   "sheet": "POs",
+   "cell": "K19",
+   "why": "16 received of 20 ordered; the note says 4 were short and credited, so it is rightly left out of 'Still to come'."
+  },
+  {
+   "file": "Purchase orders 2025.xlsx",
+   "sheet": "POs",
+   "cell": "F47",
+   "why": "32 cases ordered and received on the order itself; the wrong figure is the 30 in the March stock sheet."
+  },
+  {
+   "file": "Stock 2025.xlsx",
+   "sheet": "Feb",
+   "cell": "F5",
+   "why": "The 30 case write-off is explained by the roof leak."
+  },
+  {
+   "file": "Stock 2025.xlsx",
+   "sheet": "Mar",
+   "cell": "C24",
+   "why": "TW-408 opens at 0 because it is new from 1 March."
+  },
+  {
+   "file": "Stock 2025.xlsx",
+   "sheet": "Mar",
+   "cell": "E13",
+   "why": "Minus 3 despatched is the customer return on Q-4179."
+  },
+  {
+   "file": "Aged debtors 31 Mar 2025.xlsx",
+   "sheet": "Debtors",
+   "cell": "F29",
+   "why": "Old balance is explained: 600 paid so far and the customer pays monthly."
+  },
+  {
+   "file": "Aged debtors 31 Mar 2025.xlsx",
+   "sheet": "Debtors",
+   "cell": "A16",
+   "why": "Customer names are spelled a little differently from the customer list, but the same way on both sheets of this file, so its totals work."
+  },
+  {
+   "file": "Q1 summary.xlsx",
+   "sheet": "Summary",
+   "cell": "B6",
+   "why": "January opening stock of 19,817.25 agrees with January opening cases times cost."
+  }
+ ]
+}

@@ -60,8 +60,8 @@ Next month, add the new files and run it again: the new period is added, and cha
 
 ## How well it works
 
-We had four companies invented by someone who did not work on the tool: a wholesaler, a dental group, a charity and a manufacturer. 33
-files, 56 planted mistakes, and notes on what the right tables would be. Then we froze the code and ran it **once**.
+A separate AI agent that had not seen the code invented four companies: a wholesaler, a dental group, a charity and a manufacturer. It
+made 33 files, planted 56 mistakes and wrote down what the right tables would be. We froze the code and ran it **once**.
 
 **Turning files into data**
 
@@ -88,7 +88,7 @@ So use Claude to look for mistakes. The built-in checks are only hints, and in t
 - **Do not expect 56 of 56 on your files.** These companies were small, tidy folders, invented and reviewed by the same kind of AI, and
   tested once. Real files are messier.
 - **On 545 public workbooks, no number was lost and no calculated formula differed from Excel,** but we used those files to fix the tool, so
-  they are not a fair test. On a sample of 50 untidy ones, before the latest fixes, only about half gave a table we would call sensible.
+  they are not a fair test. On a sample of 50 untidy sheets, before the latest fixes, 22 gave a table we would call sensible.
 - **Nobody outside the project has used it on their own company yet.** If you do, [tell us how it went](../../issues).
 - A clean result does not prove that a file is right. This is not an audit or financial advice.
 

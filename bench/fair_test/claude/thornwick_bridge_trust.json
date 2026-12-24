@@ -1,0 +1,236 @@
+{
+ "mistakes": [
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q1 Apr-Jun",
+   "cell": "E38",
+   "shows": 2535.37,
+   "should_be": 2785.37,
+   "why": "The total stops at row 36 and leaves out Miss O Tranter's 250 in row 37, which came in after the sheet was totalled; the Gift Aid total beside it does the same (268.75, should be 331.25).",
+   "sure": "yes",
+   "also": [
+    "G38"
+   ]
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q2 Jul-Sep",
+   "cell": "F35",
+   "shows": "Y",
+   "should_be": "N",
+   "why": "Pellworth Joinery Ltd is a company, and the sheet's own rule says never to claim Gift Aid for companies, so 187.50 is reclaimed wrongly.",
+   "sure": "yes"
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q3 Oct-Dec",
+   "cell": "A23",
+   "shows": "2023-11-14",
+   "should_be": "2024-11-14",
+   "why": "The year is mistyped: the row sits between 13 and 26 November 2024 on the Oct-Dec 2024 sheet.",
+   "sure": "yes"
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q4 Jan-Mar",
+   "cell": "A28",
+   "shows": "2025-02-20, S Pickersgill, General, 100, Y",
+   "should_be": "row removed",
+   "why": "The same gift from S Pickersgill (20 February, General, 100) is already in row 25, and this copy sits out of date order among the 1 March gifts, so donations are 100 and Gift Aid 25 too high.",
+   "sure": "probably",
+   "also": [
+    "E28",
+    "G28"
+   ]
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Summary",
+   "cell": "C6",
+   "shows": 984.37,
+   "should_be": 500.71,
+   "why": "The Q2 community event formula adds up the Q1 sheet instead of the Q2 sheet; the wrong figure was also carried into donations brought forward in the Q3 and Q4 budget reports.",
+   "sure": "yes"
+  },
+  {
+   "file": "Grants register.xlsx",
+   "sheet": "Grants",
+   "cell": "E6",
+   "shows": 45000,
+   "should_be": 54000,
+   "why": "The award is 4 payments of 13,500 according to the note and the Instalments sheet, which makes 54,000; two digits were swapped.",
+   "sure": "yes"
+  },
+  {
+   "file": "Grants register.xlsx",
+   "sheet": "Instalments",
+   "cell": "A15",
+   "shows": "G-07",
+   "should_be": "G-08",
+   "why": "The remittance says Warm Rooms 3 of 4 and 9,000 is the Warm Rooms instalment, so this belongs to G-08; Youth Kitchen is 9,000 too high and Warm Rooms 9,000 too low here and in the restricted funds file.",
+   "sure": "yes"
+  },
+  {
+   "file": "Programme tracker 24-25.xlsx",
+   "sheet": "Sessions",
+   "cell": "D47",
+   "shows": "2024-11-05",
+   "should_be": "5-11",
+   "why": "Excel turned the age group 5-11 into the date 5 November.",
+   "sure": "yes"
+  },
+  {
+   "file": "Programme tracker 24-25.xlsx",
+   "sheet": "Targets",
+   "cell": "B5",
+   "shows": 900,
+   "should_be": 1200,
+   "why": "The grants register says the Warm Rooms target was raised to 1,200 attendances a year (email of 3 September 2024), so the programme is at 91% and not 121%.",
+   "sure": "yes"
+  },
+  {
+   "file": "Restricted funds 2024-25.xlsx",
+   "sheet": "Funds",
+   "cell": "B7",
+   "shows": 6420,
+   "should_be": 4620,
+   "why": "The opening balance for Warm Rooms does not agree with the signed accounts lower on the same sheet (B18, 4,620); two digits were swapped.",
+   "sure": "yes"
+  },
+  {
+   "file": "Restricted funds 2024-25.xlsx",
+   "sheet": "Funds",
+   "cell": "F8",
+   "shows": 150,
+   "should_be": 1500,
+   "why": "The trustees moved 1,500 from General to Mend & Make, and General shows -1,500, so a zero is missing here and transfers do not net to nil.",
+   "sure": "yes"
+  },
+  {
+   "file": "Budget v actual Q3.xlsx",
+   "sheet": "Report",
+   "cell": "B24",
+   "shows": 49390,
+   "should_be": 24695,
+   "why": "Total spending adds the lines and their subtotals (rows 13 to 23), so everything is counted twice; it should be B18+B23 as in the Q4 report.",
+   "sure": "yes",
+   "also": [
+    "C24",
+    "D24",
+    "E24",
+    "F24",
+    "G24"
+   ]
+  },
+  {
+   "file": "Budget v actual Q4.xlsx",
+   "sheet": "Report",
+   "cell": "C13",
+   "shows": 19.9,
+   "should_be": 19868.7,
+   "why": "Staff costs were typed in thousands while the rest of the report is in pounds; the ledger says 19,868.70.",
+   "sure": "yes"
+  },
+  {
+   "file": "Budget v actual Q4.xlsx",
+   "sheet": "Report",
+   "cell": "D15",
+   "shows": 884.66,
+   "should_be": -884.66,
+   "why": "The variance is actual minus budget, while every other cost line is budget minus actual, so an overspend shows as good news.",
+   "sure": "yes"
+  }
+ ],
+ "checked_and_fine": [
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q2 Jul-Sep",
+   "cell": "E24",
+   "why": "The 25,000 is the Tarrant legacy, explained by the solicitor's letter and by the note in the Q3 report."
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q1 Apr-Jun",
+   "cell": "E14",
+   "why": "The 1 gift is explained as a test of the online page."
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q3 Oct-Dec",
+   "cell": "E4",
+   "why": "Gift Aid and Amount are in swapped order on this sheet, but its formulas and the Summary allow for it."
+  },
+  {
+   "file": "Donations 2024-25.xlsx",
+   "sheet": "Q4 Jan-Mar",
+   "cell": "B5",
+   "why": "E. Garrowby is the same regular donor as Mrs E Garrowby on the earlier sheets."
+  },
+  {
+   "file": "Ledger 2024-25.xlsx",
+   "sheet": "Payments",
+   "cell": "G100",
+   "why": "The minus is a refund because the hall was closed for 2 weeks."
+  },
+  {
+   "file": "Ledger 2024-25.xlsx",
+   "sheet": "Payments",
+   "cell": "G121",
+   "why": "Salaries go up by 3% for everyone from October."
+  },
+  {
+   "file": "Ledger 2024-25.xlsx",
+   "sheet": "Payments",
+   "cell": "G186",
+   "why": "The 1,140 heater is a one-off, and the Q4 report explains it."
+  },
+  {
+   "file": "Ledger 2024-25.xlsx",
+   "sheet": "Payments",
+   "cell": "A23",
+   "why": "This is a month heading, not a date stored as text."
+  },
+  {
+   "file": "Grants register.xlsx",
+   "sheet": "Grants",
+   "cell": "H14",
+   "why": "Typed by hand because the grant ended before the instalments sheet was started."
+  },
+  {
+   "file": "Grants register.xlsx",
+   "sheet": "Instalments",
+   "cell": "B12",
+   "why": "Holloway Lark Fdn is the same funder as Holloway Lark Foundation; the grant reference is what counts."
+  },
+  {
+   "file": "Programme tracker 24-25.xlsx",
+   "sheet": "Sessions",
+   "cell": "E58",
+   "why": "64 people is explained: an open day, counted at the door."
+  },
+  {
+   "file": "Programme tracker 24-25.xlsx",
+   "sheet": "Sessions",
+   "cell": "E70",
+   "why": "Zero is explained: closed because of snow."
+  },
+  {
+   "file": "Budget v actual Q3.xlsx",
+   "sheet": "Report",
+   "cell": "D26",
+   "why": "Income variance plus cost variance is right, because a minus is bad news on both."
+  },
+  {
+   "file": "Budget v actual Q4.xlsx",
+   "sheet": "Report",
+   "cell": "D26",
+   "why": "Same as in Q3: adding the two variances is right here."
+  },
+  {
+   "file": "Budget v actual Q4.xlsx",
+   "sheet": "Brought fwd",
+   "cell": "C13",
+   "why": "Insurance is unchanged because it is paid once a year, in April."
+  }
+ ]
+}

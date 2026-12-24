@@ -1,0 +1,222 @@
+{
+ "mistakes": [
+  {
+   "file": "BOM.xlsx",
+   "sheet": "BOM",
+   "cell": "F16",
+   "shows": 20,
+   "should_be": 7.8,
+   "why": "The powder coat price lookup for KB-35 reads column 5 (minimum order, 20) instead of column 4 (price, 7.80).",
+   "sure": "yes"
+  },
+  {
+   "file": "BOM.xlsx",
+   "sheet": "BOM",
+   "cell": "G26",
+   "shows": 0.256,
+   "should_be": 7.643,
+   "why": "The KC-02 material subtotal adds only the screws (G25:G25) and leaves out the galvanised sheet in G24; the wrong subtotal was also pasted into Costings C14 and flows into the monthly packs.",
+   "sure": "yes"
+  },
+  {
+   "file": "BOM.xlsx",
+   "sheet": "BOM",
+   "cell": "E34",
+   "shows": 4,
+   "should_be": 0.04,
+   "why": "The M5 screws are priced per 100 pieces, so 4 screws per panel is 0.04, as on the other products; as typed, KP-60 carries 12.80 of screws instead of 0.13.",
+   "sure": "yes"
+  },
+  {
+   "file": "Costings.xlsx",
+   "sheet": "Costings",
+   "cell": "C13",
+   "shows": 3.51,
+   "should_be": 3.994,
+   "why": "The KC-01 material cost does not match the BOM subtotal (3.994) it is supposed to be pasted from, while the other nine products match.",
+   "sure": "yes"
+  },
+  {
+   "file": "Costings.xlsx",
+   "sheet": "Costings",
+   "cell": "E17",
+   "shows": "=D17/60*28.5 (4.51)",
+   "should_be": "=D17/60*$B$4 (5.07)",
+   "why": "KR-80 labour uses the old hourly rate of 28.50 typed into the formula instead of the 2025 rate of 32.",
+   "sure": "yes"
+  },
+  {
+   "file": "Costings.xlsx",
+   "sheet": "Costings",
+   "cell": "L10",
+   "shows": "=K10/I10 (75.5%)",
+   "should_be": "=K10/J10 (43.0%)",
+   "why": "The column is headed 'Margin % of sell price' but the formula divides by unit cost, on every product.",
+   "sure": "yes",
+   "also": [
+    "L11",
+    "L12",
+    "L13",
+    "L14",
+    "L15",
+    "L16",
+    "L17",
+    "L18",
+    "L19"
+   ]
+  },
+  {
+   "file": "Production log 2025-04.xlsx",
+   "sheet": "Log",
+   "cell": "H29",
+   "shows": 3920,
+   "should_be": 392,
+   "why": "Works order W25132 planned 400 pieces and scrapped 8, so good pieces must be 392; an extra zero was typed.",
+   "sure": "yes"
+  },
+  {
+   "file": "Production log 2025-05.xlsx",
+   "sheet": "Log",
+   "cell": "J36",
+   "shows": 405,
+   "should_be": 6.75,
+   "why": "Run hours of 405 for one shift is impossible; 405 is the run time in minutes, which is 6.75 hours and fits the normal KR-85 pace.",
+   "sure": "yes"
+  },
+  {
+   "file": "Production log 2025-06.xlsx",
+   "sheet": "Weekly",
+   "cell": "A6",
+   "shows": "W24",
+   "should_be": "W25",
+   "why": "The week list repeats W24 and skips W25, so week 24 is counted twice and week 25 is missing from the June totals (14,681 good pieces instead of 16,576).",
+   "sure": "yes"
+  },
+  {
+   "file": "Machine downtime.xlsx",
+   "sheet": "Stops",
+   "cell": "E32",
+   "shows": -1365,
+   "should_be": 75,
+   "why": "The stop ran from 23:25 to 00:40, past midnight, and the formula lacks the +1 day used in E20, so it gives minus 1,365 minutes.",
+   "sure": "yes"
+  },
+  {
+   "file": "Machine downtime.xlsx",
+   "sheet": "Stops",
+   "cell": "B52",
+   "shows": "Press2",
+   "should_be": "Press 2",
+   "why": "The machine name is typed without the space, so this 40-minute stop is missing from the June downtime by machine.",
+   "sure": "yes"
+  },
+  {
+   "file": "Quality.xlsx",
+   "sheet": "Checks",
+   "cell": "M7",
+   "shows": 1.5,
+   "should_be": 0.015,
+   "why": "The KB-35 defect limit was typed as 1.5 (150%) instead of 1.5%, so every KB-35 check passes; B013, B020 and B024 should have failed.",
+   "sure": "yes"
+  },
+  {
+   "file": "Monthly pack 2025-05.xlsx",
+   "sheet": "Data",
+   "cell": "B8",
+   "shows": 325,
+   "should_be": 5.42,
+   "why": "Downtime was pasted in minutes in a line for hours: the source shows 325 minutes = 5.42 hours (29.42 hours once the negative stop of 14 May is also fixed); the slip carries into the June pack.",
+   "sure": "yes"
+  },
+  {
+   "file": "Monthly pack 2025-06.xlsx",
+   "sheet": "Data",
+   "cell": "D5",
+   "shows": 17670,
+   "should_be": 37173,
+   "why": "'Year so far, end of last month' holds May alone instead of April plus May, on all six lines, so the June year-to-date leaves out April.",
+   "sure": "yes",
+   "also": [
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10"
+   ]
+  }
+ ],
+ "checked_and_fine": [
+  {
+   "file": "Quality.xlsx",
+   "sheet": "Checks",
+   "cell": "E22",
+   "why": "125 defects of 125 is real: the KP-50 batch of 7 May was scrapped whole, as the production log says."
+  },
+  {
+   "file": "Production log 2025-05.xlsx",
+   "sheet": "Log",
+   "cell": "H19",
+   "why": "0 good and 200 scrap is explained by the remark: whole batch scrapped, wrong tool fitted."
+  },
+  {
+   "file": "Costings.xlsx",
+   "sheet": "Costings",
+   "cell": "H18",
+   "why": "5% overhead on KR-85 is agreed for bought-in wheels."
+  },
+  {
+   "file": "Costings.xlsx",
+   "sheet": "Costings",
+   "cell": "K19",
+   "why": "Negative margin on KX-01 is a prototype sold below cost on purpose."
+  },
+  {
+   "file": "Machine downtime.xlsx",
+   "sheet": "Stops",
+   "cell": "E20",
+   "why": "The +1 is right: the stop finished after midnight."
+  },
+  {
+   "file": "Machine downtime.xlsx",
+   "sheet": "Stops",
+   "cell": "E35",
+   "why": "960 minutes is the yearly service of Press 2; the log has no Press 2 runs that week."
+  },
+  {
+   "file": "Machine downtime.xlsx",
+   "sheet": "Stops",
+   "cell": "B7",
+   "why": "'laser A' in small letters is still counted, because SUMIFS ignores case."
+  },
+  {
+   "file": "Production log 2025-04.xlsx",
+   "sheet": "Log",
+   "cell": "B65",
+   "why": "Saturday runs, with works orders out of sequence, are explained as a rush order."
+  },
+  {
+   "file": "Production log 2025-06.xlsx",
+   "sheet": "Log",
+   "cell": "H41",
+   "why": "Planned 0 with 12 good is a prototype without a plan."
+  },
+  {
+   "file": "Production log 2025-06.xlsx",
+   "sheet": "Log",
+   "cell": "I5",
+   "why": "Scrap and Good are in a different order from earlier months, but the Weekly formulas follow the new order."
+  },
+  {
+   "file": "BOM.xlsx",
+   "sheet": "BOM",
+   "cell": "A51",
+   "why": "KB-05 is not in Costings because it is no longer made and kept for spare parts."
+  },
+  {
+   "file": "Quality.xlsx",
+   "sheet": "Complaints",
+   "cell": "E5",
+   "why": "No credit is explained: customer's mistake."
+  }
+ ]
+}

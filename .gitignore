@@ -15,3 +15,4 @@ bench/data/
 *.xls
 # the invented example company
 !demo/*/*.xlsx
+!bench/fair_test/*/*.xlsx

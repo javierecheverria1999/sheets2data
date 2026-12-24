@@ -1,0 +1,212 @@
+{
+ "mistakes": [
+  {
+   "file": "appointments_2025-07.xlsx",
+   "sheet": "appointments",
+   "cell": "I59",
+   "shows": 980,
+   "should_be": 0,
+   "why": "Visit A70268 was cancelled, and cancelled visits carry no fee, yet a full 980 root canal fee is counted in July Harbor Street fees.",
+   "sure": "yes"
+  },
+  {
+   "file": "appointments_2025-08.xlsx",
+   "sheet": "appointments",
+   "cell": "I41",
+   "shows": 1250,
+   "should_be": 125,
+   "why": "A cleaning (HY20) costs 125 on the price list; 1,250 has an extra zero and overstates August Juniper Park fees by 1,125.",
+   "sure": "yes"
+  },
+  {
+   "file": "appointments_2025-09.xlsx",
+   "sheet": "appointments",
+   "cell": "A294",
+   "shows": "A70733, A70734, A70735 dated 2025-08-29",
+   "should_be": "rows 294 to 296 removed",
+   "why": "Three Harbor Street visits of 29 August, already in the August file (rows 289 to 291), are pasted again at the end of September, adding 3 visits and 410 of fees.",
+   "sure": "yes",
+   "also": [
+    "A295",
+    "A296"
+   ]
+  },
+  {
+   "file": "appointments_2025-09.xlsx",
+   "sheet": "summary",
+   "cell": "E8",
+   "shows": "=AVERAGE(E5:E7) (6.88%)",
+   "should_be": "=D8/B8 (6.44% as the list stands)",
+   "why": "The group no-show rate averages the three clinic rates instead of dividing group no-shows by group bookings, as July and August do.",
+   "sure": "yes"
+  },
+  {
+   "file": "insurer_claims_2025-Q3.xlsx",
+   "sheet": "claims",
+   "cell": "F2",
+   "shows": "=IFERROR(VLOOKUP(C2,insurers!$A$2:$B$5,2,FALSE),0)",
+   "should_be": "=VLOOKUP(C2,insurers!$A$2:$B$6,2,FALSE)",
+   "why": "The cover lookup stops one row short of Tessaro Benefits, so all 102 Tessaro claims (first one in row 6) get 0% cover instead of 65% and IFERROR hides it.",
+   "sure": "yes",
+   "also": [
+    "F3:F474"
+   ]
+  },
+  {
+   "file": "insurer_claims_2025-Q3.xlsx",
+   "sheet": "claims",
+   "cell": "I46",
+   "shows": "66.50 (text)",
+   "should_be": 66.5,
+   "why": "The payment is stored as text, so the Harrowline Mutual and total paid figures leave it out.",
+   "sure": "yes"
+  },
+  {
+   "file": "insurer_claims_2025-Q3.xlsx",
+   "sheet": "claims",
+   "cell": "B134",
+   "shows": "A70458",
+   "should_be": "A70447",
+   "why": "Claim C-3433 (Pinebank Health, 125) points to a missed X-ray visit of a Tessaro patient; it matches A70447, a completed 125 Pinebank cleaning that has no claim.",
+   "sure": "yes"
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "July",
+   "cell": "F8",
+   "shows": 185,
+   "should_be": 18.5,
+   "why": "Bram Tesfell's week 3 shows 185 hours, more than a week contains; the other weeks are 15.5 to 17.5, so the decimal point is missing.",
+   "sure": "yes"
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "August",
+   "cell": "I2",
+   "shows": "=SUM(D2:G2)",
+   "should_be": "=SUM(D2:H2)",
+   "why": "August has five weeks but the hours total adds only four, so week 5 is left out of hours and pay for everyone.",
+   "sure": "yes",
+   "also": [
+    "I3:I11"
+   ]
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "September",
+   "cell": "I5",
+   "shows": 109,
+   "should_be": 116,
+   "why": "Dr Barrowmane's rate goes to 116.00 from 1 September 2025 according to the reference list, but September still uses the old rate.",
+   "sure": "yes"
+  },
+  {
+   "file": "consumables_2025.xlsx",
+   "sheet": "Orders",
+   "cell": "D43",
+   "shows": "Qty 6.4, unit price 12",
+   "should_be": "Qty 12, unit price 6.4",
+   "why": "Quantity and unit price are swapped: suction tips cost 6.40 a bag, so 12 bags were ordered; the total is unchanged but units ordered is wrong.",
+   "sure": "yes",
+   "also": [
+    "E43"
+   ]
+  },
+  {
+   "file": "consumables_2025.xlsx",
+   "sheet": "By month",
+   "cell": "B4",
+   "shows": "\"<\"&DATE(2025,7,31) (1,507.00)",
+   "should_be": "\"<\"&DATE(2025,8,1) (1,829.75)",
+   "why": "The July formulas stop before 31 July, so that day's orders (322.75 for Harbor Street, 230.00 for Millrace) fall in no month.",
+   "sure": "yes",
+   "also": [
+    "B5",
+    "B6"
+   ]
+  },
+  {
+   "file": "monthly_results_2025-Q3.xlsx",
+   "sheet": "inputs",
+   "cell": "C8",
+   "shows": 11512,
+   "should_be": 25112,
+   "why": "September fees for Millrace and Juniper Park are swapped: the appointments summary shows Millrace 25,112 and Juniper Park 11,512.",
+   "sure": "yes",
+   "also": [
+    "C9"
+   ]
+  },
+  {
+   "file": "monthly_results_2025-Q3.xlsx",
+   "sheet": "results",
+   "cell": "E7",
+   "shows": -420,
+   "should_be": 420,
+   "why": "Refunds are typed as positive amounts and then subtracted; the minus sign makes this one add 420 to August Harbor Street net fees.",
+   "sure": "yes"
+  }
+ ],
+ "checked_and_fine": [
+  {
+   "file": "insurer_claims_2025-Q3.xlsx",
+   "sheet": "claims",
+   "cell": "I23",
+   "why": "Paid 141.25 instead of 81.25 because it includes 60.00 for an older claim, as the note says."
+  },
+  {
+   "file": "insurer_claims_2025-Q3.xlsx",
+   "sheet": "claims",
+   "cell": "I41",
+   "why": "Paid 700 because the insurer caps crowns at 700, as the note says; the same applies to I47 and I100."
+  },
+  {
+   "file": "insurer_claims_2025-Q3.xlsx",
+   "sheet": "claims",
+   "cell": "I11",
+   "why": "Paid 0 because the claim was rejected on the yearly limit, as the note says; the same applies to the other 10 rejected claims."
+  },
+  {
+   "file": "consumables_2025.xlsx",
+   "sheet": "Orders",
+   "cell": "D58",
+   "why": "The negative quantity is a return with credit received, as the note says."
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "August",
+   "cell": "D6",
+   "why": "Zero hours for Dr Achterra: on parental leave from 1 August, covered by the locum."
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "August",
+   "cell": "J8",
+   "why": "The 165 rate is the agency rate for the locum in the reference list."
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "July",
+   "cell": "D9",
+   "why": "Neve Calloran is listed twice each in July and August because they work at two clinics; the appointments agree."
+  },
+  {
+   "file": "practitioner_hours_2025-Q3.xlsx",
+   "sheet": "September",
+   "cell": "B2",
+   "why": "The name is written differently, but the id DR01 and the rate match Dr Mina Okonjo-Reyes."
+  },
+  {
+   "file": "monthly_results_2025-Q3.xlsx",
+   "sheet": "results",
+   "cell": "B5",
+   "why": "July has no Juniper Park column because the clinic opened on 4 August 2025."
+  },
+  {
+   "file": "reference.xlsx",
+   "sheet": "procedures",
+   "cell": "D11",
+   "why": "The post-op check is free, so completed visits with a fee of 0 are right."
+  }
+ ]
+}
