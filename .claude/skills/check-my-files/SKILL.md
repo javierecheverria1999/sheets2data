@@ -183,7 +183,7 @@ Read every sheet to the end, with its notes, headings and units. Use `sql` to co
 - **Copies between files:** compare by name, never by position. Last month's figure, another month's column, with VAT instead of without, a list in a different order.
 - **Files that disagree:** prices, rates and terms against the list they come from, an opening balance against the last closing one, a record that points at the wrong record.
 - **Twice or missing:** the same row or the same number in two files, a week listed twice and the next one left out.
-- **Notes against figures:** "four payments of 13,500", "new rate from 1 September", "never for companies". Read what people wrote.
+- **Notes against figures:** a note that gives an amount, a date or a rule which the cells beside it do not follow. Read what people wrote.
 
 Before you call something a mistake, look for the explanation: a note, a refund, a one-off, an old sheet marked as old. **A false alarm costs the person time and
 trust.** Say "probably" when the files cannot settle it, and ask. Name the one cell where the mistake was made, not a total it reaches.

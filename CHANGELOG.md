@@ -2,6 +2,23 @@
 
 What is different for someone using finsheet. The newest version is first.
 
+## 0.2.0
+
+finsheet is now **Sheets2Data**. Its main job is to turn a folder of Excel files into proper, connected data.
+
+- **A database from your files:** tables found, months joined, links between tables, and every number either in the data or on a list with the reason.
+- **A version that runs in the browser,** with nothing to install and nothing uploaded.
+- **Claude reviews every sheet** instead of relying on the fixed checks. On four companies the tool had not seen, it found 56 of 56 planted mistakes; the checks
+  alone found 13. The checks give far fewer false alarms than before.
+- **Nothing is changed without your approval.** Before, a change that did not come from a finding was not checked against your approvals. Every delivery now comes with a dated record.
+- About 190 Excel functions, array formulas, tables, named ranges and links between files in the folder. `.csv` files too, and `.xls` with an extra package.
+- Files that try to do harm are refused or made harmless.
+- Works on Mac, Windows and Linux, tested on each.
+
+## 0.1.1
+
+- **Security: everyone using 0.1.0 should update.** A workbook made for the purpose could run code on the computer that opened it.
+
 ## 0.1.0
 
 The first version.
