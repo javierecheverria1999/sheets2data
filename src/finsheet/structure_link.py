@@ -396,7 +396,11 @@ def _is_name(data, f):
 
 
 def _word(f):
-    return singular(fold(f.title).split(" ")[-1]) if f.title else ""
+    return singular(re.split(r"[ _]", fold(f.title))[-1]) if f.title else ""
+
+
+def is_id(title):
+    return bool(_ID.search(fold(title).replace("_", " ")))
 
 
 GENERIC = {"name", "", "column", "item", "line", "code", "id", "type", "no", "description", "label", "value", "title"}
@@ -446,7 +450,16 @@ def link(tables, stated, taken):
             continue
         everything = set().union(*(_names_in(d, f) for d, f in cols))
         uses = {id(c): _names_in(*c) for c in cols}
-        masters = [(d, f) for d, f in cols if d.primary == [f.key] and d.kind == "table" and len(_names_in(d, f)) >= 0.8 * len(everything)]
+
+        def master(d, f):
+            """Is this the list of these names? A list named after them may miss some, and those are reported."""
+            mine, rows = _names_in(d, f), len(d.rows)
+            if d.kind != "table" or d.primary != [f.key] and not (is_id(f.title) and len(mine) < rows and len(mine) >= 0.98 * rows):
+                return False
+            named = {singular(w) for s in d.sources for w in snake(f"{s.grid.sheet} {d.id}").split("_")}
+            return len(mine) >= 0.8 * len(everything) or len(mine) >= 0.5 * len(everything) and bool(({_word(x) for _, x in cols} - GENERIC) & named)
+
+        masters = [c for c in cols if master(*c)]
         read = Counter(there for (_, there), why in stated.items() if "lookup" in why)
         masters.sort(key=lambda x: (-len(_names_in(*x)), -len(x[0].fields), -read[x[0].id, x[1].key], x[0].id))
         if masters:
@@ -510,7 +523,8 @@ def _reference(cols, everything, taken):
     lists = [(d, f) for d, f in cols if d.kind == "table" and d.primary and d.primary[-1] == f.key and len(d.primary) > 1
              and all(d.field(k).role == "partition" for k in d.primary[:-1])
              and not re.fullmatch(r"(sheet|table|data|summary|report)?\s*\d*", fold(d.sources[0].grid.sheet))]
-    heads = Counter(snake(f.title) for _, f in cols if _word(f) not in GENERIC and not fold(f.title).endswith(" by"))
+    heads = Counter(snake(f.title) for _, f in cols if re.search(r"[^\W\d_]", f.title) and (_word(f) not in GENERIC or len(f.name.split("_")) > 1 and not is_id(f.title))
+                    and not fold(f.title).endswith(" by"))
     if people:
         head, name = "name", "people" if "people" not in taken else "people_names"
     elif heads:

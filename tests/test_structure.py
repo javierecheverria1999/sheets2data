@@ -74,7 +74,7 @@ SALES = [["Order", "Date", "Client", "Net", "VAT"]] + [
 @pytest.mark.parametrize("name", COMPANIES)
 def test_every_figure_is_accounted_for(name):
     p = build(DEMO / name).proof
-    assert p["complete"] and p["figures_on_sheets"] == p["figures_in_excel_files"] == p["in_data"] + p["left_out"]
+    assert p["complete"] and p["figures_on_sheets"] == p["figures_in_excel_files"] == p["in_data"] + p["in_headers"] + p["left_out"]
     assert (p["lost"], p["counted_twice"], p["changed"], p["words_lost"]) == (0, 0, 0, 0)
     for what in ("totals", "other_formulas"):
         assert p[what]["all"] == p[what]["checked"] == p[what]["equal"] > 0
@@ -276,6 +276,201 @@ def test_a_decision_that_fits_nothing_is_mentioned():
 
 
 # ---------------------------------------------------------------- what is written
+
+
+# ---------------------------------------------------------------- what people leave to the reader
+
+
+def _day(d, m=4, y=2025):
+    return dt.datetime(y, m, d)
+
+
+def test_a_date_typed_once_a_day_is_filled_down(tmp_path):
+    log = [["Date", "Job", "Hours"], [_day(1), "J1", 3], [None, "J2", 4], [None, "J3", 1], [_day(2), "J1", 5], [None, "J4", 2], [_day(3), "J2", 6]]
+    book(tmp_path / "Log.xlsx", Log=log)
+    r = build(tmp_path)
+    t = table(r, r.summary()["tables"][0]["name"])
+    assert sorted(t["key"]) == ["date", "job"]
+    assert [x[0][-2:] for x in rows(r, f"SELECT date FROM {t['name']} ORDER BY source_row")] == ["01", "01", "01", "02", "02", "03"]
+    assert rows(r, "SELECT cell, taken_from FROM about_filled ORDER BY cell") == [("A3", "A2"), ("A4", "A2"), ("A6", "A5")]
+    # Nothing is counted that Excel does not have: 3 dates and 6 figures.
+    assert r.proof["complete"] and r.proof["figures_on_sheets"] == r.proof["in_data"] == 9
+    assert any("typed only on the first row" in d["text"] for d in r.summary()["drift"])
+
+
+def test_a_product_above_its_parts_is_filled_down_to_its_subtotal(tmp_path):
+    parts = [["Product", "Part", "Cost"], ["Lamp", "Base", 3], [None, "Bulb", 2], ["Total Lamp", None, F("=SUM(C2:C3)", 5)], [],
+             ["Desk", "Top", 30], [None, "Leg", 8], [None, "Screw", 1], ["Total Desk", None, F("=SUM(C6:C8)", 39)]]
+    book(tmp_path / "Parts.xlsx", Parts=parts)
+    r = build(tmp_path)
+    t = r.summary()["tables"][0]
+    assert rows(r, f"SELECT product, part FROM {t['name']}") == [("Lamp", "Base"), ("Lamp", "Bulb"), ("Desk", "Top"), ("Desk", "Leg"), ("Desk", "Screw")]
+    assert r.proof["complete"] and r.proof["totals"]["equal"] == 2
+
+
+@pytest.mark.parametrize("column", [
+    ["Ann", None, "Ann", "Bob", None, "Cy"],   # the same value typed again right below: an empty cell is empty
+    [None, "Ann", None, "Bob", None, "Cy"],    # starts empty
+])
+def test_cells_that_are_really_empty_stay_empty(tmp_path, column):
+    book(tmp_path / "Jobs.xlsx", Jobs=[["Checked by", "Task", "Hours"]] + [[c, f"Task {i % 3}", i + 1] for i, c in enumerate(column)])
+    r = build(tmp_path)
+    assert rows(r, "SELECT COUNT(*) FROM about_filled") == [(0,)]
+    assert [x[0] for x in rows(r, f"SELECT checked_by FROM {r.summary()['tables'][0]['name']}")] == column
+
+
+def test_a_fill_that_is_not_certain_is_only_a_warning(tmp_path):
+    book(tmp_path / "Jobs.xlsx", Jobs=[["Lead", "Task", "Hours"], ["Ann", "Cut", 1], [None, "Cut", 2], ["Bob", "Sew", 3], [None, "Sew", 4], ["Cy", "Cut", 5]])
+    r = build(tmp_path)
+    assert rows(r, "SELECT COUNT(*) FROM about_filled") == [(0,)]
+    assert any("Lead" in w and "not certain" in w for w in r.summary()["warnings"])
+
+
+def _stock(n):
+    return [["Code", "Item", "Count"]] + [[f"C{i}", f"Thing {i}", i * n] for i in range(1, 6)]
+
+
+@pytest.mark.parametrize("file, sheets, periods", [
+    ("Stock 2025.xlsx", ["Jan", "Feb", "Mar"], ["2025-01", "2025-02", "2025-03"]),
+    ("Hours 2025-Q3.xlsx", ["July", "August", "September"], ["2025-07", "2025-08", "2025-09"]),
+    ("Gifts 2024-25.xlsx", ["Q1 Apr-Jun", "Q3 Oct-Dec", "Q4 Jan-Mar"], ["2024-04 to 2024-06", "2024-10 to 2024-12", "2025-01 to 2025-03"]),
+    ("Counts 2025.xlsx", ["Q1", "Q2"], ["2025-Q1", "2025-Q2"]),
+    ("Counts.xlsx", ["Stock Jan 2024", "Stock Feb 2024"], ["2024-01", "2024-02"]),
+    ("Counts.xlsx", ["Nov", "Dec"], ["year unknown-11", "year unknown-12"]),
+])
+def test_the_name_of_the_sheet_is_the_period(tmp_path, file, sheets, periods):
+    book(tmp_path / file, **{s: _stock(n) for n, s in enumerate(sheets, 1)})
+    r = build(tmp_path)
+    t = r.summary()["tables"][0]
+    assert [x[0] for x in rows(r, f"SELECT DISTINCT period FROM {t['name']} ORDER BY source_row, period LIMIT {len(sheets)}")] == periods
+    assert t["rows"] == 5 * len(sheets) and t["key"] == ["period", "code"]
+
+
+def test_a_day_in_the_name_of_a_sheet_is_not_a_year(tmp_path):
+    book(tmp_path / "Graphs.xlsx", **{s: _stock(n) for n, s in enumerate(["Sep 24", "Sep 17", "Sep 10"], 1)})
+    r = build(tmp_path)
+    assert not r.b.books[0].sheet_periods
+
+
+def test_the_month_of_a_file_is_kept_whatever_its_sheets_are_called(tmp_path):
+    book(tmp_path / "Stock 2025-03.xlsx", Mar=_stock(1), Feb=_stock(2))
+    r = build(tmp_path)
+    assert rows(r, f"SELECT DISTINCT period FROM {r.summary()['tables'][0]['name']}") == [("2025-03",)]
+
+
+def test_budget_and_actual_under_two_headings_stay_columns(tmp_path):
+    book(tmp_path / "Report.xlsx", Report=[
+        [None, "This quarter", None, None, "Year so far"], ["Line", "Budget", "Actual", "Variance", "Budget", "Actual", "Variance"],
+        *[[n, b, a, F(f"=C{i}-B{i}", a - b), 2 * b, 2 * a + 1, F(f"=F{i}-E{i}", 2 * a + 1 - 2 * b)]
+          for i, (n, b, a) in enumerate([("Rent", 100, 90), ("Wages", 500, 520), ("Food", 60, 75)], 3)]])
+    r = build(tmp_path)
+    t = r.summary()["tables"][0]
+    assert t["rows"] == 3 and {"this_quarter_budget", "this_quarter_actual", "year_so_far_budget", "year_so_far_actual"} <= set(names(t))
+    assert r.proof["typed_in_data"] == r.proof["typed"] == 12 and r.proof["complete"]
+
+
+# ---------------------------------------------------------------- columns with another name
+
+
+def _runs(head, factor=1, extra=()):
+    return [["Job", "Machine", head, "Pieces", "Per hour"]] + [
+        [f"{factor}-{i}", f"M{i % 3}", h, h * 50, F(f"=D{i + 1}/C{i + 1}", 50)] for i, h in enumerate([4, 6, 7.5, 3, 8], 1)]
+
+
+def test_a_renamed_column_is_joined_and_mentioned(tmp_path):
+    book(tmp_path / "Runs 2025-04.xlsx", Runs=_runs("Run hours"))
+    book(tmp_path / "Runs 2025-05.xlsx", Runs=_runs("Hours run", 2))
+    r = build(tmp_path)
+    t = r.summary()["tables"][0]
+    assert "run_hours" in names(t) and "hours_run" not in names(t)
+    assert rows(r, f"SELECT COUNT(run_hours) FROM {t['name']}") == [(10,)]
+    assert any('"Hours run" was matched to the column "Run hours"' in w for w in r.summary()["warnings"])
+    # The person can undo it.
+    again = build(tmp_path, {"keep_apart": [{"table": t["id"], "keep": "Run hours", "also": "Hours run"}]})
+    assert {"run_hours", "hours_run"} <= set(names(again.summary()["tables"][0]))
+
+
+def test_a_column_that_may_be_another_is_only_proposed(tmp_path):
+    book(tmp_path / "Runs 2025-04.xlsx", Runs=[x[:4] for x in _runs("Run hours")])
+    book(tmp_path / "Runs 2025-05.xlsx", Runs=[x[:4] for x in _runs("Clock", 2)])
+    r = build(tmp_path)
+    t = r.summary()["tables"][0]
+    assert {"run_hours", "clock"} <= set(names(t))
+    (p,) = r.model()["column_proposals"]
+    assert (p["keep"], p["also"]) == ("Run hours", "Clock") and any('"Clock"' in w and "not joined" in w for w in r.summary()["warnings"])
+    joined = build(tmp_path, {"join_columns": [{k: p[k] for k in ("table", "keep", "also")}]})
+    assert "clock" not in names(joined.summary()["tables"][0]) and joined.proof["complete"]
+
+
+def test_two_columns_of_one_file_are_never_joined(tmp_path):
+    both = [["Job", "Price", "List price", "Note"]] + [[f"A{i}", i * 3, i * 4, "x"] for i in range(1, 6)]
+    one = [["Job", "Price", "Note"]] + [[f"B{i}", i * 3, "x"] for i in range(1, 6)]
+    book(tmp_path / "Jobs 2025-04.xlsx", Jobs=both)
+    book(tmp_path / "Jobs 2025-05.xlsx", Jobs=one)
+    r = build(tmp_path)
+    assert {"price", "list_price"} <= set(names(r.summary()["tables"][0])) and not r.model()["column_proposals"]
+
+
+# ---------------------------------------------------------------- figures spread over columns
+
+
+def test_the_columns_from_opening_to_closing_balance_stay_columns(tmp_path):
+    book(tmp_path / "Funds.xlsx", Funds=[["Fund", "Balance 1 April 2024", "Grants", "Spent", "Balance 31 March 2025"]] + [
+        [n, a, b, c, F(f"=SUM(B{i}:D{i})", a + b + c)] for i, (n, a, b, c) in enumerate([("Kitchen", 10, 5, -3), ("Garden", 20, 0, -8), ("Youth", 7, 9, -1)], 2)])
+    r = build(tmp_path)
+    t = r.summary()["tables"][0]
+    assert t["rows"] == 3 and {"grants", "spent", "balance_1_april_2024"} <= set(names(t))
+
+
+def _weeks(n, total=None):
+    last = "BCDEFG"[(total or n) - 1]
+    return [["Person"] + [f"week_{w}" for w in range(1, n + 1)] + ["hours"]] + [
+        [p] + [i + w for w in range(1, n + 1)] + [F(f"=SUM(B{i}:{last}{i})", sum(i + w for w in range(1, (total or n) + 1)))] for i, p in enumerate(["Ann", "Bob", "Cy"], 2)]
+
+
+def test_a_fifth_week_in_one_month_joins_the_other_weeks(tmp_path):
+    book(tmp_path / "Hours 2025-07.xlsx", Hours=_weeks(4))
+    book(tmp_path / "Hours 2025-08.xlsx", Hours=_weeks(5, total=4))  # its total forgot the fifth week
+    r = build(tmp_path)
+    t = next(t for t in r.summary()["tables"] if "week" in names(t))
+    assert t["rows"] == 27 and "hours" in names(t) and not any("week_5" in names(x) for x in r.summary()["tables"])
+    assert rows(r, f"SELECT COUNT(*) FROM {t['name']} WHERE week = 'week_5'") == [(3,)] and r.proof["complete"]
+
+
+# ---------------------------------------------------------------- lists and warnings
+
+
+def _visits(first, n=20):
+    return [["visit_id", "Room", "Minutes"]] + [[f"V{i}", f"R{i % 3}", 10 + i % 7] for i in range(first, first + n)]
+
+
+def test_a_record_in_two_monthly_files_is_a_warning(tmp_path):
+    book(tmp_path / "Visits 2025-01.xlsx", Visits=_visits(100))
+    book(tmp_path / "Visits 2025-02.xlsx", Visits=_visits(119))
+    (w,) = [w for w in build(tmp_path).summary()["warnings"] if "more than one file" in w]
+    assert "V119" in w and "Visits 2025-01.xlsx › Visits!A21" in w and "Visits 2025-02.xlsx › Visits!A2" in w
+
+
+def test_the_master_sheet_is_used_and_missing_names_are_listed(tmp_path):
+    machines = [["Machine", "Maker"], ["Press", "Holt"], ["Saw", "Brun"], ["Laser", "Holt"]]
+    stops = [["Stop", "Machine", "Minutes"]] + [[f"S{i}", m, 5 * i] for i, m in enumerate(["Press", "Saw", "Laser", "Drill", "Press", "Saw"], 1)]
+    book(tmp_path / "Downtime.xlsx", Machines=machines, Stops=stops)
+    r = build(tmp_path)
+    s = r.summary()
+    assert not [t for t in s["tables"] if t["kind"] == "reference"]
+    assert any(w.startswith("Not in the list") and "Drill" in w and "Press" not in w for w in s["warnings"])
+
+
+def test_typed_figures_left_out_come_first_and_headers_are_not_among_them(tmp_path):
+    rows_ = [["Shop", 2023, 2024, 2025]] + [[f"Shop {i}", i, i + 1, i + 2] for i in range(1, 7)] + [[], [], [None, None, 777]]
+    many = [["Code", "Amount"]] + [[f"C{i}", i * 5] for i in range(1, 12)] + [["C12", "ask Tom"]]
+    book(tmp_path / "Shops.xlsx", Shops=rows_, List=many)
+    r = build(tmp_path)
+    s = r.summary()
+    assert "C10" in s["warnings"][0] and "not in the tables" in s["warnings"][0] and "ask Tom" in s["warnings"][1]
+    assert r.proof["in_headers"] == 3 and rows(r, "SELECT value FROM about_headers WHERE value IS NOT NULL ORDER BY 1") == [(2023,), (2024,), (2025,)]
+    assert rows(r, "SELECT value FROM about_left_out WHERE value IS NOT NULL") == [(777,)]
+    assert r.proof["complete"] and "does not show that the figures are right" in r.proof["means"]
 
 
 def test_files_that_are_written(tmp_path):

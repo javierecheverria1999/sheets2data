@@ -33,11 +33,18 @@ it in the CSV files. In `data.sqlite` it is as it was.
    columns that are not months, the figures go to a second table that points back to the first.
 3. **A label with one figure beside it**, such as a VAT rate, goes to the table `assumptions`.
 4. **The same report for several months** becomes one table with a `period` column. Columns are matched by name, so their order may change.
-   A small change in a name is accepted and reported. A larger one gives a new column.
-5. **Totals** are recognised, kept out of the data and used as a check.
-6. **Calculated columns** are definitions, not data. The view `<table>_full` shows them beside the typed columns. SQL is only used when it
+   A small change in a name is accepted and reported. A renamed column, such as Run hours and later Hours run, is joined when the name, the
+   place and the values or formulas agree. With less evidence it stays a new column, and the join is proposed. Two columns that are in one
+   file together are never joined.
+5. **A sheet for each month or quarter** in one file gives the `period` too: the sheets Jan and Feb in `Stock 2025.xlsx` are 2025-01 and
+   2025-02. When no year can be found, the period says so.
+6. **A value typed only on the first row of a group**, such as the date in a log, is filled down when the sheet makes that certain: merged
+   cells, dates that follow each other, a total that closes each group, or rows that cannot be told apart without it. Each filled cell is in
+   `about_filled`. When it is not certain, the cells stay empty and there is a warning.
+7. **Totals** are recognised, kept out of the data and used as a check.
+8. **Calculated columns** are definitions, not data. The view `<table>_full` shows them beside the typed columns. SQL is only used when it
    gives the figure Excel saved on every row. Otherwise the view shows Excel's own figure and says why.
-7. **Reports that add up a list by name** become views, again only when every figure equals Excel's.
+9. **Reports that add up a list by name** become views, again only when every figure equals Excel's.
 
 When a sheet cannot be understood it is left as it is, and the reason is in `about_sheets`.
 
@@ -49,7 +56,8 @@ When a sheet cannot be understood it is left as it is, and the reason is in `abo
   key is the place on the sheet.
 - A link comes from a formula, such as a lookup, or from the names themselves. It always has its match rate, and the names without a match.
   A link that holds for every row becomes a foreign key. The others are only described.
-- When several tables use the same names, such as sites or staff, and no list of them exists, one is made.
+- When several tables use the same names, such as sites or staff, and no list of them exists, one is made. A sheet that is that list is used
+  even when some names are missing from it. The missing names are in the warnings.
 - Names spelled differently are never merged without you. They are listed as proposals.
 
 ## Where does this figure come from?
@@ -63,7 +71,9 @@ These tables describe the data itself:
 |---|---|
 | `about_files`, `about_sheets` | Each file and sheet, and how much of it is in the tables |
 | `about_columns` | The Excel column behind each column |
-| `about_left_out` | Every cell that is not in the tables, with its value and the reason |
+| `about_left_out` | Every cell that is not in the tables and is not a header, with its value and the reason |
+| `about_headers` | The header cells, which became names of columns or values such as a month |
+| `about_filled` | Cells that are empty in Excel and took the value above them |
 | `about_calculations` | Each formula in words |
 | `about_links` | Each link, how it was found and its match rate |
 | `about_misfits`, `about_drift` | Values that do not fit, and what differs between months |
@@ -74,14 +84,19 @@ These tables describe the data itself:
 
 Each run does this again, from the finished database:
 
-1. **Every figure once.** Each number and date on the sheets must be in the tables once, or in `about_left_out` with a reason. The figures are
+1. **Every figure once.** Each number and date on the sheets must be in the tables once, be a header, or be in `about_left_out` with a reason. The figures are
    also counted straight from the Excel file, without the code that read the sheets.
 2. **Totals.** The figures are read back from the database, and Excel's own formulas are run on them. The results must equal what Excel saved.
 
 `proof` in `summary.json` has the counts. If `complete` is false, do not rely on the data before you know why.
 
-**What this does not check.** It shows that no figure is lost, repeated or changed. It cannot show that a column has the best name, or that
-two tables should have been one. Read the data dictionary once before you build on it.
+**What this does not check.** It shows that no figure was lost, repeated or changed on the way, and that Excel's formulas give the same
+results from the tables. It does not show that the figures are right. A wrong price in Excel is the same wrong price in the database. It also
+cannot show that a column has the best name, or that two tables should have been one. Read the data dictionary once before you build on it.
+
+**Read the warnings first.** They are in `summary.json` and near the top of `data-dictionary.md`. Typed figures that did not reach a table come
+first, then values that did not fit. After that come groups that may need filling down, records that are in the files of two months, columns
+that were joined or may need it, and names missing from a list.
 
 ## Next month
 
@@ -104,12 +119,16 @@ The run writes a `model.json` with every name it chose. Change it, by hand or wi
   },
   "merge_names": [{"keep": "Nordic Freight", "also": ["Nordik Freight"], "columns": ["purchase_orders.supplier"]}],
   "reject_links": ["staff.team -> teams.team"],
+  "join_columns": [{"table": "production_log", "keep": "Run hours", "also": "Clock"}],
+  "keep_apart": [{"table": "sales", "keep": "List price", "also": "Price"}],
   "periods": {"Stock count.xlsx": "2025-11"}
 }
 ```
 
 - The keys on the left are the names chosen by code. They stay the same when you rename something.
 - To approve a merge, move it from `proposals` to `merge_names`. The spelling in the file stays in `about_merged_names`.
+- To approve a proposed join of two columns, move it from `column_proposals` to `join_columns`. To undo one that was made, put it in
+  `keep_apart`. Both use the headers as they are in Excel.
 - A name that SQL cannot use, or two tables with one name, stops the run with a message. A decision that fits nothing in this month's
   files is listed under the warnings.
 
@@ -146,6 +165,10 @@ The wrong ones were mostly lists without a header, where the first person or pro
 assumption. Others were subtotals of subtotals kept as data, and empty columns between every column. We changed the code for these kinds
 afterwards, using only the development half. **The held-out half was not run again, so the table above is about the version before those
 changes, and there is no independent figure for the version after them.**
+
+The present version was run on all 545 files, both halves, for the accounting only: 2,597,983 figures and dates, none lost, repeated or
+changed. 1,856,917 totals and other formulas gave Excel's result, and 3,194 have a result that is not known. How well it reads the layout was
+not judged again.
 
 So look at the tables before you use them. In the five example companies every sheet with figures was read. On old
 and free-form workbooks expect to correct or drop a good part.

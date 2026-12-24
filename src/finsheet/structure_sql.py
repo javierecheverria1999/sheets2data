@@ -28,12 +28,16 @@ ABOUT = {
     "about_files": ("Every file, the report and period it was taken for, and whether it was used.",
                     "file TEXT, report TEXT, period TEXT, used BOOLEAN, note TEXT", "file"),
     "about_sheets": ("Every sheet, how many figures it has and where they went.",
-                     "file TEXT, sheet TEXT, figures INTEGER, in_data INTEGER, left_out INTEGER, status TEXT, note TEXT", "file, sheet"),
+                     "file TEXT, sheet TEXT, figures INTEGER, in_data INTEGER, in_headers INTEGER, left_out INTEGER, status TEXT, note TEXT", "file, sheet"),
     "about_columns": ("Where each column comes from on each sheet.",
                       "table_name TEXT, column_name TEXT, header TEXT, source_file TEXT, source_sheet TEXT, excel_column TEXT", ""),
-    "about_left_out": ("Every cell that is not in the data tables, with its value and the reason.",
+    "about_left_out": ("Every cell that is not in the data tables and is not a header, with its value and the reason.",
                        "source_file TEXT, source_sheet TEXT, cell TEXT, value NUMERIC, text TEXT, reason TEXT, table_name TEXT, line TEXT, "
                        "column_header TEXT, formula TEXT", "source_file, source_sheet, cell"),
+    "about_headers": ("The header cells. They became the names of columns, or values such as a month.",
+                      "source_file TEXT, source_sheet TEXT, cell TEXT, value NUMERIC, text TEXT, table_name TEXT", "source_file, source_sheet, cell"),
+    "about_filled": ("Cells that are empty in Excel and took the value above them, because it is typed only on the first row of each group.",
+                     "table_name TEXT, column_name TEXT, source_file TEXT, source_sheet TEXT, cell TEXT, value TEXT, taken_from TEXT", ""),
     "about_calculations": ("How the calculated figures are made, in words.",
                            "table_name TEXT, what TEXT, in_words TEXT, formula TEXT, cells INTEGER, example TEXT, available_as TEXT", ""),
     "about_links": ("How the tables connect, and how sure that is.",
@@ -47,6 +51,10 @@ ABOUT = {
     "about_changes": ("What changed in earlier periods since the last time.",
                       "table_name TEXT, source_file TEXT, row_key TEXT, column_name TEXT, before TEXT, after TEXT", ""),
 }
+
+
+MEANS = ("This shows that no figure was lost, repeated or changed on the way, and that Excel's formulas give the same results from the tables. "
+         "It does not show that the figures are right, or that a table was understood as its owner meant it.")
 
 
 def quote(text):
@@ -184,7 +192,7 @@ class Result:
                         if c:
                             spot.setdefault((row.r, c), (d, f))
         misfit = {(m["file"], m["sheet"], m["at"]) for m in b.misfits if not m["kept"]}
-        self.reasons, rows = Counter(), []
+        self.reasons, rows, heads = Counter(), [], []
         for book in b.books:
             for g in book.grids:
                 spot = self.placed[g.file, g.sheet]
@@ -209,8 +217,9 @@ class Result:
                         why = "misfit"
                     elif k == "e":
                         why = "error"
-                    elif box and r <= box[0].head_end:
-                        why = "header"
+                    elif box and (r <= box[0].head_end and _names_a_column(box[0], c, v) or box[0].totals.get(r) == "header"):
+                        heads.append((g.file, g.sheet, a1(r, c), _store(v) if k in "nb" else None, None if k in "nb" else str(_store(v)), name))
+                        continue
                     elif formula and not g.typed(r, c):
                         why = "total" if box and box[0].totals.get(r) == "total" else "calculated"
                     elif k == "t":
@@ -225,7 +234,8 @@ class Result:
                         self.reasons[why] += 1
                     rows.append((g.file, g.sheet, a1(r, c), _store(v) if k in "nb" else None, None if k in "nb" else str(_store(v)), LEFT[why],
                                  name or None, line or None, head or None, formula or None))
-        self.db.executemany(f"INSERT INTO about_left_out VALUES ({','.join('?' * 10)})", rows)
+        self._put("about_left_out", rows)
+        self._put("about_headers", heads)
 
     # ------------------------------------------------------------ views
 
@@ -543,6 +553,7 @@ class Result:
         put("about_misfits", [(m["table"].name, m["field"].name, m["file"], m["sheet"], m["cell"], str(_store(m["value"])), m["why"], m["kept"])
                               for m in b.misfits])
         put("about_drift", [(x["kind"], x["file"], x["text"]) for x in b.drift])
+        put("about_filled", [(m["table"].name, m["field"].name, m["file"], m["sheet"], a1(*m["at"]), str(_store(m["value"])), a1(*m["from"])) for m in b.filled])
         put("about_merged_names", [(d.name, f.name, file, sheet, cell, old, new) for d, f, file, sheet, cell, old, new, _ in b.merged])
 
     def _put(self, name, rows, db=None):
@@ -555,6 +566,7 @@ class Result:
         """{(file, sheet): {(row, col): value}} for every cell, read from the database and from nowhere else."""
         out, twice = defaultdict(dict), 0
         undo = {(f, s, at, d.id): old for d, _, f, s, _, old, _, at in self.b.merged}
+        filled = {(m["file"], m["sheet"], m["at"]) for m in self.b.filled}  # nothing is typed there in Excel
         for d in self.tables:
             if d.kind == "reference":
                 continue
@@ -585,7 +597,7 @@ class Result:
                 spot = out[file, sheet]
                 for where, f in cells:
                     v = row[at[f.name]]
-                    if v is None:
+                    if v is None or (file, sheet, where) in filled:
                         continue
                     if f.type == "yes/no":
                         v = (f.words[0] if v else f.words[1]) if f.words else bool(v)
@@ -602,10 +614,11 @@ class Result:
         """Count every figure twice, once on the sheets and once in the database, and recalculate Excel's totals from the data."""
         b, p = self.b, {}
         back, twice = self._read_back()
-        left = defaultdict(dict)
-        for file, sheet, cell, value, text in self.db.execute("SELECT source_file, source_sheet, cell, value, text FROM about_left_out"):
-            m = re.fullmatch(r"([A-Z]+)(\d+)", cell)
-            left[file, sheet][int(m[2]), _col(m[1])] = value if value is not None else text
+        left, heads = defaultdict(dict), defaultdict(dict)
+        for name, found in (("about_left_out", left), ("about_headers", heads)):
+            for file, sheet, cell, value, text in self.db.execute(f"SELECT source_file, source_sheet, cell, value, text FROM {name}"):
+                m = re.fullmatch(r"([A-Z]+)(\d+)", cell)
+                found[file, sheet][int(m[2]), _col(m[1])] = value if value is not None else text
         n, wrong, sheets, unseen = Counter(), [], [], []
         structure, self.report_sheets = defaultdict(set), set()  # names of rows and columns that are figures, such as years
         for key, boxes in b.boxes.items():
@@ -622,7 +635,7 @@ class Result:
                 for at, v in g.values.items():
                     k = kind(v)
                     if k not in "nd":
-                        if at not in back[key] and at not in left[key]:
+                        if at not in back[key] and at not in left[key] and at not in heads[key]:
                             unseen.append(f"{g.file} › {g.sheet}!{a1(*at)}")
                         continue
                     c["figures"] += 1
@@ -639,8 +652,10 @@ class Result:
                             wrong.append(f"{g.file} › {g.sheet}!{a1(*at)}")
                     if at in left[key]:
                         c["left_out"] += 1
-                    c["lost"] += at not in back[key] and at not in left[key]
-                    c["both"] += at in back[key] and at in left[key]
+                    places = (at in back[key]) + (at in left[key]) + (at in heads[key])
+                    c["in_headers"] += at in heads[key]
+                    c["lost"] += not places
+                    c["both"] += places > 1
                     if g.typed(*at) and at not in structure[key]:
                         c["typed"] += 1
                         c["typed_in"] += at in back[key]
@@ -655,7 +670,7 @@ class Result:
                           "understood" if c["typed_in"] >= 0.9 * c["typed"] and not doubts else "partly understood" if c["typed_in"] >= 0.3 * c["typed"] else
                           "left as it is")
                 note = "; ".join(sorted({d[4] for d in doubts})) or None
-                sheets.append((g.file, g.sheet, c["figures"], c["in_data"], c["left_out"], status, note))
+                sheets.append((g.file, g.sheet, c["figures"], c["in_data"], c["in_headers"], c["left_out"], status, note))
         self._put("about_sheets", sheets)
         self.db.commit()
         self.sheet_status = sheets
@@ -663,7 +678,7 @@ class Result:
                      if isinstance(v, (int, float, dt.datetime)) and not isinstance(v, bool))
         p["figures_on_sheets"] = n["figures"]
         p["figures_in_excel_files"] = n["raw"]
-        p["in_data"], p["left_out"] = n["in_data"], n["left_out"]
+        p["in_data"], p["in_headers"], p["left_out"] = n["in_data"], n["in_headers"], n["left_out"]
         p["left_out_reasons"] = [{"reason": LEFT[k], "count": c} for k, c in self.reasons.most_common()]
         p["lost"], p["counted_twice"], p["changed"] = n["lost"], n["both"] + twice, len(wrong)
         p["changed_cells"] = wrong[:20]
@@ -671,8 +686,9 @@ class Result:
         p["hidden_by_merged_cells"] = n["hidden"]
         p["figures_stored"] = stored
         p["typed"], p["typed_in_data"] = n["typed"], n["typed_in"]
-        p["complete"] = not (unseen or n["lost"] or n["both"] or twice or wrong) and n["in_data"] + n["left_out"] == n["figures"] and not n["hidden"]
-        p.update(self._recalculate(back, left, everything))
+        p["complete"] = not (unseen or n["lost"] or n["both"] or twice or wrong) and n["in_data"] + n["in_headers"] + n["left_out"] == n["figures"] and not n["hidden"]
+        p["means"] = MEANS
+        p.update(self._recalculate(back, {k: {**heads[k], **left[k]} for k in {*heads, *left}}, everything))
         return p
 
     def _recalculate(self, back, left, limit):
@@ -683,7 +699,7 @@ class Result:
         run = _Together(books).run("")
         for g in [g for x in books for g in x.grids]:
             key = (g.file, g.sheet)
-            now = {**left[key], **{at: v for at, (v, _) in back[key].items()}}
+            now = {**left.get(key, {}), **{at: v for at, (v, _) in back[key].items()}}
             for at, v in now.items():
                 v = as_text.get((*key, at), v)
                 k = kind(g.values.get(at, ""))
@@ -765,6 +781,8 @@ class Result:
                        "basis": BASIS[x.basis], "why": x.why, "match_rate": round(x.rate, 4), "enforced": self.enforced[x.id],
                        "not_found": x.missing[:20]} for x in b.links],
             "same_name_proposals": b.proposals,
+            "same_column_proposals": b.joins,
+            "filled": [{"table": t.name, "column": f.name, "cells": n} for t, f, n in self._filled()],
             "calculations": [{k: v for k, v in q.items() if k != "at"} for q in self.definitions[:1000]],
             "diagram": diagram(self),
             "pasted": [{"table": x["table"].name, "column": x["column"].name, "text": self.pasted(x)} for x in b.pasted],
@@ -772,22 +790,67 @@ class Result:
             "misfits": [{"table": m["table"].name, "column": m["field"].name, "cell": f"{m['file']} › {m['sheet']}!{m['cell']}",
                          "value": str(_store(m["value"])), "why": m["why"], "kept": m["kept"]} for m in b.misfits],
             "files": [{"file": x.file, "report": x.series, "period": x.period or None, "used": x.file not in b.versions} for x in b.books],
-            "sheets": [dict(zip(("file", "sheet", "figures", "in_data", "left_out", "status", "note"), s)) for s in self.sheet_status],
+            "sheets": [dict(zip(("file", "sheet", "figures", "in_data", "in_headers", "left_out", "status", "note"), s)) for s in self.sheet_status],
             "skipped": [{"file": n, "why": w} for n, w in b.skipped],
-            "warnings": b.problems + [v for k, v in self.view_notes.items() if k.startswith("~")],
+            "warnings": self.warnings(),
             "proof": self.proof,
         }
+
+    def _filled(self):
+        """[(table, column, how many cells took the value above them)]"""
+        count = {}
+        for m in self.b.filled:
+            key = id(m["table"]), m["field"].key
+            count[key] = (m["table"], m["field"], count.get(key, (0, 0, 0))[2] + 1)
+        return list(count.values())
+
+    def warnings(self):
+        """What a person should look at, in plain words. Typed figures that are not in the tables come first."""
+        b, out, typed = self.b, [], defaultdict(list)
+        for file, sheet, cell, reason, value, text, line, head in self.db.execute(
+                "SELECT source_file, source_sheet, cell, reason, value, text, line, column_header FROM about_left_out WHERE formula IS NULL ORDER BY rowid"):
+            if reason not in (LEFT["words"], LEFT["version"], LEFT["error"], LEFT["misfit"]) and (value is not None or re.match(r"\d{4}-\d\d-\d\d", text or "")):
+                typed[file, sheet, reason].append(f"{cell} ({', '.join(filter(None, [line, head]))})" if line or head else cell)
+        sheets = sorted(typed.items(), key=lambda x: -len(x[1]))
+        for (file, sheet, reason), cells in sheets[:20]:
+            out.append(f"{file}, sheet {sheet}: {_some(len(cells), 'typed figure')} not in the tables, {reason}: {_first(cells)}")
+        if len(sheets) > 20:
+            out.append(f"{_some(sum(len(c) for _, c in sheets[20:]), 'more typed figure')} not in the tables, on other sheets. They are in about_left_out")
+        for kept in (False, True):
+            odd = defaultdict(list)
+            for m in b.misfits:
+                if m["kept"] == kept:
+                    odd[m["table"].name, m["field"].name, m["why"]].append(f"{m['file']} › {m['sheet']}!{m['cell']} ({str(_store(m['value']))[:40]})")
+            lines = [f"{t}.{f}: {_some(len(c), 'value')} {'' if kept else 'left out, '}{why}: {_first(c)}" for (t, f, why), c in odd.items()]
+            if kept:
+                late = lines
+            else:
+                out += lines
+        out += b.problems + b.unsure + b.repeated
+        out += [f"{x['table']}: \"{x['also']}\" in {x['file']} may be the same column as \"{x['keep']}\", because {x['why']}. "
+                "They were not joined. To join them, move the entry from column_proposals to join_columns in model.json" for x in b.joins]
+        out += [x["text"] for x in b.drift if x["kind"] == "renamed column"]
+        gone = defaultdict(dict)
+        for x in b.links:
+            if x.parent.kind == "table" and x.basis != "layout":
+                for name in x.missing:
+                    gone[x.parent.name, x.parent.field(x.parent_keys[-1]).name].setdefault(name, []).append(x.child.name)
+        for (table, column), names in gone.items():
+            out.append(f"Not in the list {table}.{column}, but used elsewhere: " + _first([f"{n} (in {', '.join(sorted(set(t)))})" for n, t in names.items()]))
+        return out + late + [v for k, v in self.view_notes.items() if k.startswith("~")]
 
     def model(self):
         """What model.json can change, filled in with the names chosen by code."""
         return {"version": 1,
-                "about": "Change names, add descriptions, move an entry from proposals to merge_names to approve it, "
+                "about": "Change names, add descriptions, move an entry from proposals to merge_names or from column_proposals to join_columns to approve it, "
                          "or add the id of a wrong link to reject_links. Then build again with this file.",
                 "tables": {d.id: {"name": d.name, "description": d.told, "columns": {
                     f.code: {"name": f.name, "description": f.told}
                     for f in list(d.fields) + d.calcs}} for d in self.tables},
                 "merge_names": self.b.model.get("merge_names", []), "reject_links": self.b.model.get("reject_links", []),
                 "periods": self.b.model.get("periods", {}),
+                "join_columns": self.b.model.get("join_columns", []), "keep_apart": self.b.model.get("keep_apart", []),
+                "column_proposals": [{k: x[k] for k in ("table", "keep", "also", "file", "why")} for x in self.b.joins],
                 "proposals": [{"keep": x["keep"], "also": x["also"], "columns": x["columns"], "why": x["why"]} for x in self.b.proposals],
                 "links": [x.id for x in self.b.links]}
 
@@ -892,6 +955,21 @@ class Result:
 
 
 BASIS = {"formula": "stated by a formula", "values": "the same names appear in both", "layout": "the same rows of one sheet"}
+
+
+def _some(n, what):
+    return f"{n:,} {what}{' is' if n == 1 else 's are'}"
+
+
+def _first(items, n=5):
+    return "; ".join(items[:n]) + (f"; and {len(items) - n:,} more" if len(items) > n else "")
+
+
+def _names_a_column(t, c, v):
+    """Is this cell in the header rows part of the name of a column? If not, it is something else that stands there."""
+    text = fold(str(_store(v)))
+    here = [x for x in t.columns if x.c == c or kind(v) == "t" or fold(x.group) == text]
+    return any(text and text in fold(f"{x.group} {x.head}") for x in here)
 
 
 def _one_line(text):
@@ -1246,7 +1324,8 @@ def _since(res, before, db):
         n = old.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
         news["notes"].append(f"The table {t}, with {n} rows, is not in the new data. It is in data.previous.sqlite")
     if gone:
-        for t, col in (("about_files", "file"), ("about_sheets", "file"), ("about_left_out", "source_file"), ("about_columns", "source_file")):
+        for t, col in (("about_files", "file"), ("about_sheets", "file"), ("about_left_out", "source_file"), ("about_headers", "source_file"),
+                       ("about_filled", "source_file"), ("about_columns", "source_file")):
             if t in have and cols(old, t) == cols(db, t):
                 db.executemany(f"INSERT OR IGNORE INTO {t} VALUES ({','.join('?' * len(cols(db, t)))})",
                                old.execute(f"SELECT * FROM {t} WHERE {col} IN ({marks})", gone).fetchall())
@@ -1316,11 +1395,11 @@ def dictionary(res, db):
             "- `data.sqlite` has everything. Open it with DB Browser for SQLite, Excel (Power Query), Python or any BI tool.",
             "- `csv` has the same tables as CSV files, described by `datapackage.json`.",
             "- `schema.sql` and `load.sql` make the same database in PostgreSQL.",
-            "- `model.json` is where you change names, approve merged names or reject a link.", "", "## How it fits together", "",
+            "- `model.json` is where you change names, approve merged names or columns, or reject a link.", "", "## How it fits together", "",
             "```mermaid", diagram(res), "```", "",
-            "A solid line is a link that holds for every row. A dotted line has rows without a match, listed below.", "", "## Does it add up?", "",
-            f"- The sheets hold {p['figures_on_sheets']:,} figures and dates. {p['in_data']:,} are in the tables. The other {p['left_out']:,} are in "
-            "`about_left_out`, each with its reason.",
+            "A solid line is a link that holds for every row. A dotted line has rows without a match, listed below.", "", "## Did everything arrive?", "", MEANS, "",
+            f"- The sheets hold {p['figures_on_sheets']:,} figures and dates. {p['in_data']:,} are in the tables, {p['in_headers']:,} are headers, such as a "
+            f"year, and the other {p['left_out']:,} are in `about_left_out`, each with its reason.",
             f"- Lost: {p['lost']:,}. Counted twice: {p['counted_twice']:,}. Changed: {p['changed']:,}."]
     t, o = p["totals"], p["other_formulas"]
     if t["checked"]:
@@ -1382,7 +1461,8 @@ def dictionary(res, db):
     if bad:
         out += ["## Sheets that were not fully understood", ""] + [
             f"- {_cell(f)}, sheet {_cell(s)}: {st}. {i:,} of {n:,} figures are in the tables{'. ' + note if note else ''}" for f, s, n, i, _, st, note in bad[:60]] + [""]
-    warn = res.b.problems + [f"{n}: {w}" for n, w in res.b.skipped] + [v for k, v in res.view_notes.items() if k.startswith("~")]
+    warn = [f"{n}: {w}" for n, w in res.b.skipped] + res.warnings()
     if warn:
-        out += ["## To check", ""] + [f"- {_cell(w)}" for w in warn[:60]] + [""]
+        at = out.index("## Tables")
+        out[at:at] = ["## To check", ""] + [f"- {_cell(w)}" for w in warn[:60]] + ([f"- And {len(warn) - 60} more, in `summary.json`"] if len(warn) > 60 else []) + [""]
     return "\n".join(out)

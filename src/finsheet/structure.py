@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -22,17 +23,14 @@ from .books import files_in, split_name, unreadable
 from .formula import Unsupported, a1, in_words
 from .periods import find_year, fold, parse_period
 from .safe import Unsafe
-from .structure_find import cells_in, find, is_total, kind, pattern, read
+from .structure_find import MONTH, cells_in, column_key, find, is_total, kind, pattern, read
 from .structure_link import Calc, Data, Field, Row, Source, snake, unique
 
-_MONTH = (r"(?:jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec|january|february|march|april|june|july|august|september|october"
-          r"|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)")
 _VERSION = re.compile(r"\(?\b(final|draft|copy|copia|updated?|latest|new|rev\.? ?\d*|v(ersion)?\.? ?\d+(\.\d+)?)\b\)?|\(\d+\)", re.I)
 _PLAIN_SHEET = re.compile(r"(sheet|hoja|tabelle|feuil|blad|table|data|entries|log|list|export|lines|records|main|report|summary)? ?\d*", re.I)
 LEFT = {
     "total": "a total. Not stored, used as a check",
     "calculated": "calculated by a formula. The formula is kept, not the figure",
-    "header": "part of a header, such as a year",
     "version": "from another version of the same file, so that nothing is counted twice",
     "outside": "not part of any table",
     "unclear": "on a part of the sheet that could not be understood",
@@ -58,7 +56,7 @@ def _series(stem, year=None):
 
     if m := re.search(r"\b(?:w|wk|week)[ -]?(\d{1,2})\b(?:[ -]+(20\d\d))?", clean, re.I):
         return rest(m), f"{m[2] or year or 'year unknown'}-W{int(m[1]):02d}"
-    if m := re.search(rf"\b(\d{{1,2}})[ -.]?({_MONTH})[a-z]*\b[ -.]*(20\d\d|\d\d)?\b", clean, re.I):
+    if m := re.search(rf"\b(\d{{1,2}})[ -.]?({MONTH})[a-z]*\b[ -.]*(20\d\d|\d\d)?\b", clean, re.I):
         y = m[3] and (int(m[3]) if len(m[3]) == 4 else 2000 + int(m[3])) or year
         p = parse_period(f"{m[2]} {y or 2000}")
         if p and int(m[1]) <= 31:
@@ -78,6 +76,61 @@ def _series(stem, year=None):
     return name, period
 
 
+_FINE = re.compile(r"\d{4}-(\d\d(-\d\d)?|W\d\d)")  # a file for one month, week or day
+
+
+def _sheet_months(name):
+    """'Q1 Apr-Jun' -> ('', 1, [4, 6], None): what is left of a sheet's name, its quarter, its months and its year."""
+    text = re.sub(r"[_]+", " ", fold(name))
+    if (p := parse_period(text)) and getattr(p, "year", None) and p.kind in "MQ":  # 2025-07
+        return "", p.n if p.kind == "Q" else None, [p.n] if p.kind == "M" else [], p.year
+    year = re.search(r"\b(20\d\d)\b", text) or re.search(rf"\b{MONTH}\b\.?[ '-]?(\d\d)$", text)
+    text = text.replace(year[1], " ", 1) if year else text
+    quarter = re.search(r"\b(?:q([1-4])|quarter ([1-4])|([1-4])(?:st|nd|rd|th) quarter)\b", text)
+    text = text.replace(quarter[0], " ", 1) if quarter else text
+    months = [parse_period(m).n for m in re.findall(rf"\b{MONTH}\b", text)]
+    rest = re.sub(r"[-–&/.,'() ]+", " ", re.sub(rf"\b{MONTH}\b|\bto\b", " ", text)).strip()
+    if len(months) > 2 or re.search(r"\d", rest) or not months and not quarter:
+        return None
+    return rest, int(next(x for x in quarter.groups() if x)) if quarter else None, months, year and int(year[1] if len(year[1]) == 4 else "20" + year[1])
+
+
+def _sheet_periods(book):
+    """{sheet: period} for a file with a sheet for each month or quarter. The sheet says more than the file, whose name has only the year."""
+    if _FINE.fullmatch(book.period):
+        return {}
+    marks = {g.sheet: m for g in book.grids if g.values and (m := _sheet_months(g.sheet))}
+    years = sorted({m[3] for m in marks.values() if m[3]})
+    if any(b - a > 1 for a, b in zip(years, years[1:])) and not all(re.search(r"20\d\d", n) for n, m in marks.items() if m[3]):
+        return {}  # "Sep 24", "Sep 17", "Sep 10" are days, not years
+    alike = Counter(m[0] for m in marks.values())
+    marks = {n: m for n, m in marks.items() if not m[0] or alike[m[0]] >= 2}
+    span = re.search(r"\b20(\d\d) ?[-/_ ] ?(?:20)?(\d\d)\b", book.path.stem)
+    span = 2000 + int(span[1]) if span and int(span[2]) == int(span[1]) + 1 else None
+    start = next((m[2][0] for g in book.grids if (m := marks.get(g.sheet)) and m[2]), 1)
+    out = {}
+    for g in book.grids:
+        if g.sheet not in marks:
+            continue
+        _, quarter, months, year = marks[g.sheet]
+        if not year:  # the title, then the dates on the sheet, then the name of the file
+            titles = [str(v) for r in g.order[:3] for v in g.rows[r].values() if kind(v) == "t" and not re.search(r"20\d\d ?[-/] ?\d\d\b", str(v))]
+            year = next((y for t in titles if (y := find_year(t)) and (not months or re.search(rf"\b{MONTH}\b", fold(t)))), None)
+        if not year and months:
+            inside = {(months[0] + i - 1) % 12 + 1 for i in range((months[-1] - months[0]) % 12 + 1)}
+            years = Counter(v.year for v in g.values.values() if hasattr(v, "month") and v.month in inside)
+            year = years.most_common(1)[0][0] if years else None
+        if not year and span and months:
+            year = span + (months[0] < start)
+        year = year or span or (int(book.period[:4]) if book.period[:4].isdigit() else book.year) or "year unknown"
+        if len(months) == 2:
+            last = year + (months[1] < months[0]) if isinstance(year, int) else year
+            out[g.sheet] = f"{year}-{months[0]:02d} to {last}-{months[1]:02d}"
+        else:
+            out[g.sheet] = f"{year}-{months[0]:02d}" if months else f"{year}-Q{quarter}"
+    return out
+
+
 def _year_of(book):
     """The year a file is about: from its titles, or from the dates in it when they agree."""
     titles = [str(v) for g in book.grids for r in g.order[:3] for v in g.rows[r].values() if kind(v) == "t"]
@@ -89,21 +142,13 @@ def _year_of(book):
     return book.modified.year if book.modified and not years and hasattr(book.modified, "year") and book.modified.year < 2000 else None
 
 
-def _column_key(head):
-    """How a header is matched between months: 'To Jul' and 'To Aug' are the same column."""
-    t = fold(head)
-    if not parse_period(head):
-        t = re.sub(rf"\b{_MONTH}\b\.?(?:[ -]?(?:20)?\d\d\b)?|\b20\d\d\b", "month", t)
-    return re.sub(r"\s+", " ", re.sub(r"[^\w%#]+", " ", t)).strip()
-
-
 class _Found:
     """One table on one sheet, with what is needed to join it to others."""
 
     def __init__(self, book, grid, table):
         self.book, self.grid, self.table = book, grid, table
-        self.series, self.period = book.series, book.period
-        sheet = re.sub(rf"\b{_MONTH}\b|\b20\d\d\b|\bq[1-4]\b|[-_.]+", " ", fold(grid.sheet))
+        self.series, self.period = book.series, book.sheet_periods.get(grid.sheet) or book.period
+        sheet = re.sub(rf"\b{MONTH}\b|\b20\d\d\b|\bq[1-4]\b|[-_.]+", " ", fold(grid.sheet))
         self.sheet = "" if grid.sheet == book.path.stem else re.sub(r"\s+", " ", sheet).strip()  # a .csv file has no sheets
         self.keys, seen = {}, set()
         grouped = any(c.group and not c.dims for c in table.columns)
@@ -111,14 +156,14 @@ class _Found:
             if c.dims:
                 continue
             title = f"{c.group}: {c.head}" if grouped and c.group and c.group != c.head else c.head
-            k = _column_key(title) or f"unnamed {c.c - table.left}"
+            k = column_key(title) or f"unnamed {c.c - table.left}"
             while k in seen:
                 k += " again"
             seen.add(k)
-            self.keys[c.c] = (k, re.sub(r"\s+", " ", re.sub(rf"\b{_MONTH}\b", "month", title, flags=re.I))
-                              if title and "month" in k.split() and not parse_period(title) and "month" not in fold(title) else title)
+            self.keys[c.c] = (k, re.sub(r"\s+", " ", re.sub(rf"\b{MONTH}\b", "month", title, flags=re.I))
+                              if title and "month" in k.split() and _FINE.fullmatch(book.period) and not parse_period(title) and "month" not in fold(title) else title)
         self.sig = {k for k, _ in self.keys.values()} | {"dim " + d for c in table.columns for d in c.dims} | {
-            "figure " + _column_key(c.measure) for c in table.columns if c.dims and c.measure}
+            "figure " + column_key(c.measure) for c in table.columns if c.dims and c.measure}
         figures = [(r, c.c) for r in table.rows for c in table.columns if c.c not in table.labels and (r, c.c) in grid.values
                    and (kind(grid.values[r, c.c]) != "t" or (r, c.c) in grid.formulas)]
         self.typed = sum(grid.typed(r, c) for r, c in figures)
@@ -162,7 +207,8 @@ class _Builder:
     def __init__(self, folder, model):
         self.path, self.model = Path(folder), model or {}
         self.books, self.skipped, self.drift, self.problems = [], [], [], []
-        self.misfits, self.merged = [], []
+        self.misfits, self.merged, self.filled, self.unsure = [], [], [], []
+        self.joins, self.used_joins = [], set()  # columns that may be the same under another name
         self.taken = {"assumptions"}
         self.stated, self.tables, self.links, self.proposals = {}, [], [], []
         self.doubts, self.pairs, self.left = {}, [], {}
@@ -216,7 +262,7 @@ class _Builder:
         """Find the tables on every sheet. Another version of the same file is set aside, not added up."""
         by_id = defaultdict(list)
         for b in self.books:
-            b.found = []
+            b.found, b.sheet_periods = [], _sheet_periods(b)
             for g in b.grids:
                 year = int(b.period[:4]) if b.period[:4].isdigit() else b.year
                 tables, pairs, doubts = find(g, year)
@@ -263,6 +309,10 @@ class _Builder:
             else:
                 self.tables += self._table(name, g)
         self._assumptions()
+        for what in ("join_columns", "keep_apart"):
+            for x in self.model.get(what, []):
+                if (what, x["table"], fold(x["keep"]), fold(x["also"])) not in self.used_joins:
+                    self._unused(f'{what}: {x["table"]} has no columns "{x["keep"]}" and "{x["also"]}" in different files')
 
     def _table_names(self, groups):
         def words(text):
@@ -306,7 +356,7 @@ class _Builder:
 
     def _named_by_values(self, values, fallback):
         want = {fold(v) for v in values}
-        hits = [t for t, have in self._names.items() if len(want) >= 2 and want <= have and _column_key(t) not in links.GENERIC]
+        hits = [t for t, have in self._names.items() if len(want) >= 2 and want <= have and column_key(t) not in links.GENERIC]
         return min(hits, key=lambda t: (len(self._names[t]), t)) if hits else fallback
 
     def _table(self, name, g):
@@ -316,7 +366,8 @@ class _Builder:
         fields = {}
         parts = []
         if any(f.period for f in g):
-            parts.append(Field("period", "Period", "partition", "period", description="The period the file is for, from its name."))
+            parts.append(Field("period", "Period", "partition", "period", description="The period the file is for, from its name."
+                               if not any(f.grid.sheet in f.book.sheet_periods for f in g) else "The period the sheet is for, from its name."))
             for f, s in zip(g, sources):
                 s.partition["period"] = f.period or None
         if len({f.series for f in g}) > 1 and len({(f.period, f.sheet) for f in g}) < len(g):
@@ -326,7 +377,7 @@ class _Builder:
             title, vals = "Workbook", own
             for t, have in self._names.items():
                 pick = [next((w for w in o.split() if w in have), None) for o in own]
-                if all(pick) and len(set(pick)) == len(set(own)) and _column_key(t) not in links.GENERIC:
+                if all(pick) and len(set(pick)) == len(set(own)) and column_key(t) not in links.GENERIC:
                     title, vals = t, [next(v for v in _spelled(self, t) if fold(v) == w) for w in pick]
                     break
             parts.append(Field("workbook", title, "partition", snake(title), description="Taken from the file name."))
@@ -352,9 +403,13 @@ class _Builder:
                     near = [(fuzz.ratio(k, o), o) for o in fields if o not in here and len(k) >= 5
                             and re.sub(r"\D", "", o) == re.sub(r"\D", "", k)]
                     score, o = max(near, default=(0, ""))
-                    if score >= 88 and sorted(near)[-2:-1] != [(score, o)]:
+                    sure = score >= 88 and sorted(near)[-2:-1] != [(score, o)]
+                    why = "the names are nearly the same"
+                    if not sure:
+                        sure, o, why = self._renamed(name, g, i, c, k, fields, map_)
+                    if sure:
                         self.drift.append({"kind": "renamed column", "file": f.book.file, "text":
-                                           f'{f.book.file}, sheet {f.grid.sheet}: "{title}" was matched to the column "{fields[o].title}"'})
+                                           f'{f.book.file}, sheet {f.grid.sheet}: "{title}" was matched to the column "{fields[o].title}", because {why}'})
                         k = o
                     elif len(files) > 1:
                         self.drift.append({"kind": "new column", "file": f.book.file, "text":
@@ -393,7 +448,7 @@ class _Builder:
             elif not f.title:
                 f.name = "note" if len(texts) >= 0.5 * max(1, sum(v is not None for v in vals)) else f"column_{a1(1, next(iter(f.at.values())))[:-1].lower()}"
             else:
-                f.name = snake(f.title)
+                f.name = "amount" if links.currency_of(f.title) and not re.search(r"[^\W\d_]", re.sub(r"\b(eur|gbp|usd|us)\b", "", fold(f.title))) else snake(f.title)
             f.name = unique(f.name, used)
 
         # Split typed columns from calculated ones.
@@ -421,7 +476,7 @@ class _Builder:
                     f.description = f"{formulas} of {typed + formulas} figures came from a formula."
                 values.append(f)
         labels = [f for f in fields.values() if f.role == "label"]
-        rows = []
+        rows, down = [], self._fill_down(name, labels + values, sources)
         for i, s in enumerate(sources):
             heading, marks = None, dict(s.table.sections)
             below = sorted(marks)
@@ -433,7 +488,7 @@ class _Builder:
                     row.values["section"] = heading
                 for f in labels + values:
                     c = f.at.get(i)
-                    v = s.grid.values.get((r, c)) if c else None
+                    v = s.grid.values.get((down.get((i, r, c), r), c)) if c else None
                     if v is None or kind(v) == "e" or f.entered and not s.grid.typed(r, c):
                         continue
                     row.values[f.key] = v
@@ -442,11 +497,70 @@ class _Builder:
         data = Data(name, titles.pop() if len(titles) == 1 else "", parts + labels + values, rows, sources, name, calcs=calcs)
         data.files = _files({(f.period, f.book.file) for f in g})
         data.found = g
+        for (i, r, c), top in down.items():
+            f, s = next(f for f in labels + values if f.at.get(i) == c), sources[i].grid
+            self.filled.append({"table": data, "field": f, "file": s.file, "sheet": s.sheet, "at": (r, c), "from": (top, c), "value": s.values[top, c]})
         self._settle(data)
         if not wide:
             data.primary = links.find_key(data)
             return [data]
         return self._unpivot(data, g, maps, used)
+
+    def _renamed(self, name, g, i, c, k, fields, map_):
+        """(sure, key, why): the column of the other months that this one replaces. Without enough evidence it is only proposed."""
+        f, title = g[i], g[i].keys[c][1]
+        here = {x for x, _ in f.keys.values()}
+        told = {what: {(fold(x["keep"]), fold(x["also"])) for x in self.model.get(what, []) if x["table"] == name} for what in ("join_columns", "keep_apart")}
+        hits = []
+        for o, old in fields.items():
+            if o in here or o in map_.values() or not old.title or not title or any({k, o} <= {x for x, _ in h.keys.values()} for h in g):
+                continue
+            pair = (fold(old.title), fold(title))
+            if pair in told["keep_apart"]:
+                self.used_joins.add(("keep_apart", name, *pair))
+                continue
+            if pair in told["join_columns"]:
+                self.used_joins.add(("join_columns", name, *pair))
+                return True, o, "model.json says so"
+            j = max(old.at)
+            name_, beside, same, sums = _evidence(g[j], old.at[j], f, c, fields)
+            if name_ and (beside or sums) and (same or sums) or name_ and same == "values":
+                hits.append((2, o, f"{name_}, and " + _and(filter(None, [
+                    "it stands beside the same columns" if beside else "", {"values": "it holds the same values", "size": "its figures are of the same size"}.get(same),
+                    "the same calculations use it" if sums else ""]))))
+            elif same and (beside == 2 or same == "values" and beside or sums) or name_ and (beside or same):
+                hits.append((1, o, _and(filter(None, [name_, "it stands in the same place" if beside else "", {
+                    "values": "it holds the same values", "size": "its figures are of the same size"}.get(same), "the same calculations use it" if sums else ""]))))
+        best = [h for h in hits if h[0] == max(hits)[0]]
+        if len(best) != 1:
+            return False, "", ""
+        level, o, why = best[0]
+        if level == 1:
+            self.joins.append({"table": name, "keep": fields[o].title, "also": title, "file": f.book.file, "why": why})
+        return level == 2, o, why
+
+    def _fill_down(self, name, fields, sources):
+        """{(source, row, column): row above} for values typed only on the first row of a group, such as the date in a log."""
+        out = {}
+        for f in fields:
+            if f.entered:
+                continue
+            shapes = {i: _groups_down(sources[i].grid, sources[i].table, c) for i, c in f.at.items()}
+            shapes = {i: x for i, x in shapes.items() if x}  # the sheets where some cells are empty
+            if not shapes or not all(x["fits"] for x in shapes.values()):
+                continue
+            where = " and ".join(sorted({f"{sources[i].grid.file}, sheet {sources[i].grid.sheet}" for i in shapes})[:3])
+            if any(x["why"] for x in shapes.values()):
+                for i, x in shapes.items():
+                    out.update({(i, r, f.at[i]): top for r, top in x["fill"].items()})
+                n = sum(len(x["fill"]) for x in shapes.values())
+                self.drift.append({"kind": "filled down", "file": sources[min(shapes)].grid.file, "text":
+                                   f'{where}: "{f.title or f.key}" is typed only on the first row of each group ({next(x["why"] for x in shapes.values() if x["why"])}). '
+                                   f"Empty cells that took the value above them: {n}. They are listed in about_filled"})
+            elif any(x["share"] >= 0.3 for x in shapes.values()):
+                self.unsure.append(f'{where}: "{f.title or f.key}" in {name} is empty on {sum(len(x["fill"]) for x in shapes.values())} rows. It may be typed only on the '
+                                   "first row of each group, but that is not certain, so the cells were left empty")
+        return out
 
     def _from_missing_file(self, grid, r, c):
         """A formula that reads a workbook which is not in the folder: Excel's figure is all there is."""
@@ -461,8 +575,8 @@ class _Builder:
             for c in f.table.pivots:
                 for d in c.dims:
                     dims.setdefault(d, set()).add(c.dims[d])
-                k = "figure " + _column_key(c.measure)
-                measures.setdefault(k, c.measure or self._total_name(f) or _measure(f, context, dims))
+                k = "figure " + column_key(c.measure)
+                measures.setdefault(k, c.measure or next(filter(None, map(self._total_name, g)), "") or _measure(f, context, dims))
         extras = [f for f in data.fields if f.role == "value" and any(v is not None for v in data.values(f.key))]
         data.fields = [f for f in data.fields if f.role != "value" or f in extras]
         data.primary = links.find_key(data) if extras else []
@@ -482,7 +596,7 @@ class _Builder:
             s = data.sources[row.src]
             lines = defaultdict(dict)
             for c in s.table.pivots:
-                lines[tuple(sorted(c.dims.items()))]["figure " + _column_key(c.measure)] = c.c
+                lines[tuple(sorted(c.dims.items()))]["figure " + column_key(c.measure)] = c.c
             for k in measures:
                 cells = [(row.r, at[k]) for at in lines.values() if k in at and (row.r, at[k]) in s.grid.values]
                 ok = [s.grid.typed(*x) or self._from_missing_file(s.grid, *x) for x in cells]
@@ -523,13 +637,13 @@ class _Builder:
         spread = {c.c for c in f.table.pivots}
         for c in f.table.columns:
             r = next((r for r in f.table.rows if (r, c.c) in f.grid.formulas), None)
-            if c.c in spread or r is None or not c.head or is_total(c.head) or parse_period(c.head) \
-                    or re.search(r"\b(year|annual|quarter|month|fy|ytd|sum|all)\b", fold(c.head)):
+            if c.c in spread or r is None or not c.head or is_total(c.head) or parse_period(c.head) or re.search(
+                    rf"\d|\b(year|annual|quarter|month|fy|ytd|sum|all|balance|closing|opening|end|left|remaining|result|net|{MONTH})\b", fold(c.head)):
                 continue
             text = f.grid.formulas[r, c.c]
             refs_ = cells_in(text)
             if re.match(r"=\s*SUM\([^()]*\)$", text) and len(refs_) == 1 and refs_[0][1] == refs_[0][3] == r \
-                    and set(range(refs_[0][2], refs_[0][4] + 1)) == spread:
+                    and (inside := set(range(refs_[0][2], refs_[0][4] + 1))) <= spread and len(inside) >= 0.6 * len(spread):
                 return c.head
         return ""
 
@@ -596,19 +710,20 @@ class _Builder:
     def _assumptions(self):
         """Labels with one typed value beside them, from every file, in one table."""
         rows, sources = [], []
-        dated = any(b.period for b, p in self.pairs)
+        when = lambda b, p: b.sheet_periods.get(p.grid.sheet) or b.period or None
+        dated = any(when(b, p) for b, p in self.pairs)
         for b, p in self.pairs:
             v = p.grid.values[p.r, p.c]
             if not p.grid.typed(p.r, p.c) or kind(v) not in "nd" or not re.search(r"[^\W\d_]", p.label):
                 continue
             if not sources or sources[-1].grid is not p.grid:
-                sources.append(Source(p.grid, None, {"period": b.period or None}))
+                sources.append(Source(p.grid, None, {"period": when(b, p)}))
             fmt = p.grid.formats.get((p.r, p.c), "")
             unit = "percentage" if "%" in fmt else links.currency_of(fmt) or None
             col = "value" if kind(v) == "n" else "date_value" if hasattr(v, "year") else "time_value"
             row = {"name": p.label, col: str(v) if col == "time_value" else v, "unit": unit, "note": p.note or None}
             if dated:
-                row["period"] = b.period or None
+                row["period"] = when(b, p)
             at = {col: p.c, "name": p.label_c}
             rows.append(Row(len(sources) - 1, p.r, row, {**at, "note": p.note_c} if p.note else at))
         if not rows:
@@ -815,9 +930,34 @@ class _Builder:
                         row.values[f.key] = keep
                         s = d.sources[row.src]
                         c = f.at.get(row.src) or row.at.get(f.key)
+                        if c and (row.r, c) not in s.grid.values:
+                            continue  # filled from above
                         self.merged.append((d, f, s.grid.file, s.grid.sheet, a1(row.r, c) if c else "", v, keep, (row.r, c)))
             if not hits:
                 self._unused(f"merge_names, number {n}: none of {', '.join(map(repr, also))} is in the data")
+
+    def repeated_ids(self):
+        """A record number, such as an invoice, that is in the files of two months."""
+        out = []
+        for d in self.tables:
+            if d.kind != "table" or len({s.grid.file for s in d.sources}) < 2:
+                continue
+            for f in d.fields:
+                if f.role not in ("label", "value") or f.type not in ("text", "whole number") or f.type == "whole number" and not links.is_id(f.title):
+                    continue
+                where = defaultdict(set)
+                for row in d.rows:
+                    if (v := row.values.get(f.key)) is not None and f.at.get(row.src):
+                        g = d.sources[row.src].grid
+                        where[v].add((g.file, f"{g.file} › {g.sheet}!{a1(row.r, f.at[row.src])}"))
+                coded = links.is_id(f.title) or sum(bool(re.search(r"\d", str(v))) for v in where) >= 0.9 * len(where)
+                if len(where) < 10 or not coded or len(where) < 0.9 * len(d.rows):
+                    continue
+                twice = {v: x for v, x in where.items() if len({file for file, _ in x}) > 1}
+                if twice and len(twice) <= 0.1 * len(where):
+                    out.append(f"{len(twice)} {f.name} in {d.name} {'is' if len(twice) == 1 else 'are'} in more than one file, so {'it' if len(twice) == 1 else 'they'} may be "
+                               "counted twice: " + "; ".join(f"{v} ({' and '.join(sorted(c for _, c in x))})" for v, x in list(twice.items())[:5]))
+        return out
 
     def rename(self):
         """Apply names, descriptions and rejected links from model.json."""
@@ -867,7 +1007,7 @@ def _checked(model):
             raise ModelError(f"model.json: {what}")
     texts = lambda x: isinstance(x, list) and all(isinstance(y, str) for y in x)
     need(isinstance(model, dict), "this must be an object with tables, merge_names and reject_links")
-    extra = set(model) - {"tables", "merge_names", "reject_links", "periods", "version", "proposals", "links", "about"}
+    extra = set(model) - {"tables", "merge_names", "reject_links", "periods", "version", "proposals", "links", "about", "join_columns", "keep_apart", "column_proposals"}
     need(not extra, f"unknown part {min(extra, default='')!r}")
     need(isinstance(model.get("tables", {}), dict), "tables must be an object with an entry for each table")
     for t, want in model.get("tables", {}).items():
@@ -880,6 +1020,9 @@ def _checked(model):
     for n, m in enumerate(model.get("merge_names", []), 1):
         need(isinstance(m, dict) and isinstance(m.get("keep"), str) and texts(m.get("also")) and m["also"] and texts(m.get("columns", [])),
              f'merge_names, number {n}: needs "keep" (a name) and "also" (a list of names). "columns" is a list too')
+    for what in ("join_columns", "keep_apart"):
+        need(isinstance(model.get(what, []), list) and all(isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("table", "keep", "also"))
+                                                           for x in model.get(what, [])), f'{what} must be a list with "table", "keep" and "also" in each entry')
     need(texts(model.get("reject_links", [])), "reject_links must be a list of link names")
     need(isinstance(model.get("periods", {}), dict) and texts(list(model.get("periods", {}).values())), 'periods must give text such as "2025-11" for a file')
     return model
@@ -895,6 +1038,117 @@ def _good_name(name, where):
 
 def _copy(f):
     return Field(f.key, f.title, f.role, f.name, f.type, f.currency, f.description, dict(f.at), f.words, f.entered, f.has_blanks)
+
+
+def _and(words):
+    words = list(words)
+    return " and ".join(filter(None, [", ".join(words[:-1]), words[-1] if words else ""]))
+
+
+def _evidence(old, oc, new, nc, fields):
+    """Do two columns in different months hold the same thing? (what the names share, neighbours in common, 'values' or 'size', same formulas)"""
+    def column(f, c):
+        return [v for r in f.table.rows if (v := f.grid.values.get((r, c))) is not None and kind(v) != "e"]
+
+    def made(f, c):
+        return sum((r, c) in f.grid.formulas for r in f.table.rows) > 0.5 * len(f.table.rows)
+
+    a, b = column(old, oc), column(new, nc)
+    if not a or not b or made(old, oc) != made(new, nc):
+        return "", 0, "", False
+    top = Counter(map(kind, a)).most_common(1)[0][0]
+    if top != Counter(map(kind, b)).most_common(1)[0][0]:
+        return "", 0, "", False
+    words = [{links.singular(w) for w in snake(f.keys[c][1]).split("_")} for f, c in ((old, oc), (new, nc))]
+    name = "the names have the same words" if words[0] == words[1] else "one name is part of the other" if words[0] < words[1] or words[1] < words[0] else ""
+
+    def beside(f, c):
+        cols = sorted(f.keys)
+        i = cols.index(c)
+        return [f.keys[cols[i - 1]][0] if i else "", f.keys[cols[i + 1]][0] if i + 1 < len(cols) else ""]
+    near = sum(x == y for x, y in zip(beside(old, oc), beside(new, nc)))
+
+    x, y = ({fold(v) if isinstance(v, str) else v for v in vals} for vals in (a, b))
+    same = ""
+    if len(x & y) >= 4 and len(x & y) >= 0.5 * min(len(x), len(y)):
+        same = "values"
+    elif top == "n":
+        m, n = sorted(abs(statistics.median(vals)) for vals in ([v for v in a if kind(v) == "n"], [v for v in b if kind(v) == "n"]))
+        whole = all(float(v).is_integer() for v in x if kind(v) == "n") == all(float(v).is_integer() for v in y if kind(v) == "n")
+        same = "size" if whole and n and m >= 0.5 * n else ""
+
+    def uses(f, c):
+        """The calculated columns that read this one, with the place it has in their formulas."""
+        out = set()
+        r = next((r for r in f.table.rows if any((r, k) in f.grid.formulas for k in f.keys)), None)
+        for k in f.keys if r is not None else ():
+            if f_ := f.grid.formulas.get((r, k)):
+                refs = [c1 for s, r1, c1, r2, c2 in cells_in(f_) if not s and r1 == r2 == r and c1 == c2]
+                out |= {(f.keys[k][0], i, len(refs)) for i, x in enumerate(refs) if x == c}
+        return out
+    return name, near, same, bool(uses(old, oc)) and uses(old, oc) == uses(new, nc)
+
+
+def _groups_down(grid, t, c):
+    """How the empty cells of a column look: None when there are none, else {fits, why, fill, share}.
+
+    `fits` means that they can be a group whose value is typed once: a value first, empty cells only below it, no value typed twice in a row.
+    `why` is what makes it certain."""
+    empty = [r for r in t.rows if (r, c) not in grid.values]
+    if not empty or len(empty) == len(t.rows):
+        return None
+    no = {"fits": False, "why": "", "fill": {}, "share": 0}
+    figures = [x.c for x in t.columns if x.c not in t.labels and sum(kind(v) in "n" for r in t.rows if (v := grid.values.get((r, x.c))) is not None)
+               > 0.5 * sum((r, x.c) in grid.values for r in t.rows)]
+    head = fold(t.column(c).head if t.column(c) else "")
+    filled = [(r, grid.values[r, c]) for r in t.rows if (r, c) in grid.values]
+    if any((r, c) in grid.formulas for r, _ in filled) or c > min(figures, default=10 ** 6) \
+            or kind(filled[0][1]) not in "td" and not (kind(filled[0][1]) == "n" and links.is_id(head)) \
+            or re.search(r"\b(notes?|comments?|remarks?|description|details)\b", head) or len({kind(v) for _, v in filled}) > 1 \
+            or statistics.mean(len(str(v)) for _, v in filled) > 40:
+        return no
+    merged = {r: r1 for r1, c1, r2, c2 in grid.merged if c1 <= c <= c2 and r2 > r1 and (r1, c) in grid.values for r in range(r1 + 1, r2 + 1)}
+    if all(r in merged for r in empty):
+        return {"fits": True, "why": "the cells are merged", "fill": {r: merged[r] for r in empty}, "share": len(empty) / len(t.rows)}
+    stops = sorted({*t.totals, *t.sections})
+    fill, blocks, top, before = {}, [], None, None
+    for r in t.rows:
+        between = before is not None and any(before < x < r for x in stops)
+        gap = before is not None and any(x not in grid.rows for x in range(before + 1, r))
+        if top is None or between:
+            blocks.append(0)
+        if (r, c) in grid.values:
+            if top is not None and not between and grid.values[r, c] == grid.values[top, c]:
+                return no  # typed again right below itself, so an empty cell means that it is empty
+            top = r
+            blocks[-1] += 1
+        elif top is None or between or gap:
+            return no
+        else:
+            fill[r] = top
+        before = r
+    for x in t.columns:  # each row already has a name of its own on the left
+        vals = [grid.values.get((r, x.c)) for r in t.rows]
+        if x.c < c and None not in vals and len(set(vals)) == len(vals):
+            return no
+    runs = Counter(fill.values())
+    sizes = [runs.get(r, 0) for r, _ in filled]
+    if len(filled) < 2 or sizes[-1] > 2 * max(sizes[:-1]) + 2:
+        return no
+    values, why = [v for _, v in filled], ""
+    if all(hasattr(v, "year") for v in values) and len(set(values)) >= 3 and all(a <= b for a, b in zip(values, values[1:])):
+        why = "the dates follow each other"
+    elif len(blocks) >= 2 and set(blocks) == {1}:
+        why = "a total closes each group"
+    elif len(empty) >= 0.5 * len(t.rows) and len(set(values)) == len(values):
+        whole = {r: grid.values[fill.get(r, r), c] for r in t.rows}
+        for x in t.columns:
+            mine = [grid.values.get((r, x.c)) for r in t.rows]
+            if x.c > c and x.c not in figures and None not in mine and len(set(mine)) < len(mine) \
+                    and len({(whole[r], v) for r, v in zip(t.rows, mine)}) == len(mine):
+                why = f'without it the rows cannot be told apart by "{x.head}"'
+                break
+    return {"fits": True, "why": why, "fill": fill, "share": len(empty) / len(t.rows)}
 
 
 def _spelled(b, title):
@@ -985,6 +1239,6 @@ def build(folder, model=None, prove=True):
         if d.parent is not None:
             keys = d.parent.primary
             b.links.append(links.Link(d, keys, d.parent, keys, "layout", "rows of the same table, turned from columns into rows"))
-    b.pasted = b.copies()
+    b.pasted, b.repeated = b.copies(), b.repeated_ids()
     b.rename()
     return sql.Result(b, prove)

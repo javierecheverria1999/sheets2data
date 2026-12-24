@@ -24,6 +24,8 @@ _REF = re.compile(r"((?:'(?:[^']|'')+'|[\w.\[\]]+)!)?\$?([A-Z]{1,3})\$?(\d+)(?::
 _TOTAL = re.compile(r"(sub|grand )?-?\s?totals?\b.{0,40}|.{1,40}\b(sub-?)?totals?|(all|whole) \w+|sum|gesamt|summe|suma", re.I)
 _DAYS = "mon tue wed thu fri sat sun monday tuesday wednesday thursday friday saturday sunday tues weds thur thurs".split()
 _SCENARIO = re.compile(r"(actuals?|budget|plan(ned)?|forecast|target|prior year|last year|estimate|real|presupuesto)", re.I)
+MONTH = (r"(?:jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec|january|february|march|april|june|july|august|september|october"
+          r"|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)")
 
 
 def kind(v):
@@ -602,7 +604,7 @@ def _day(v):
 
 
 def _numbered(v):
-    return re.fullmatch(r"(week|wk|w|day|q|month|period|year|yr) ?\d{1,2}", fold(v))
+    return re.fullmatch(r"(week|wk|w|day|q|month|period|year|yr)[ _-]?\d{1,2}", fold(v))
 
 
 def _slashed_dates(items):
@@ -647,6 +649,24 @@ def _year_near(grid, t, fallback):
 
 def _pivot(grid, t, year):
     """Mark the columns that are one figure spread over months, scenarios, days or categories."""
+    _spread(grid, t, year)
+    seen = set()
+    for c in t.pivots:  # two columns for the same month and figure cannot become one row, so the second stays a column
+        name = (tuple(sorted(c.dims.items())), column_key(c.measure))
+        if name in seen:
+            c.dims, c.measure = {}, ""
+        seen.add(name)
+
+
+def column_key(head):
+    """How a header is matched between months: 'To Jul' and 'To Aug' are the same column."""
+    t = fold(head)
+    if not parse_period(head):
+        t = re.sub(rf"\b{MONTH}\b\.?(?:[ -]?(?:20)?\d\d\b)?|\b20\d\d\b", "month", t)
+    return re.sub(r"\s+", " ", re.sub(r"[^\w%#]+", " ", t)).strip()
+
+
+def _spread(grid, t, year):
     first = min(t.labels, default=t.left - 1)
     cols = [c for c in t.columns if c.c not in t.labels and c.c > first]
     if len(cols) < 2:
@@ -697,6 +717,8 @@ def _pivot(grid, t, year):
             for c, _, _ in repeated:
                 c.measure = c.head
     elif len(sc := [c for c in cols if _SCENARIO.fullmatch(c.head.strip())]) >= 2 and len({fold(c.head) for c in sc}) >= 2:
+        if len({fold(c.head) for c in sc}) < len(sc):
+            return  # Budget and Actual under This quarter, and again under Year so far: every column has its own name
         for c in sc:
             c.dims["scenario"] = scenario_of(c.head) if scenario_of(c.head) not in (None, "variance") else fold(c.head)
     elif len(days := [c for c in cols if _day(c.head)]) >= 3:
@@ -728,6 +750,8 @@ def _summed_across(grid, t, cols):
     (a, b), n = max(count.items(), key=lambda x: x[1])
     inside = [c for c in cols if a <= c.c <= b]
     typed = sum(grid.typed(r, c.c) for r in t.rows for c in inside if (r, c.c) in grid.values)
+    if any(re.search(r"\b(balance|opening|closing|brought|carried|b/?f|c/?f|start|end)\b", fold(c.head)) for c in inside):
+        return []  # an opening balance and what happened to it: every column is a different thing
     ok = n >= 0.6 * len(t.rows) and len(inside) == b - a + 1 and all(c.head for c in inside) and typed
     return inside if ok else []
 
