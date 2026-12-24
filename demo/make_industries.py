@@ -167,7 +167,7 @@ def restaurant(co):
     stock_file(co, "STOCK 30 NOV.xlsx", 11, stock)
     rota45, sales = rota_file(co, "Rota wc 03 Nov.xlsx", D(2025, 11, 3)), tills[11]
     rota46 = rota_file(co, "Rota wc 10 Nov.xlsx", D(2025, 11, 10))
-    flash_file(co, "Flash report w45.xlsx", 45, {s: (sales[s, 45], sales[s, 44], rota45[s]) for s in SITES})
+    flash_file(co, "Flash report w45.xlsx", 45, {s: (sales[s, 45], tills[10][s, 44] + sales[s, 44], rota45[s]) for s in SITES})  # week 44 runs over the month end
     labour = {**rota46, "Millbeck": co.bad("R12", rota45["Millbeck"], rota46["Millbeck"])}
     flash_file(co, "Flash report wk46.xlsx", 46, {s: (sales[s, 46], sales[s, 45], labour[s]) for s in SITES})
     co.plant("R12", [("Flash report wk46.xlsx", "Flash", "E7")], "Millbeck labour cost was not updated: it is still week 45's figure from the rota", "maybe")
