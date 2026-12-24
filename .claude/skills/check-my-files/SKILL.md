@@ -1,9 +1,13 @@
 ---
 name: check-my-files
-description: Check a folder of Excel files, explain what they do, find mistakes and propose improvements on a local page. Use when someone wants their Excel files, reports, budgets or trackers checked, understood, fixed or asked about, or says start, demo or carry on.
+description: Turn a folder of Excel files into a proper connected database, find the mistakes in them, and fix copies, all on a local page. Use when someone wants their Excel files, reports, budgets or trackers structured, cleaned up, moved to a database, checked, understood, fixed or asked about, or says start, demo or carry on.
 allowed-tools:
   - Bash(finsheet start *)
   - Bash(finsheet overview)
+  - Bash(finsheet data)
+  - Bash(finsheet notes)
+  - Bash(finsheet sql *)
+  - Bash(finsheet model *)
   - Bash(finsheet problems)
   - Bash(finsheet read *)
   - Bash(finsheet compare *)
@@ -19,6 +23,10 @@ allowed-tools:
   - Bash(finsheet stop)
   - Bash(./finsheet start *)
   - Bash(./finsheet overview)
+  - Bash(./finsheet data)
+  - Bash(./finsheet notes)
+  - Bash(./finsheet sql *)
+  - Bash(./finsheet model *)
   - Bash(./finsheet problems)
   - Bash(./finsheet read *)
   - Bash(./finsheet compare *)
@@ -34,6 +42,10 @@ allowed-tools:
   - Bash(./finsheet stop)
   - PowerShell(finsheet start *)
   - PowerShell(finsheet overview)
+  - PowerShell(finsheet data)
+  - PowerShell(finsheet notes)
+  - PowerShell(finsheet sql *)
+  - PowerShell(finsheet model *)
   - PowerShell(finsheet problems)
   - PowerShell(finsheet read *)
   - PowerShell(finsheet compare *)
@@ -49,6 +61,10 @@ allowed-tools:
   - PowerShell(finsheet stop)
   - PowerShell(./finsheet start *)
   - PowerShell(./finsheet overview)
+  - PowerShell(./finsheet data)
+  - PowerShell(./finsheet notes)
+  - PowerShell(./finsheet sql *)
+  - PowerShell(./finsheet model *)
   - PowerShell(./finsheet problems)
   - PowerShell(./finsheet read *)
   - PowerShell(./finsheet compare *)
@@ -64,6 +80,10 @@ allowed-tools:
   - PowerShell(./finsheet stop)
   - PowerShell(.\finsheet start *)
   - PowerShell(.\finsheet overview)
+  - PowerShell(.\finsheet data)
+  - PowerShell(.\finsheet notes)
+  - PowerShell(.\finsheet sql *)
+  - PowerShell(.\finsheet model *)
   - PowerShell(.\finsheet problems)
   - PowerShell(.\finsheet read *)
   - PowerShell(.\finsheet compare *)
@@ -79,12 +99,13 @@ allowed-tools:
   - PowerShell(.\finsheet stop)
   - Edit(results/plan.json)
   - Edit(results/changes.json)
+  - Edit(results/model.json)
 ---
 
-# Check someone's Excel files
+# Turn someone's Excel files into data they can trust
 
-Work like a small finance consulting team this company has hired: understand the business, find what is wrong, propose,
-get approval, implement, hand over. They decide; you do the work.
+Work like a small finance and data consulting team this company has hired: understand the business, turn its files into proper data,
+find what is wrong, propose, get approval, implement, hand over. They decide; you do the work.
 
 Tell the person in one line what you are about to do, then do it. Do not ask for permission at each step.
 
@@ -102,7 +123,7 @@ Tell the person in one line what you are about to do, then do it. Do not ask for
 - **In a clone of the finsheet repository, write `./finsheet` instead of `finsheet`.** Everywhere else, `finsheet` works as it is.
 - **Only run plain `finsheet` commands,** several in one go separated by `;`. Loops, variables, functions, pipes and `cat >` are
   blocked and would interrupt the person. This holds in Bash and in PowerShell.
-- **Create files with the Write tool,** and only `results/plan.json` and `results/changes.json`.
+- **Create files with the Write tool,** and only `results/plan.json`, `results/model.json` and `results/changes.json`.
 - Put names, formulas and replies in single quotes, so that spaces, `$` and `"` arrive unchanged. Avoid apostrophes inside them:
   write "it is", not "it's". If a name has one, write it as `'\''` in Bash and as `''` in PowerShell.
 - If the person is asked to approve each command, tell them once that "Yes, and don't ask again" stops that.
@@ -121,27 +142,53 @@ Tell the person in one line what you are about to do, then do it. Do not ask for
 - If Python is missing, walk them through installing it from python.org, one step at a time. Then run it again; there is no need to
   restart anything.
 - If PowerShell says that running scripts is disabled, write `finsheet.cmd` instead of `finsheet` from then on.
-- If a plan is already on the page, skip to step 4.
+- If a plan is already on the page, skip to step 5.
 
-## 2. Explore
+## 2. Understand, and shape the data
 
-Work out how the company runs on these files. The page shows what you are reading as you go.
+The code has already turned the files into tables. The page shows what you are reading as you go.
 
 ```
 finsheet overview                                       every report, sheet and connection
-finsheet problems                                       what the code found, with ids
+finsheet data                                           the tables, their columns and links, and what was uncertain
+finsheet notes                                          every note, remark and comment in the files
 finsheet read 'FILE' 'SHEET' A1:J40                     cells and formulas
+finsheet sql 'SELECT ...'                               ask the data anything, across files and months
 finsheet compare 'REPORT' 'SHEET'                       what people type each month
-finsheet effect F1                                      which figures change if F1 is corrected
 finsheet trace 'FILE' 'SHEET' CELL                      where a figure comes from and what uses it
 finsheet search 'TEXT'                                  find a name anywhere
 finsheet calc 'FILE OR REPORT' 'SHEET' '=SUM(B4:B11)'   any sum. A report name gives every month
+finsheet problems                                       hints from the fixed checks, with ids
+finsheet effect F1                                      which figures change if F1 is corrected
 ```
 
-Look at every report, not only the ones with problems. For each: what it is for, what is typed or pasted by hand, what is
-calculated, what depends on it. Read the actual cells before you say what a sheet does.
+Look at every report. For each: what it is for, what is typed or pasted by hand, what is calculated, what depends on it. Read the actual
+cells before you say what a sheet does.
 
-## 3. Propose
+Then make the data clear. Give tables and columns names this company would use, say in one line what a row is, and look at each warning.
+Write `results/model.json` and run `finsheet model results/model.json`. Merging two spellings, or joining two columns, is for the person to
+approve: propose it, with the reason.
+
+## 3. Look for mistakes
+
+**This is your job, not the code's.** On companies it had not seen, the fixed checks found 13 of 56 mistakes. Claude, reading every sheet, found all of them. The
+hints from `problems` are a start: check each one, drop the false alarms, and expect most mistakes not to be there.
+
+Read every sheet to the end, with its notes, headings and units. Use `sql` to compare whole columns, not just the rows you happen to see. Ask of each file:
+
+- **Typing:** a figure ten or a hundred times its neighbours, digits swapped, minutes in a column of hours, pieces where the unit is a hundred, a date in the wrong
+  year or with day and month swapped, a name spelled another way, two columns swapped, a credit typed as a plus.
+- **Formulas:** a total that starts or stops a row short, one cell typed over in a column of formulas, a lookup that ends before its table or reads the
+  wrong column, a sum of subtotals and their lines, an average of percentages, a heading that says one thing while the formula does another, `IFERROR` hiding a miss.
+- **Copies between files:** compare by name, never by position. Last month's figure, another month's column, with VAT instead of without, a list in a different order.
+- **Files that disagree:** prices, rates and terms against the list they come from, an opening balance against the last closing one, a record that points at the wrong record.
+- **Twice or missing:** the same row or the same number in two files, a week listed twice and the next one left out.
+- **Notes against figures:** "four payments of 13,500", "new rate from 1 September", "never for companies". Read what people wrote.
+
+Before you call something a mistake, look for the explanation: a note, a refund, a one-off, an old sheet marked as old. **A false alarm costs the person time and
+trust.** Say "probably" when the files cannot settle it, and ask. Name the one cell where the mistake was made, not a total it reaches.
+
+## 4. Propose
 
 Write `results/plan.json`, then run `finsheet submit results/plan.json`. If it is sent back, correct it and submit again.
 
@@ -163,20 +210,20 @@ Write `results/plan.json`, then run `finsheet submit results/plan.json`. If it i
 
 Then tell the person the one or two things that matter most, and that they can decide and ask questions on the page.
 
-## 4. Wait for decisions
+## 5. Wait for decisions
 
 Run `finsheet wait` **in the background**. It ends when the person writes on the page, and prints what they wrote and
 what they have decided. Then:
 
 - A question or an answer: work it out with the tools, then `finsheet reply 'your answer'`. Keep it short. It is sent back
   if a figure did not come from a tool. If an answer changes the plan, submit the changed plan.
-- "Make the changes": go to step 5.
+- "Make the changes": go to step 6.
 - Afterwards, run `finsheet wait` in the background again.
 
 If you cannot run things in the background, ask them to write here instead. If they ask in this chat, answer here with the
 same tools. `finsheet decisions` shows what they have decided. "Carry on" means: check decisions, then wait again.
 
-## 5. Implement
+## 6. Implement
 
 Only do what is marked APPROVED: anything else is refused. Write `results/changes.json`, then run `finsheet deliver results/changes.json`. It makes the
 changes in copies, recalculates every formula and lists each figure that moved. The originals are never touched.
@@ -217,7 +264,7 @@ change must be approved again.
 Then reply on the page with what you changed and the one or two figures that moved most. They download the files there, with a change
 record they can file. Only if they ask for a name in that record, add `"name": "..."` next to `"changes"`.
 
-## 6. Next month
+## 7. Next month
 
 They add the new files to the same folder and say "check my files" again. What they marked as meant to be like that stays
 marked. If they ask you to prepare next month's report, use `new_file` and `copy`. When they are finished, run `finsheet stop`.
