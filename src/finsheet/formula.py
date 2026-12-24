@@ -96,7 +96,10 @@ def parse(formula: str, names=None, depth=0):
     def atom():
         kind, text = take()
         if kind == "num":
-            return ("num", float(text) if re.search(r"[.eE]", text) else int(text))
+            value = float(text)
+            if value == float("inf"):
+                raise Unsupported("a number Excel cannot hold")
+            return ("num", value if re.search(r"[.eE]", text) or value > 2**53 else int(text))
         if kind == "str":
             return ("str", text[1:-1].replace('""', '"'))
         if kind == "err":
@@ -316,7 +319,10 @@ def to_python(tree, row, col, book_name=lambda b: b, array=False):
             return f"div({go(t[1], 'one', inner)}, 100)"
         if kind == "bin":
             if t[1] in {"+", "-", "*"}:
-                out = f"{number(t[2], inner)} {t[1]} {number(t[3], inner)}"
+                a = number(t[2], inner)
+                if t[1] != "*" and t[2][0] == "bin" and t[2][1] in {"+", "-"}:
+                    a = a[1:-1]  # A1+A2+A3+... would nest deeper than Python allows
+                out = f"{a} {t[1]} {number(t[3], inner)}"
                 return out if t[1] == "*" else f"({out})"
             a, b = go(t[2], "one", inner), go(t[3], "one", inner)
             return {"/": f"div({a}, {b})", "^": f"power({a}, {b})", "&": f"join({a}, {b})"}.get(t[1], f"compare({a}, {t[1]!r}, {b})")
@@ -379,8 +385,7 @@ def to_python(tree, row, col, book_name=lambda b: b, array=False):
             size = [str(b[0] - a[0] + 1), str(b[1] - a[1] + 1)] if args[0][0] == "range" and b[0] else refuse("OFFSET of whole columns") if b[0] is None else ["1", "1"]
             moves = [go(v, "one", inner) for v in args[1:3]]
             size = [go(v, "one", inner) if v[0] != "none" else s for v, s in zip(args[3:], size)] + size[n - 3:]
-            place = where(args[0][1], args[0][2])
-            named = "".join(f", {k}={v}" for k, v in zip(("sheet", "book"), place.split(", ")[1:])) if ", " not in (args[0][2] or "") else refuse("this sheet name")
+            named = "".join(f", {k}={v!r}" for k, v in (("sheet", args[0][2]), ("book", args[0][1] and book_name(args[0][1]))) if v)
             size = "" if size == ["1", "1"] else ", " + ", ".join(size)
             return f"x.{'block' if want == 'area' else 'offset'}({corner(a)}, {', '.join(moves)}{size}{named})"
         if name == "INDIRECT" and n == 1:
@@ -410,7 +415,18 @@ def to_python(tree, row, col, book_name=lambda b: b, array=False):
         return f"{known}({', '.join(out)})"
 
     out = go(tree)
+    if len(out) > 60_000 or _depth(out) > 90:
+        raise Unsupported("too many levels")
     return out[1:-1] if out.startswith("(") and _wraps(out) else out
+
+
+def _depth(s):
+    """How deep the brackets go. Python stops at 200, and older versions at about 90."""
+    deep = most = 0
+    for ch in s:
+        deep += (ch == "(") - (ch == ")")
+        most = max(most, deep)
+    return most
 
 
 def _holds(tree, kinds):

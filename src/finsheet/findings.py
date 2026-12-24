@@ -12,6 +12,8 @@ from .connections import key, name_findings_data, shared_lists, siblings, typos
 from .formula import Unsupported, a1, constants, refs, to_python
 from .mapper import normalise
 from .runtime import ERRORS, ExcelError, Run
+from .safe import Unsafe, compile_formula
+from .values import Unsure
 
 TITLES = {
     "typed_over": "Formula replaced by a typed number",
@@ -72,8 +74,11 @@ class Handoff:
 
 
 def _translate(folder, book, sheet, src, dst):
-    """The formula at src, moved to dst as Excel's copy and paste would. None if that runs off the sheet."""
+    """The formula at src, moved to dst as Excel's copy and paste would. None if that runs off the sheet, or for an array formula, which cannot be
+    copied cell by cell."""
     from openpyxl.formula.translate import Translator, TranslatorError
+    if src in book.sheets[sheet].arrays:
+        return None
     try:
         return Translator(book.sheets[sheet].formulas[src], origin=a1(*src)).translate_formula(a1(*dst))
     except TranslatorError:
@@ -116,18 +121,13 @@ def _value(b, name, r, c, tree):
     try:
         if tree is None or any(t[1] for t in refs(tree)):
             return None
-        fn = eval(f"lambda x, r, c: {to_python(tree, r, c)}", dict(vars(runtime)))
-    except (Unsupported, SyntaxError):
+        fn = compile_formula(to_python(tree, r, c))
+    except (Unsupported, SyntaxError, Unsafe):
         return None
-    if not hasattr(b, "saved_run"):  # every cell as saved, so only this one formula is worked out
-        b.saved_run = Run({(b.series, s): sh.values for s, sh in b.sheets.items()}, [])
-    run, key = b.saved_run, (b.series, name, r, c)
-    run.done.pop(key, None)
-    run.logic[key] = fn
-    v = run.value(*key)
-    del run.logic[key]
-    run.done.pop(key, None)
-    return None if isinstance(v, ExcelError) else v
+    run = Run({(b.series, s): sh.values for s, sh in b.sheets.items()}, [])  # every cell as saved, so only this formula is worked out
+    run.logic[b.series, name, r, c] = fn
+    v = run.value(b.series, name, r, c)
+    return None if isinstance(v, (ExcelError, Unsure)) else v
 
 
 def _source(folder, b, name, r, c):
@@ -1450,7 +1450,7 @@ def _hidden_rows(folder, out):
     """A total over rows that are hidden, so nobody can see why the lines do not add up."""
     for b in folder.books:
         for name, sh in b.sheets.items():
-            hidden = set(getattr(sh, "hidden_rows", ()))
+            hidden = sh.hidden_rows
             hits = defaultdict(list)
             for (r, c), text in sorted(sh.formulas.items()) if hidden else ():
                 tree = folder.tree(text, b)

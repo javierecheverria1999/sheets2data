@@ -223,7 +223,7 @@ def YEARFRAC(start, end, basis=0):
 
 def _growth(rate, n):
     try:
-        return (1 + rate) ** n
+        return float(1 + rate) ** n  # float: 2 ** 999999999 as a whole number would never finish
     except (OverflowError, ZeroDivisionError):
         fail("#NUM!")
 
@@ -292,6 +292,8 @@ def PPMT(rate, per, n, pv, fv=0, due=0): return PMT(rate, n, pv, fv, due) - IPMT
 def CUMIPMT(rate, n, pv, first, last, due):
     if not 1 <= num(first) <= num(last) <= num(n) or num(rate) <= 0 or num(pv) <= 0:
         fail("#NUM!")
+    if num(last) - num(first) > 100_000:
+        unsure("interest over very many periods")
     return math.fsum(IPMT(rate, k, n, pv, 0, due) for k in range(math.ceil(num(first)), whole(last) + 1))
 
 
@@ -388,8 +390,8 @@ def DDB(cost, salvage, life, per, factor=2):
     cost, salvage, life, per, factor = (num(v) for v in (cost, salvage, life, per, factor))
     if min(cost, salvage) < 0 or life <= 0 or factor <= 0 or not 1 <= per <= life:
         fail("#NUM!")
-    if per != int(per):
-        unsure("DDB for part of a period")
+    if per != int(per) or per > 100_000:
+        unsure("DDB for part of a period, or for very many")
     left = cost
     for _ in range(int(per)):
         used = min(left * factor / life, max(left - salvage, 0))

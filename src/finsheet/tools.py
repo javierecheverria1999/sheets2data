@@ -10,15 +10,16 @@ from functools import cached_property
 
 from openpyxl.utils import range_boundaries
 
-from . import runtime
 from .books import Folder
 from .connections import connections
 from .findings import WRONG, analyse
 from .formula import Unsupported, a1, parse, refs, to_python
 from .pipeline import generate, impact, load_rules, prove
 from .runtime import ExcelError, Run, clean
+from .safe import check_pipeline, compile_formula
 
 MAX_CELLS = 400
+MAX_TEXT = 300  # letters shown from one cell
 _CELL = re.compile(r"^(?P<file>.+?\.xls[xm])\s*(?:›|>|/|!)\s*(?P<rest>.+)$", re.I)
 
 
@@ -33,6 +34,8 @@ class Workspace:
         self.path = path
         self.folder = Folder(path)
         if not self.folder.books:
+            if self.folder.skipped:
+                raise SystemExit("None of the files could be read. " + "; ".join(f"{n}: {why}" for n, why in self.folder.skipped[:5]))
             raise SystemExit(f"No .xlsx files found in {path}")
 
     @cached_property
@@ -55,6 +58,7 @@ class Workspace:
     def pipeline(self):
         """(source, untranslated cells, rules)"""
         source, skipped = generate(self.folder, self.handoffs)
+        check_pipeline(source)
         return source, skipped, load_rules(source)
 
     @cached_property
@@ -98,6 +102,12 @@ def _show(v):
     return f"{v:,.4f}".rstrip("0").rstrip(".") if isinstance(v, float) else f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
 
 
+def _say(v, most=MAX_TEXT):
+    """A value for the assistant, on one line: a cell must not be able to look like something the tool said."""
+    t = " ".join(_show(v).split())
+    return t if len(t) <= most else f"{t[:most]}… ({len(t):,} letters)"
+
+
 def show_figure(v):
     """Two decimals for money, four for small numbers such as margins and rates."""
     return _show(round(v, 2 if abs(v) >= 10 else 4)) if isinstance(v, float) else "empty" if v is None else _show(v)
@@ -112,7 +122,7 @@ def overview(ws):
             out.append(f"  sheet {name!r}{'' if sh.visible else ' (hidden)'}: {sh.rows} rows x {sh.cols} columns, "
                        f"{len(sh.formulas)} formulas{', a list with headers' if sh.is_list else ''}")
     out.append("\nCONNECTIONS")
-    out += [f"  [{x.kind}, {x.basis}] {x.a} -> {x.b}: {x.why}" for x in ws.links] or ["  none found"]
+    out += ["  " + _say(f"[{x.kind}, {x.basis}] {x.a} -> {x.b}: {x.why}", 2000) for x in ws.links] or ["  none found"]
     out += [f"\nNOT READ: {n}: {why}" for n, why in ws.folder.skipped]
     out += [f"\nWARNING {b.name}: {p}" for b in ws.folder.books for p in b.problems]
     return "\n".join(out)
@@ -135,7 +145,7 @@ def read(ws, file, sheet, area="A1:J40"):
         for c in range(c1, c2 + 1):
             if (v := sh.values.get((r, c))) is not None or (r, c) in sh.formulas:
                 f = sh.formulas.get((r, c))
-                cells.append(f"{a1(r, c)}: {_show(v)}" + (f"  {{{f}}}" if f else ""))
+                cells.append(f"{a1(r, c)}: {_say(v)}" + (f"  {{{_say(f, 2000)}}}" if f else ""))
         if cells:
             out.append(" | ".join(cells))
     return "\n".join(out) or "Those cells are empty"
@@ -149,15 +159,15 @@ def trace(ws, file, cell, sheet):
         raise ToolError(f"{cell!r} is not a cell such as B12") from None
     if (r, c) not in sh.values and (r, c) not in sh.formulas:
         raise ToolError(f"{sheet}!{cell} is empty")
-    out = [f"{b.cell(sh.name, r, c)} = {_show(sh.values.get((r, c)))}  ({sh.label(r, c)})"]
+    out = [f"{b.cell(sh.name, r, c)} = {_say(sh.values.get((r, c)))}  ({_say(sh.label(r, c))})"]
     if (r, c) in sh.formulas:
-        out += [f"formula: {sh.formulas[r, c]}", f"in words: {ws.folder.words(b, sh.name, r, c)}", "uses:"]
+        out += [f"formula: {_say(sh.formulas[r, c], 9000)}", f"in words: {_say(ws.folder.words(b, sh.name, r, c), 9000)}", "uses:"]
         tree = ws.folder.tree(sh.formulas[r, c], b)
         for t in refs(tree) if tree else ():
             if t[0] == "ref" and not t[1]:
                 other = b.sheets.get(t[2] or sh.name)
                 if other:
-                    out.append(f"  {other.name}!{a1(*t[3][:2])} = {_show(other.values.get(t[3][:2]))}  ({other.label(*t[3][:2])})")
+                    out.append(f"  {other.name}!{a1(*t[3][:2])} = {_say(other.values.get(t[3][:2]))}  ({_say(other.label(*t[3][:2]))})")
     else:
         out.append("typed or pasted, not calculated")
     users = []
@@ -169,7 +179,7 @@ def trace(ws, file, cell, sheet):
                     continue
                 (r1, c1, *_), (r2, c2, *_) = t[3], t[4] if t[0] == "range" else t[3]
                 if r1 <= r <= (r2 or 10**7) and c1 <= c <= c2:
-                    users.append(f"  {name}!{a1(*key)} ({s.label(*key)})")
+                    users.append(f"  {name}!{a1(*key)} ({_say(s.label(*key))})")
                     break
     out += ["used by:"] + (users[:20] + ([f"  and {len(users) - 20} more"] if len(users) > 20 else []) or ["  nothing in this file"])
     return "\n".join(out)
@@ -181,14 +191,14 @@ def search(ws, text):
         for name, sh in b.sheets.items():
             for (r, c), v in sh.values.items():
                 if isinstance(v, str) and text.lower() in v.lower():
-                    out.append(f"{b.cell(name, r, c)}: {v}")
+                    out.append(f"{b.cell(name, r, c)}: {_say(v)}")
     return "\n".join(out[:40]) + (f"\nand {len(out) - 40} more" if len(out) > 40 else "") or f"{text!r} was not found"
 
 
 def problems(ws):
     if not ws.findings:
         return "No problems found by the checks"
-    return "\n".join(f"{f.id} [{'can make figures wrong' if f.kind in WRONG else 'process or risk'}] {f.title}: {f.detail}\n"
+    return "\n".join(f"{f.id} [{'can make figures wrong' if f.kind in WRONG else 'process or risk'}] {f.title}: {_say(f.detail, 2000)}\n"
                      f"    cells: {'; '.join(f.cells[:6])}" for f in ws.findings)
 
 
@@ -200,7 +210,7 @@ def effect(ws, finding):
         return f"{f.id} has no automatic correction, so there is no before and after"
     changes = ws.impact(f)
     return "\n".join([f"Correcting {f.id} changes {len(changes)} calculated cells:"] + [
-        f"  {cell} ({label}): {_show(a)} -> {_show(z)}" for _, cell, label, a, z in changes[:40]])
+        f"  {cell} ({_say(label)}): {_say(a)} -> {_say(z)}" for _, cell, label, a, z in changes[:40]])
 
 
 def calc(ws, file, sheet, formula):
@@ -219,13 +229,13 @@ def calc(ws, file, sheet, formula):
             tree = parse(formula, b.names)
             if lost := [t[2] for t in refs(tree) if t[0] in {"ref", "range"} and t[2] and t[2].lower() not in names]:
                 raise ToolError(f"No sheet {lost[0]!r} in {b.name}. A formula can only use sheets of one file")
-            fn = eval(f"lambda x, r, c: {to_python(tree, *home[2:], b.series)}", dict(vars(runtime)))
+            fn = compile_formula(to_python(tree, *home[2:], lambda name: name))
         except Unsupported as e:
             raise ToolError(f"Cannot calculate that: {e}") from None
         run = Run({(b.series, n): x.values for n, x in b.sheets.items()}, [])
         run.logic[home] = fn
         v = run.value(*home)
-        out.append(f"{b.name}: {v.code if isinstance(v, ExcelError) else _show(v)}")
+        out.append(f"{b.name}: {v.code if isinstance(v, ExcelError) else _say(v)}")
     return f"{formula} on {sheet}\n" + "\n".join(out)
 
 
@@ -241,8 +251,8 @@ def compare(ws, report, sheet):
         vals = [b.sheets[sheet].values.get(k) for b in books]
         typed = [k not in b.sheets[sheet].formulas for b in books]
         if len({str(clean(v)) for v in vals}) > 1 and any(typed):
-            out.append(f"{a1(*k)} ({books[-1].sheets[sheet].label(*k)}): " + " | ".join(
-                f"{b.period} {_show(v)}{'' if t else ' (calculated)'}" for b, v, t in zip(books, vals, typed)))
+            out.append(f"{a1(*k)} ({_say(books[-1].sheets[sheet].label(*k))}): " + " | ".join(
+                f"{b.period} {_say(v)}{'' if t else ' (calculated)'}" for b, v, t in zip(books, vals, typed)))
     if len(out) > 60:
         return f"{len(out)} typed cells change every period; this sheet is mostly new data. First 15:\n" + "\n".join(out[:15])
     return "Typed or pasted cells that change between periods:\n" + "\n".join(out or ["  none"])
@@ -284,6 +294,8 @@ def call(ws, name, args):
         return fn(ws, **{k: str(v) for k, v in args.items() if k in schema["properties"]}), False
     except ToolError as e:
         return str(e), True
+    except (RecursionError, MemoryError, OverflowError, ValueError, IndexError, SyntaxError):
+        return "That is too large or too unusual to work out here", True
 
 
 # ---- the agents' final answer, and the checks it must pass ----
@@ -327,26 +339,44 @@ def unknown_figures(texts, seen_text):
     return bad
 
 
+_KINDS = {"object": dict, "array": list, "string": str}
+
+
+def _shape(value, schema, at="The plan"):
+    """The first thing that does not follow the format, or "". The page needs lists to be lists and text to be text."""
+    if not isinstance(value, _KINDS[schema["type"]]):
+        return f"{at} must be {'a list' if schema['type'] == 'array' else 'text' if schema['type'] == 'string' else 'an object'}"
+    if schema["type"] == "object":
+        if missing := [k for k in schema["required"] if k not in value]:
+            return f"{at} needs: {', '.join(missing)}"
+        return next((w for k, s in schema["properties"].items() if (w := _shape(value[k], s, k))), "")
+    if schema["type"] == "array":
+        return next((w for v in value if (w := _shape(v, schema["items"], f"Each item of {at}"))), "")
+    return f"{at} must be one of: {', '.join(schema['enum'])}" if value not in schema.get("enum", [value]) else ""
+
+
 def check_plan(ws, plan, seen_text):
     """Reasons to send a plan back: made-up cells, findings, reports or figures. Empty means it passes."""
     bad = []
-    if not isinstance(plan, dict) or any(k not in plan for k in PLAN_SCHEMA["required"]):
-        return [f"The plan needs: {', '.join(PLAN_SCHEMA['required'])}"]
-    try:
-        for r in plan["reports"]:
-            if r["name"].lower() not in ws.folder.series:
-                bad.append(f"There is no report called {r['name']!r}")
-        for i in plan["improvements"]:
-            if not i["evidence"]:
-                bad.append(f"{i['title']!r} cites no cells")
-            bad += [f"{i['title']!r} cites {e!r}, which is not a filled cell in these files" for e in i["evidence"] if not ws.has_cell(e)]
-            bad += [f"{i['title']!r} cites {f!r}, which is not a finding" for f in i["findings"] if ws.finding(f) is None]
-        bad += unknown_figures(
-            [plan["summary"], *plan["questions"], *(t for r in plan["reports"] for t in (r["purpose"], *r["monthly_steps"])),
-             *(t for i in plan["improvements"] for t in (i["title"], i["why"], i["how"]))], seen_text)
-    except (KeyError, TypeError, AttributeError) as e:
-        bad.append(f"The plan does not follow the format: {type(e).__name__} {e}")
-    return bad
+    if why := _shape(plan, PLAN_SCHEMA):
+        return [why]
+    for r in plan["reports"]:
+        if r["name"].lower() not in ws.folder.series:
+            bad.append(f"There is no report called {r['name']!r}")
+    used, titles = set(), set()
+    for i in plan["improvements"]:
+        if not i["evidence"]:
+            bad.append(f"{i['title']!r} cites no cells")
+        bad += [f"{i['title']!r} cites {e!r}, which is not a filled cell in these files" for e in i["evidence"] if not ws.has_cell(e)]
+        bad += [f"{i['title']!r} cites {f!r}, which is not a finding" for f in i["findings"] if f not in {x.id for x in ws.findings}]
+        # One button decides one improvement, so nothing may sit under two of them.
+        bad += [f"{f} is in more than one improvement. Keep it in one" for f in i["findings"] if f in used]
+        bad += [f"Two improvements are called {i['title']!r}. Give each its own title"] * (i["title"] in titles)
+        used |= set(i["findings"])
+        titles.add(i["title"])
+    return bad + unknown_figures(
+        [plan["summary"], *plan["questions"], *(t for r in plan["reports"] for t in (r["purpose"], *r["monthly_steps"])),
+         *(t for i in plan["improvements"] for t in (i["title"], i["why"], i["how"]))], seen_text)
 
 
 def plan_text(plan):

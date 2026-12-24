@@ -13,6 +13,7 @@ from .books import Folder, same
 from .findings import Handoff
 from .formula import a1, parse, to_python
 from .runtime import ExcelError, Run, Unsure
+from .safe import compile_formula
 
 
 @dataclass
@@ -119,6 +120,16 @@ def _blocks(folder, series):
     return out, skipped, layout, apart
 
 
+def _plain(text):
+    """Words from a file for a comment or a docstring: one line, and nothing that could end it."""
+    return " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff]", " ", text).replace("\\", "/").replace('""', "''").split())
+
+
+def _cell(v):
+    """Text for a CSV file, which Excel must not take for a formula."""
+    return "'" + v if isinstance(v, str) and v[:1] in {"=", "+", "-", "@", "\t", "\r"} else v
+
+
 def generate(folder: Folder, links: list[Handoff]):
     """Return (Python source, cells that could not be translated)."""
     blocks, skipped, layout, apart = [], [], {}, {}
@@ -159,19 +170,19 @@ def generate(folder: Folder, links: list[Handoff]):
         dr, dc = r2 - r, c2 - c
         lines += [f"@rule({s!r}, {n!r}, {(r, c, r + h.size - 1, c)})",
                   f"def {name_for(f'copy {s2} to {s}')}(x, r, c):",
-                  f'    """{s} › {n} takes these from {s2} › {n2}."""',
+                  f'    """{_plain(f"{s} › {n} takes these from {s2} › {n2}")}."""',
                   f"    return x({f'r{dr:+d}' if dr else 'r'}, {f'c{dc:+d}' if dc else 'c'}, {n2!r}, {s2!r})", "", ""]
     place = None
     for b in blocks:
         if (b.book, b.sheet) != place:
             place = (b.book, b.sheet)
-            lines += ["", f"# ---- {b.book} › {b.sheet} ----", ""]
+            lines += ["", f"# ---- {_plain(f'{b.book} › {b.sheet}')} ----", ""]
             if place in apart:
-                lines[-1:] = [f"# These are the formulas of the latest file. Some are different in: {', '.join(apart[place])}.", ""]
+                lines[-1:] = [f"# These are the formulas of the latest file. Some are different in: {_plain(', '.join(apart[place]))}.", ""]
             if place in layout:
                 lines += [f"LAYOUT[{place!r}] = {layout[place]!r}", ""]
         r1, c1, r2, c2 = b.area
-        doc = f"{b.name} = {b.words}".replace("\\", "/").replace('"""', "'''").replace("\n", " ")
+        doc = _plain(f"{b.name} = {b.words}")
         doc = doc + " " if doc.endswith('"') else doc
         lines += [f"@rule({b.book!r}, {b.sheet!r}, {b.area}{', grows=True' if b.grows else ''})  # {a1(r1, c1)}"
                   + (f":{a1(r2, c2)}" if (r1, c1) != (r2, c2) else "") + (" and down" if b.grows else ""),
@@ -260,8 +271,7 @@ def _edit(folder, run, fix):
         run.logic[series, sheet, r, c] = lambda x, _r, _c: x(r2, c2, n2, s2)
     else:
         src = to_python(parse(new), r, c)
-        env = dict(vars(runtime))
-        run.logic[series, sheet, r, c] = eval(f"lambda x, r, c: {src}", env)
+        run.logic[series, sheet, r, c] = compile_formula(src)
 
 
 def impact(folder: Folder, rules, fixes):
@@ -316,6 +326,5 @@ def main(script):
             v = run.value(s, name, r, c)
             errors += isinstance(v, ExcelError)
             label = sh.label(r, c)
-            w.writerow([s, name, a1(r, c), "'" + label if label[:1] in "=+-@" else label,
-                        v.code if isinstance(v, ExcelError) else v])
+            w.writerow([_cell(s), _cell(name), a1(r, c), _cell(label), v.code if isinstance(v, ExcelError) else _cell(v)])
     print(f"{period}: wrote {out}" + (f" ({errors} cells show errors)" if errors else ""))

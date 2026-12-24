@@ -7,42 +7,24 @@ from __future__ import annotations
 
 import json
 import re
-import threading
 from pathlib import Path
-from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 from .app import App
+from .books import unreadable
 from .tools import ToolError
 
 DONE = {"typed_over": "Put the formula back in", "odd_formula": "Used the same formula as the cells next to it in",
         "short_total": "Added the missing rows to", "stale_copy": "Updated the pasted figure"}
 
 
-class _Now(threading.Thread):
-    """Browsers give Python no threads, so do the work straight away."""
-
-    def start(self):
-        self.run()
-
-
-def unreadable(path):
-    """Why a workbook cannot be opened, in words a person can act on. "" if it looks fine."""
-    data = Path(path).read_bytes()
-    if not data:
-        return "this file is empty"
-    if data[:4] == b"\xd0\xcf\x11\xe0":  # the container of old Excel files, and of protected new ones
-        if "EncryptedPackage".encode("utf-16-le") in data:
-            return "this file has a password. Open it in Excel, remove the password, save a copy and use that"
-        return "this is an old Excel file with a new name. Open it in Excel and save it as Excel Workbook (.xlsx)"
-    return "" if data[:2] == b"PK" else "this is not an Excel workbook, although its name says so"
-
-
 class WebApp(App):
     def __init__(self, folder, results, tell=lambda stage: None):
         self.tell = tell
-        with mock.patch.object(threading, "Thread", _Now):
-            super().__init__(folder, results)
+        super().__init__(folder, results)
+
+    def later(self, work):
+        work()  # browsers give Python no threads
 
     @property
     def stage(self):

@@ -34,7 +34,8 @@ def book(sheets, period="x", series="book"):
 def found(sheets, kind=None):
     """Findings for one workbook, or for a list of workbooks."""
     folder = books.Folder.__new__(books.Folder)
-    folder.series, folder.skipped, folder._python, folder.path = {}, [], {}, Path(".")
+    folder.series, folder.skipped, folder.path = {}, [], Path(".")
+    folder._ready()
     for b in [book(sheets)] if isinstance(sheets, dict) else sheets:
         folder.series.setdefault(b.series, {})[b.period] = b
     got = analyse(folder)[0]
@@ -302,7 +303,8 @@ def test_rows_no_line_of_the_summary_picks_up():
 def test_total_over_a_hidden_row():
     b = book({"S": {**{f"A{r}": f"Line {r}" for r in range(2, 8)}, **{f"B{r}": r * 10 for r in range(2, 8)}, "A8": "Total", "B8": ("=SUM(B2:B7)", 270)}})
     assert not found([b], "hidden_row")
-    b.sheets["S"].hidden_rows = {4}
+    b.sheets["S"].values = books.Cells(b.sheets["S"].values)
+    b.sheets["S"].values.hidden = frozenset({4})
     f, = found([b], "hidden_row")
     assert where(f) == ["B8", "B4"] and "Line 4" in f.detail
 

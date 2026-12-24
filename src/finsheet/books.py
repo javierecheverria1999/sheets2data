@@ -14,8 +14,8 @@ from urllib.parse import unquote
 from . import xlsx
 from .formula import Unsupported, a1, in_words, needs_open, parse, to_python
 from .periods import Partial, Period, parse_period
-from . import runtime
 from .runtime import ERRORS, Cells, Run, clean
+from .safe import Unsafe, check_file, compile_formula
 
 
 @dataclass
@@ -35,6 +35,11 @@ class Sheet:
     @cached_property
     def cols(self):
         return max((c for _, c in self.values), default=0)
+
+    @property
+    def hidden_rows(self):
+        """Rows someone hid. Rows a filter leaves out for now do not count."""
+        return frozenset() if getattr(self.values, "filtered", False) else getattr(self.values, "hidden", frozenset())
 
     def typed(self, r, c):
         """A number someone typed or pasted here, or None."""
@@ -142,6 +147,8 @@ def split_name(stem):
 
 def load_book(path) -> Book:
     path = Path(path)
+    if path.suffix.lower() in {".xlsx", ".xlsm"}:
+        check_file(path)
     book = Book(path, *split_name(path.stem), {})
     if path.suffix.lower() == ".csv":
         book.sheets[path.stem] = Sheet(path.stem, _read_csv(path), {}, values_only=True)
@@ -153,6 +160,8 @@ def load_book(path) -> Book:
         return book
     sheets, book.names, links, book.from_1904 = xlsx.read(path)
     for title, visible, values, formulas, arrays, groups in sheets:
+        if not title.isprintable():
+            raise Unsafe("a sheet name has hidden characters in it. Rename the sheet in Excel")
         book.sheets[title] = Sheet(title, values, formulas, visible, arrays, groups)
     for i, (target, copies) in links.items():
         book.links[i], book.copies[i] = Path(unquote(target).replace("\\", "/")).name, copies
@@ -243,13 +252,19 @@ class Folder:
         for f in files_in(self.path, ".xlsb", ".numbers"):
             self.skipped.append((f.name, "this format is not supported yet. Open it in Excel and save it as .xlsx"))
         for f in [x for e in (".xlsx", ".xlsm", ".csv", ".xls") for x in files_in(self.path, e)]:
+            if self.path.resolve() not in f.resolve().parents:
+                self.skipped.append((f.name, "this is a shortcut to a file outside the folder. Put a copy in the folder instead"))
+                continue
+            if not f.name.isprintable():
+                self.skipped.append((repr(f.name), "its name has hidden characters in it. Rename the file"))
+                continue
             try:
                 b = load_book(f)
             except ImportError:
                 self.skipped.append((f.name, "this is an old Excel file. Open it in Excel and save it as .xlsx"))
                 continue
-            except Exception:
-                self.skipped.append((f.name, unreadable(f) or "this file could not be opened. It may be damaged. "
+            except Exception as e:
+                self.skipped.append((f.name, unreadable(f) or isinstance(e, Unsafe) and str(e) or "this file could not be opened. It may be damaged. "
                                      "Open it in Excel, save a copy and use that"))
                 continue
             if b.period in self.series[b.series]:
@@ -297,6 +312,8 @@ class Folder:
                 self._trees[key] = parse(text, names), ""
             except Unsupported as e:
                 self._trees[key] = None, str(e)
+            except (RecursionError, ValueError, IndexError):
+                self._trees[key] = None, "not a formula Excel would write"
         return self._trees[key]
 
     def python(self, book, sheet, r, c):
@@ -332,6 +349,8 @@ class Folder:
             return to_python(tree, r, c, lambda b: self.linked(book, b)[0], array), ""
         except Unsupported as e:
             return None, str(e)
+        except (RecursionError, ValueError, IndexError):
+            return None, "not a formula Excel would write"
 
     def _english(self, book):
         """TEXT(A1, "mmmm") gives January or enero, depending on the computer. The saved results tell which."""
@@ -430,7 +449,7 @@ class Folder:
                     src, _ = self.python(b, name, r, c)
                     if src is not None:
                         if src not in self._compiled:
-                            self._compiled[src] = eval(f"lambda x, r, c: {src}", vars(runtime))
+                            self._compiled[src] = compile_formula(src)
                         run.logic[series, name, r, c] = self._compiled[src]
                         continue
                     run.unknown.append((series, name, r, c))

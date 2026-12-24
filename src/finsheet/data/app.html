@@ -229,13 +229,18 @@ function draw() {
     const rows = d.figures.filter(f => f[4]), list = xs => el("ul", {}, ...xs.map(t => el("li", {textContent: plain(t)})));
     n.append(el("h2", {id: "new", tabIndex: -1, textContent: "Your new files are ready"}), el("div", {className: "card"}, list(d.changes),
       el("p", {}, el("b", {textContent: `${many(rows.length, "calculated figure")} changed. ${many(d.kept, "figure is", "figures are")} exactly as before.`})),
+      d.outside?.length ? el("div", {}, el("p", {}, el("b", {textContent: "Check that you wanted this:"})), list(d.outside)) : null,
       el("div", {className: "row", style: "margin:14px 0 6px"}, el("button", {className: "main", textContent: "Download the new files", onclick: getFiles})),
       el("p", {className: "soft small", textContent: `${many(d.files.length, "Excel file")} and a list of what changed, in one zip. Changed cells are yellow. Open each file in Excel and save it once. Your originals were not touched.`}),
       rows.length ? el("details", {}, el("summary", {textContent: "See every figure that changed"}), table(["Figure", "Before", "After"], rows.slice(0, 500).map(([lab, cell, a, z]) => { const [n, note] = figure(lab); return [n, [note, place(cell)].filter(Boolean).join(" · "), a, z] })),
         rows.length > 500 ? el("p", {className: "soft small", textContent: "The first 500 are shown. The download lists all of them."}) : null) : null,
       d.handover.length ? el("div", {style: "margin-top:16px"}, el("h3", {textContent: "What to do from now on"}), list(d.handover)) : null,
       d.unchecked.length ? el("p", {textContent: `${many(d.unchecked.length, "new formula")} could not be checked here. Look at them in Excel: ${d.unchecked.slice(0, 5).map(place).join("; ")}`}) : null,
-      d.losses.length ? el("p", {textContent: `Not carried over, so copy these from your originals: ${d.losses.join("; ")}`}) : null));
+      d.losses.length ? el("p", {textContent: `Not carried over, so copy these from your originals: ${d.losses.join("; ")}`}) : null,
+      d.rebuilt?.length ? el("p", {textContent: `Check how these look, as their styling may differ: ${d.rebuilt.join("; ")}`}) : null,
+      d.unknown ? el("p", {className: "soft small", textContent: `${many(d.unknown, "other formula")} in these files could not be recalculated here. Excel works them out when you open the files.`}) : null,
+      d.edits?.length ? el("details", {}, el("summary", {textContent: "See every edit"}), el("table", {}, el("thead", {}, el("tr", {}, ...["Where", "Before", "After"].map(t => el("th", {textContent: t})))),
+        el("tbody", {}, ...d.edits.slice(0, 500).map(x => el("tr", {}, ...x.map(t => el("td", {textContent: t}))))))) : null));
   });
   redraw("todo", [S.plan, S.findings, S.decisions], n => {
     const count = `${decided} of ${its.length} decided.`, wrong = i => i.fs.some(f => f.wrong);

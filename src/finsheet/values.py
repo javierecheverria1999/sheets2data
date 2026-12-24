@@ -194,7 +194,8 @@ def power(a, b):
 def join(a, b):
     if type(a) is Range or type(b) is Range:
         return spread(join, a, b)
-    return Text(text(a) + text(b))
+    out = Text(text(a) + text(b))
+    return out if len(out) <= 32767 else fail("#VALUE!")  # as Excel. Text that doubles itself would fill the memory
 
 
 # Excel sorts signs before digits before letters, in this order, and passes over hyphens and apostrophes.

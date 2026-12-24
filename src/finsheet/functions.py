@@ -402,7 +402,7 @@ def QUOTIENT(a, b): return math.trunc(div(a, b))
 @each()
 def FACT(v): return math.factorial(whole(v)) if 0 <= num(v) <= 170 else fail("#NUM!")
 @each()
-def COMBIN(n, k): return math.comb(whole(n), whole(k)) if 0 <= whole(k) <= whole(n) else fail("#NUM!")
+def COMBIN(n, k): return math.comb(whole(n), whole(k)) if 0 <= whole(k) <= whole(n) and min(whole(k), whole(n) - whole(k)) < 1030 else fail("#NUM!")
 
 
 @each()

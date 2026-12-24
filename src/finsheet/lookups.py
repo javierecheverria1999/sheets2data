@@ -16,7 +16,15 @@ def wild(s):
     """A pattern for text with * ? or ~, or None when it holds none of them."""
     if not re.search(r"[*?~]", s):
         return None
-    out = re.sub(r"~([*?~])|(\*)|(\?)|(.)", lambda m: ".*" if m[2] else "." if m[3] else re.escape(m[1] or m[4]), s, flags=re.S)
+    parts = [""]
+    for plain, star, one_letter, other in re.findall(r"~([*?~])|(\*)|(\?)|(.)", s, flags=re.S):
+        if star:
+            parts.append("")
+        else:
+            parts[-1] += "." if one_letter else re.escape(plain or other)
+    # Each part is looked for once, after the one before it. Trying every combination of many stars could take for ever.
+    first, middle, last = parts[0], parts[1:-1], parts[1:][-1:]
+    out = first + "".join(f"(?=(?P<p{i}>.*?{p}))(?P=p{i})" for i, p in enumerate(middle)) + "".join(".*" + p for p in last)
     return re.compile(out, re.I | re.S)
 
 

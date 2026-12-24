@@ -67,7 +67,7 @@ def REPLACE(v, start, n, new):
 def SUBSTITUTE(v, old, new, nth=None):
     v, old, new = text(v), text(old), text(new)
     if nth is None or not old:
-        return v.replace(old, new) if old else v
+        return v if not old else _fits(v.replace(old, new)) if v.count(old) * len(new) <= 100_000 else fail("#VALUE!")
     parts, n = v.split(old), whole(nth)
     if n < 1:
         fail("#VALUE!")
@@ -93,7 +93,7 @@ def SEARCH(what, v, start=1):
 
 
 @each()
-def CONCATENATE(*a): return "".join(map(text, a))
+def CONCATENATE(*a): return _fits("".join(map(text, a)))
 
 
 def _words(a):
@@ -301,4 +301,6 @@ def FIXED(v, places=2, plain=False):
     places = whole(places)
     if places < 0:
         unsure("FIXED with negative places")
+    if places > 127:
+        fail("#VALUE!")
     return TEXT(num(v), ("0" if truth(plain) else "#,##0") + ("." + "0" * places if places else ""))

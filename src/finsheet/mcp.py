@@ -44,7 +44,7 @@ def serve(folder, out):
             msg = json.loads(line)
         except ValueError:
             continue
-        if "id" not in msg:
+        if not isinstance(msg, dict) or "id" not in msg:
             continue
         reply = {"jsonrpc": "2.0", "id": msg["id"]}
         try:

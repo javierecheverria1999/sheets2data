@@ -16,7 +16,7 @@ from openpyxl.utils.datetime import WINDOWS_EPOCH, from_excel, from_ISO8601
 from openpyxl.xml.functions import fromstring
 
 from .formula import Unsupported, parse, point, tokens
-from .runtime import Cells
+from .runtime import LAST_ROW, Cells
 
 _MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _ROW, _FORMULA, _VALUE, _INLINE, _TEXT, _RUN = (_MAIN + t for t in ("row", "f", "v", "is", "t", "r"))
@@ -29,6 +29,14 @@ def _string(node):
     """Plain or formatted text, without phonetic hints."""
     return "".join(t.text or "" for part in node if part.tag in {_TEXT, _RUN}
                    for t in ([part] if part.tag == _TEXT else part.findall(_TEXT)))
+
+
+def _area(ref):
+    """The corners of a formula that fills several cells."""
+    c1, r1, c2, r2 = range_boundaries(ref)
+    if (r2 - r1 + 1) * (c2 - c1 + 1) > 2_000_000:
+        raise ValueError("a formula that fills millions of cells")
+    return c1, r1, c2, r2
 
 
 class _Skeleton(ExcelReader):
@@ -104,6 +112,8 @@ def _cells(src, strings, dates, spans, epoch):
                 filtered = True
             continue
         row = int(float(node.get("r", row + 1)))
+        if not 0 < row <= LAST_ROW:
+            raise ValueError("a row Excel does not have")
         if node.get("hidden") in {"1", "true"}:
             hidden.add(row)
         col = 0
@@ -156,14 +166,14 @@ def _cells(src, strings, dates, spans, epoch):
                     if shared.get(group):
                         groups[at] = group
                 elif how == "dataTable":
-                    c1, r1, c2, r2 = range_boundaries(f.get("ref"))
+                    c1, r1, c2, r2 = _area(f.get("ref"))
                     for r in range(r1, r2 + 1):
                         for c in range(c1, c2 + 1):
                             formulas[r, c] = "={what-if table}"
                 elif text:
                     formulas[at] = "=" + text
                     if how == "array":
-                        c1, r1, c2, r2 = range_boundaries(f.get("ref") or ref)
+                        c1, r1, c2, r2 = _area(f.get("ref") or ref)
                         for r in range(r1, r2 + 1):
                             for c in range(c1, c2 + 1):
                                 arrays[r, c] = (r1, c1, r2, c2, cell.get("cm") is not None)
@@ -175,6 +185,8 @@ def _cells(src, strings, dates, spans, epoch):
             if v is not None:
                 values[at] = v
         node.clear()
+    if len({c for _, c in values}) * max((r for r, _ in values), default=0) > 100_000_000:
+        raise ValueError("cells scattered over an enormous area")
     for at in formulas.keys() - values.keys():
         values[at] = None
     values.hidden, values.subtotals, values.filtered = frozenset(hidden), subtotals, filtered

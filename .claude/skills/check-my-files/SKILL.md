@@ -2,12 +2,83 @@
 name: check-my-files
 description: Check a folder of Excel files, explain what they do, find mistakes and propose improvements on a local page. Use when someone wants their Excel files, reports, budgets or trackers checked, understood, fixed or asked about, or says start, demo or carry on.
 allowed-tools:
-  - Bash(finsheet *)
-  - Bash(./finsheet *)
-  - PowerShell(finsheet *)
-  - PowerShell(./finsheet *)
-  - PowerShell(.\finsheet *)
-  - Edit(results/**)
+  - Bash(finsheet start *)
+  - Bash(finsheet overview)
+  - Bash(finsheet problems)
+  - Bash(finsheet read *)
+  - Bash(finsheet compare *)
+  - Bash(finsheet effect *)
+  - Bash(finsheet trace *)
+  - Bash(finsheet search *)
+  - Bash(finsheet calc *)
+  - Bash(finsheet submit *)
+  - Bash(finsheet wait)
+  - Bash(finsheet reply *)
+  - Bash(finsheet decisions)
+  - Bash(finsheet deliver *)
+  - Bash(finsheet stop)
+  - Bash(./finsheet start *)
+  - Bash(./finsheet overview)
+  - Bash(./finsheet problems)
+  - Bash(./finsheet read *)
+  - Bash(./finsheet compare *)
+  - Bash(./finsheet effect *)
+  - Bash(./finsheet trace *)
+  - Bash(./finsheet search *)
+  - Bash(./finsheet calc *)
+  - Bash(./finsheet submit *)
+  - Bash(./finsheet wait)
+  - Bash(./finsheet reply *)
+  - Bash(./finsheet decisions)
+  - Bash(./finsheet deliver *)
+  - Bash(./finsheet stop)
+  - PowerShell(finsheet start *)
+  - PowerShell(finsheet overview)
+  - PowerShell(finsheet problems)
+  - PowerShell(finsheet read *)
+  - PowerShell(finsheet compare *)
+  - PowerShell(finsheet effect *)
+  - PowerShell(finsheet trace *)
+  - PowerShell(finsheet search *)
+  - PowerShell(finsheet calc *)
+  - PowerShell(finsheet submit *)
+  - PowerShell(finsheet wait)
+  - PowerShell(finsheet reply *)
+  - PowerShell(finsheet decisions)
+  - PowerShell(finsheet deliver *)
+  - PowerShell(finsheet stop)
+  - PowerShell(./finsheet start *)
+  - PowerShell(./finsheet overview)
+  - PowerShell(./finsheet problems)
+  - PowerShell(./finsheet read *)
+  - PowerShell(./finsheet compare *)
+  - PowerShell(./finsheet effect *)
+  - PowerShell(./finsheet trace *)
+  - PowerShell(./finsheet search *)
+  - PowerShell(./finsheet calc *)
+  - PowerShell(./finsheet submit *)
+  - PowerShell(./finsheet wait)
+  - PowerShell(./finsheet reply *)
+  - PowerShell(./finsheet decisions)
+  - PowerShell(./finsheet deliver *)
+  - PowerShell(./finsheet stop)
+  - PowerShell(.\finsheet start *)
+  - PowerShell(.\finsheet overview)
+  - PowerShell(.\finsheet problems)
+  - PowerShell(.\finsheet read *)
+  - PowerShell(.\finsheet compare *)
+  - PowerShell(.\finsheet effect *)
+  - PowerShell(.\finsheet trace *)
+  - PowerShell(.\finsheet search *)
+  - PowerShell(.\finsheet calc *)
+  - PowerShell(.\finsheet submit *)
+  - PowerShell(.\finsheet wait)
+  - PowerShell(.\finsheet reply *)
+  - PowerShell(.\finsheet decisions)
+  - PowerShell(.\finsheet deliver *)
+  - PowerShell(.\finsheet stop)
+  - Edit(results/plan.json)
+  - Edit(results/changes.json)
 ---
 
 # Check someone's Excel files
@@ -31,7 +102,7 @@ Tell the person in one line what you are about to do, then do it. Do not ask for
 - **In a clone of the finsheet repository, write `./finsheet` instead of `finsheet`.** Everywhere else, `finsheet` works as it is.
 - **Only run plain `finsheet` commands,** several in one go separated by `;`. Loops, variables, functions, pipes and `cat >` are
   blocked and would interrupt the person. This holds in Bash and in PowerShell.
-- **Create files with the Write tool,** and only in `results/`.
+- **Create files with the Write tool,** and only `results/plan.json` and `results/changes.json`.
 - Put names, formulas and replies in single quotes, so that spaces, `$` and `"` arrive unchanged. Avoid apostrophes inside them:
   write "it is", not "it's". If a name has one, write it as `'\''` in Bash and as `''` in PowerShell.
 - If the person is asked to approve each command, tell them once that "Yes, and don't ask again" stops that.
@@ -107,15 +178,19 @@ same tools. `finsheet decisions` shows what they have decided. "Carry on" means:
 
 ## 5. Implement
 
-Only do what is marked APPROVED. Write `results/changes.json`, then run `finsheet deliver results/changes.json`. It makes the
+Only do what is marked APPROVED: anything else is refused. Write `results/changes.json`, then run `finsheet deliver results/changes.json`. It makes the
 changes in copies, recalculates every formula and lists each figure that moved. The originals are never touched.
 
 ```json
-{"changes": [{"title": "Put the euro rate in one place", "steps": [
+{"changes": [{"title": "Put the euro rate in one place", "for": ["F12"], "steps": [
     {"do": "add_sheet", "file": "costs", "sheet": "Settings", "rows": [["Setting", "Value"], ["Euro rate", 1.08]]},
     {"do": "replace", "file": "costs", "sheet": "Ledger", "range": "F2:F200", "find": "1.08", "with": "Settings!$B$2"}]}],
  "handover": ["Update the euro rate on the Settings sheet at the start of each month."]}
 ```
+
+`for` lists the approved items this change carries out, as `decisions` shows them: finding ids, or the title of an idea that has none.
+If they ask for something that is not on the page, add it to the plan and submit it, so they can approve it. A proposal whose `how` you
+change must be approved again.
 
 `file` is a file name, or a report name for every month of it. Steps:
 
@@ -133,11 +208,14 @@ changes in copies, recalculates every formula and lists each figure that moved. 
 - Changes always start again from the originals, so list everything approved each time.
 - Rows cannot be inserted. Add at the end, or rewrite a small table with `set`.
 - Read the list of moved figures. Each one must be something they approved. If not, correct the steps and deliver again.
+- Lines that start with "Tell the person" name files that the approved item did not mention. Say so in your reply.
+- Formulas cannot reach outside the workbook (web addresses, other files), and `FILTER`, `UNIQUE`, `LET` and similar cannot be written.
 - That list is the check. Do not open the delivered files yourself.
 - `handover` says what they do differently from now on, in plain words.
 - If an approved change cannot be made this way, say so plainly in your reply and explain how they can do it.
 
-Then reply on the page with what you changed and the one or two figures that moved most. They download the files there.
+Then reply on the page with what you changed and the one or two figures that moved most. They download the files there, with a change
+record they can file. Only if they ask for a name in that record, add `"name": "..."` next to `"changes"`.
 
 ## 6. Next month
 

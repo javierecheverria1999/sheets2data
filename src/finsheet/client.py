@@ -58,7 +58,7 @@ def start(folder, browser=True):
     info = _info()
     if not (info and info["folder"] == str(folder.resolve()) and _alive()):
         stop()
-        Path(RESULTS).mkdir(exist_ok=True)
+        Path(RESULTS).mkdir(mode=0o700, exist_ok=True)
         (Path(RESULTS) / ".server.json").unlink(missing_ok=True)
         with open(Path(RESULTS) / "server.log", "w") as log:
             flags = {"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32" else {"start_new_session": True}
@@ -74,7 +74,7 @@ def start(folder, browser=True):
     info = _info()
     url = f"http://127.0.0.1:{info['port']}/#{info['key']}"
     if browser:
-        webbrowser.open(url)
+        _open(url)
     end = time.time() + 90
     while (state := _send("/api/state", None))["stage"] not in {"ready", "error"} and time.time() < end:
         time.sleep(0.3)
@@ -90,6 +90,16 @@ def start(folder, browser=True):
                 "A plan from last time is already on the page" if state["plan"] else "No plan yet"]
         out += [f"Not read: {n}: {why}" for n, why in state["skipped"]]
     return "\n".join(out)
+
+
+def _open(url):
+    """Open the page. On Linux the address would show up in the list of running programs, key included, so open a private file that leads to it."""
+    if sys.platform.startswith("linux"):
+        page = Path(RESULTS).resolve() / "open-page.html"
+        page.write_text(f'<!DOCTYPE html><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Open the page</a>', "utf-8")
+        page.chmod(0o600)
+        url = page.as_uri()
+    webbrowser.open(url)
 
 
 def _alive():

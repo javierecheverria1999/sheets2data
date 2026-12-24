@@ -124,6 +124,8 @@ class _Tab:
 
     def read(self, r1, c1, h, w, tall):
         """The values of a block, column by column."""
+        if h * w > 10_000_000:
+            raise Unsure("a range of many millions of cells")
         out = []
         for c in range(c1, c1 + w):
             if (c > self.width and c not in self.logic) or r1 < 1 or c < 1:
