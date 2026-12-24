@@ -32,7 +32,7 @@ It has to run on Python 3.9. Keep it small and readable, with no new libraries u
 
 ### Add an Excel function
 
-1. Write it in `src/finsheet/runtime.py` as a function with Excel's name in capitals. That is all it takes to register it. `num`, `text`,
+1. Write it in `src/finsheet/functions.py` (or `lookups.py`, `words.py` or `dates.py`) as a function with Excel's name in capitals. That is all it takes to register it. `num`, `text`,
    `truth` and `Range` convert values the way Excel does. `fail("#N/A")` gives an Excel error.
 2. Add cases to the list above `test_formulas_behave_like_excel` in `tests/test_explore.py`. **Take the expected values from Excel**, not
    from its documentation. Include empty cells, text where a number belongs, and an error as input.
@@ -42,7 +42,7 @@ wrong one is believed.
 
 ### Add a check that finds problems
 
-1. In `src/finsheet/findings.py`, give it a name and a title in `TITLES`, write a function that returns `Finding`s, and call it in
+1. Checks live in `src/finsheet/findings.py`, `findings_pasted.py` and `findings_lists.py`. Give yours a name and a title in `TITLES` (`findings_base.py`), write a function that returns `Finding`s, and call it in
    `analyse`. Add the name to `WRONG` only if it can make a figure wrong. The detail is read by someone who is not technical.
 2. Plant the problem in `demo/make_company.py` and add it to the expected list. The test fails if a check misses it or finds anything else.
 3. Run it on real workbooks with `bench/real_files.py FOLDER`, and read what it finds. Say in the pull request how many you read and how
