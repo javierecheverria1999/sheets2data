@@ -539,8 +539,9 @@ def test_a_word_where_a_figure_is_missing_does_not_start_a_new_table(tmp_path):
 
 
 def test_figures_spread_over_columns_keep_the_number_that_names_the_row(tmp_path):
-    lines = [["Staff no", "Name", "Basic", "Housing", "Travel", "Food", "Phone"], [101, "Ada", 900, 200, 50, 40, 10], [102, "Ada", 950, 220, 55, 45, 15],
-             [103, "Ben", 980, 210, 60, 35, 12]]
-    book(tmp_path / "Pay.xlsx", Pay=[r[:2] + r[2:] + [F(f"=SUM(C{i}:G{i})", sum(r[2:]))] if i > 1 else r + ["Total"] for i, r in enumerate(lines, 1)])
+    lines = [["Staff No", "Team", "Name", "Basic", "Housing", "Travel", "Food"], [101, "Bar", "Ada", 900, 200, 50, 40], [102, "Bar", "Ada", 950, 220, 55, 45]]
+    book(tmp_path / "Pay.xlsx", Pay=[r + (["Total"] if i == 1 else [F(f"=SUM(D{i}:G{i})", sum(r[3:]))]) for i, r in enumerate(lines, 1)])
     s = build(tmp_path).summary()
+    wide = next(t for t in s["tables"] if t["kind"] == "details")
+    assert wide["key"] == ["staff_no", "category"] and wide["rows"] == 8
     assert s["proof"]["lost"] == s["proof"]["counted_twice"] == 0
