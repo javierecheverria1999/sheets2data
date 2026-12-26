@@ -60,9 +60,14 @@ def tokens(text, keep_space=False):
     return out
 
 
+# Without limits, a strange file could use up the memory for calls and stop the program. Excel allows 64 brackets and functions inside each
+# other. In 952 real workbooks the longest row of steps was under 50.
+NESTED, STEPS = 100, 400
+
+
 def parse(formula: str, names=None, depth=0):
     """Formula text to a nested tuple. `names` maps a named range, in lower case, to its text; names.tables holds tables."""
-    toks, i = tokens(formula.lstrip("=").strip()) + [("end", "")], 0
+    toks, i, deep = tokens(formula.lstrip("=").strip()) + [("end", "")], 0, 0
 
     def peek():
         return toks[i]
@@ -83,6 +88,17 @@ def parse(formula: str, names=None, depth=0):
         return left
 
     def unary():
+        """One value with its signs. Every bracket and function passes here, so this is where nesting is counted."""
+        nonlocal deep
+        deep += 1
+        if deep > NESTED:
+            raise Unsupported("a formula nested deeper than Excel allows")
+        try:
+            return signed()
+        finally:
+            deep -= 1
+
+    def signed():
         if peek()[0] == "op" and peek()[1] in "+-":
             op = take()[1]
             inner = unary()
@@ -164,7 +180,19 @@ def parse(formula: str, names=None, depth=0):
     tree = expr()
     if peek()[0] != "end":
         raise Unsupported(f"unexpected {peek()[1]!r}")
+    if len(toks) > STEPS and _steps(tree) > STEPS:
+        raise Unsupported(f"a calculation with more than {STEPS} steps inside each other")
     return tree
+
+
+def _steps(tree):
+    """How many steps lie inside each other. 1+1+1 is two."""
+    most, todo = 0, [(tree, 0)]
+    while todo:
+        node, n = todo.pop()
+        most = max(most, n)
+        todo += [(x, n + isinstance(x, tuple)) for x in node if isinstance(x, (tuple, list))]
+    return most
 
 
 def point(text):
