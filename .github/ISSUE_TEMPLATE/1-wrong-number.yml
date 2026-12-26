@@ -32,4 +32,4 @@ body:
     id: version
     attributes:
       label: Your computer
-      placeholder: Windows 11, Excel 365 in German, Sheets2Data 0.2.0
+      placeholder: Windows 11, Excel 365 in German, Sheets2Data 0.3.0

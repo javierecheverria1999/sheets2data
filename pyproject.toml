@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sheets2data"
-version = "0.2.0"
+version = "0.3.0"
 description = "Turn a folder of Excel files into clean, connected data, with suggestions to keep it AI-friendly and future-proof."
 readme = "README.md"
 requires-python = ">=3.9"

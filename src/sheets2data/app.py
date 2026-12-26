@@ -229,7 +229,7 @@ class App:
     def rows(self, table, start):
         with self.data_lock:
             try:
-                return self.made(0).preview(table, int(start), 25 if int(start) else 5)
+                return self.made(0).preview(table, int(start), 50)
             except (KeyError, ValueError):
                 raise ToolError("That table is no longer there") from None
 

@@ -1,90 +1,117 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your data</title>
+<title>Sheets2Data</title>
 <!-- web: head -->
 <style>
-:root{color-scheme:light dark;--ink:#19211f;--soft:#56625e;--line:#d8dedb;--bg:#f5f7f6;--card:#fff;--accent:#0b6b57;--on:#fff;--tint:#e6f1ed;--bad:#a5301d;--badbg:#faece8;--mark:#fff2cc}
-@media(prefers-color-scheme:dark){:root{--ink:#e8edeb;--soft:#a0aca8;--line:#33403b;--bg:#121715;--card:#1a211f;--accent:#66c9b1;--on:#0c1a16;--tint:#1c302a;--bad:#f29a87;--badbg:#38211c;--mark:#4d421c}}
+:root{color-scheme:light dark;--bg:#fff;--side:#f6f8f7;--ink:#16201d;--soft:#596560;--line:#e2e7e5;--strong:#c9d1ce;--accent:#0b6b57;--on:#fff;--tint:#e8f2ee;--bad:#a5301d;--badbg:#fbeeeb;--mark:#fff4d1;--shade:0 8px 28px rgb(16 32 27/.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#151a18;--side:#101412;--ink:#e6ebe9;--soft:#9da9a4;--line:#29312e;--strong:#3d4844;--accent:#69c8b0;--on:#0a1713;--tint:#1a2b26;--bad:#f29a87;--badbg:#35201b;--mark:#463c1a;--shade:0 8px 28px rgb(0 0 0/.5)}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
-.top{max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;min-height:62px}
-.top b{font-size:1.06rem;letter-spacing:-.01em}.top>div{display:flex;gap:16px;align-items:center}
-.wrap{max-width:1160px;margin:0 auto;padding:18px 20px 130px;display:grid;gap:40px;grid-template-columns:minmax(0,1fr) 320px}
-@media(max-width:940px){.wrap{grid-template-columns:minmax(0,1fr)}}
-h1{font-size:clamp(1.6rem,1.2rem + 1.6vw,2.1rem);line-height:1.18;letter-spacing:-.018em;margin:0 0 10px;text-wrap:balance}
-h2{font-size:1.22rem;line-height:1.3;letter-spacing:-.008em;margin:44px 0 10px}h3{font-size:1.04rem;line-height:1.35;margin:0 0 6px}
-h2:focus,h3:focus{outline:0}h2:focus-visible,h3:focus-visible{outline:2px solid var(--accent)}
-p{margin:0 0 10px;overflow-wrap:anywhere}.soft{color:var(--soft)}.small{font-size:.9rem}a{color:var(--accent)}
+html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:1.5rem;line-height:1.25;letter-spacing:-.017em;font-weight:650;margin:0;text-wrap:balance}h2{font-size:1.0625rem;line-height:1.35;letter-spacing:-.006em;font-weight:650;margin:36px 0 6px}h3{font-size:.9375rem;line-height:1.4;font-weight:600;margin:0}
+h1:focus,h2:focus,h3:focus{outline:0}p{margin:0 0 8px;overflow-wrap:anywhere;text-wrap:pretty}ul,ol{padding-left:18px;margin:0 0 8px}li{margin:0 0 4px;overflow-wrap:anywhere}
+.soft{color:var(--soft)}.small{font-size:.8125rem}a{color:var(--accent);text-underline-offset:3px}code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#status{display:flex;gap:11px;align-items:baseline;padding:10px 14px;margin:18px 0 0;border-radius:8px;background:var(--tint)}
-#status.off{background:var(--badbg)}#dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent)}.off #dot{background:var(--bad)}
-.busy #dot{animation:p 1.1s infinite alternate}@keyframes p{to{opacity:.25}}@media(prefers-reduced-motion:reduce){.busy #dot{animation:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:0 0 12px}
-@media(max-width:520px){.card{padding:17px 16px}}
-.tag{display:block;font-size:.83rem;font-weight:600;color:var(--soft);margin:0 0 4px}.tag.bad{color:var(--bad)}
-.done{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:11px;background:none}.done h3{margin:0;font-weight:500}.done p{margin:0}
-button,.button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--accent)}button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}button.main:hover{filter:brightness(1.08)}
-button.link{border:0;background:none;color:var(--accent);padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
-button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}@media(max-width:520px){.card .row button{flex:1 1 auto;padding-inline:11px}.n{padding-inline:10px 8px!important}}
-table{border-collapse:collapse;width:100%;font-size:.94rem;margin:14px 0 0}th,td{text-align:left;font-weight:400;padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-thead th{font-size:.85rem;color:var(--soft)}.n{text-align:right;width:1%;padding-inline:18px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.new{background:var(--mark);font-weight:600}
-.steps{list-style:none;padding:0;margin:0;counter-reset:s}.steps>li{counter-increment:s;position:relative;padding:16px 0 14px 44px;margin:0;border-top:1px solid var(--line)}.steps>li:first-child{border-top:0;padding-top:0}.steps>li:first-child::before{top:-1px}
-.steps>li::before{content:counter(s);position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--accent);font-weight:700;text-align:center;line-height:28px}.steps p{margin:0 0 6px}
-summary{cursor:pointer;color:var(--accent);padding:6px 0;margin-top:6px;width:fit-content}code{font:.88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;resize:vertical;min-height:46px}
-label{display:block;margin:0 0 5px}.q{margin:0 0 16px}
-#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
-#bar div{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}#bar p{margin:0}
-aside h2{margin-top:0}aside>.card{position:sticky;top:20px}#log{max-height:46vh;overflow:auto;margin:0 0 12px}.msg{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.you{background:var(--tint);border-radius:8px;padding:8px 11px}
-.scroll{overflow-x:auto;padding:2px 0 6px}svg{height:auto;display:block}svg text{fill:var(--ink);font:600 14px system-ui,sans-serif}svg .f{fill:var(--soft);font:12.5px system-ui,sans-serif}
-svg rect{fill:var(--card);stroke:var(--line)}svg path{fill:none;stroke:var(--accent);stroke-width:2}svg path.same{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 5}svg marker path{fill:var(--accent);stroke:none}
-ul,ol{padding-left:20px;margin:0 0 10px}li{margin:0 0 6px;overflow-wrap:anywhere}
-.jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 4px}.jump a{padding:6px 0}
-details.table{padding:0}details.table>summary{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;width:auto;margin:0;padding:15px 20px;color:inherit;border-radius:10px;list-style:none}
-details.table>summary::-webkit-details-marker{display:none}details.table>summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg)}
-details.table[open]>summary::before{transform:translateY(-3px) rotate(45deg)}details.table h3{margin:0}details.table summary .what{flex:1 0 100%;margin:0;padding-left:21px}
-.inside{padding:0 20px 16px}.rows{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:520px}.rows table{margin:0;font-size:.88rem;width:max-content;min-width:100%}
-.rows th,.rows td{padding:7px 12px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}.rows thead th{position:sticky;top:0;background:var(--tint);color:var(--ink);font-weight:600}
-.rows tbody tr:last-child td{border-bottom:0}.rows .n{padding-inline:12px!important}.rows .calc{font-style:italic}
-.links{list-style:none;padding:0;margin:14px 0 0}.links>li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);align-items:center;margin:0 0 18px}
-.box{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;overflow-wrap:anywhere}.box small{display:block;font-weight:400;color:var(--soft);font-size:.83rem}.box small.bad{color:var(--bad)}
-.links>li>.box{border-color:var(--accent);background:var(--tint)}.links ul{list-style:none;margin:0 0 0 18px;padding:0;position:relative}
-.links ul li{position:relative;margin:0;padding:4px 0 4px 26px}.links ul li::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--accent)}
-.links ul li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--accent)}.links ul li:first-child::after{top:50%}.links ul li:last-child::after{bottom:50%}
-.links ul::before{content:"";position:absolute;left:-18px;top:50%;width:18px;border-top:2px solid var(--accent)}.links li li:only-child::after{display:none}
-@media(max-width:640px){.links>li{grid-template-columns:minmax(0,1fr)}.links ul{margin:0 0 0 16px}.links ul::before{display:none}.links ul li:first-child::after{top:0}.links li li:only-child::after{display:block;bottom:50%}.links ul li{padding-left:20px}.links ul li::before{width:20px}
- details.table>summary{padding:14px 16px}.inside{padding:0 16px 14px}}
-@media print{button,summary,aside,#bar,.top{display:none!important}.wrap{display:block}.card{break-inside:avoid}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* controls */
+button,.button{font:inherit;font-size:.875rem;font-weight:600;line-height:1.25;min-height:36px;padding:7px 14px;border-radius:7px;border:1px solid var(--strong);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+button:hover,.button:hover{background:var(--side)}button.main,.button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}button.main:hover,.button.main:hover{filter:brightness(1.1)}
+button.link{border:0;background:none;color:var(--accent);padding:4px 0;min-height:28px;font-weight:500;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}button.link:hover{text-decoration-color:currentColor}
+button:disabled{opacity:.55;cursor:default}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(pointer:coarse){button,.button{min-height:44px}}
+textarea,select{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--strong);border-radius:7px;padding:8px 10px;resize:vertical}label{display:block}
+summary{cursor:pointer}.more>summary{color:var(--accent);font-size:.875rem;font-weight:500;padding:6px 0;width:fit-content}.more>:last-child{margin-bottom:0}
+/* the frame */
+.top{position:sticky;top:0;z-index:5;height:56px;padding:0 20px;display:flex;gap:14px;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:650;letter-spacing:-.01em}.brand svg{width:22px;height:22px;display:block}
+#folder{color:var(--soft);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#folder:empty{display:none}
+#links{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:.875rem;white-space:nowrap}#links a{font-weight:500}
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100vh - 56px)}
+#nav{background:var(--side);border-right:1px solid var(--line)}.stay{position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;padding:16px 10px}
+#tabs{list-style:none;margin:0;padding:0}#tabs li{margin:0 0 2px}
+#tabs button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;border:0;background:none;color:var(--soft);font-weight:500;padding:7px 10px;text-align:left}
+#tabs button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}#tabs [aria-current]{background:var(--tint);color:var(--ink);font-weight:600}
+#tabs i{font-style:normal;font-size:.8125rem;font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+#status{margin-top:auto;display:flex;gap:9px;align-items:baseline;padding:12px 10px 0;font-size:.8125rem;line-height:1.45;color:var(--soft)}
+#dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);position:relative;top:-1px}.off #dot{background:var(--bad)}.busy #dot{animation:p 1s infinite alternate}@keyframes p{to{opacity:.2}}
+main{min-width:0;padding:32px 40px 120px}.view{max-width:980px}#v-data{max-width:1480px}.head{margin:0 0 24px}.head p{color:var(--soft);max-width:44rem;margin:5px 0 0}
+#alert{background:var(--badbg);color:var(--ink);border-radius:8px;padding:11px 14px;margin:0 0 20px;max-width:980px}
+.view>section>p,.view>section>ul:not(.links){max-width:46rem}.view>section>h2:first-child{margin-top:0}.view>section:not(:empty)~section>h2:first-child{margin-top:40px}
+/* a list where one thing is open at a time */
+.list{border-top:1px solid var(--line)}.item{border-bottom:1px solid var(--line)}
+.item>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 10px;gap:4px 16px;align-items:center;padding:13px 4px}.item>summary::-webkit-details-marker{display:none}
+.item>summary::after{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);position:relative;top:-2px}.item[open]>summary::after{transform:rotate(225deg);top:2px}
+.item>summary:hover h3{color:var(--accent)}.item .peek{display:block;font-size:.8125rem;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}.item[open] .peek{display:none}.item .meta{font-size:.8125rem;color:var(--soft);white-space:nowrap}.decided:not([open])>summary h3{font-weight:500;color:var(--soft)}
+.chip{font-size:.8125rem;font-weight:600;color:var(--soft);white-space:nowrap}.chip.yes{color:var(--accent)}.chip.yes::before{content:"";display:inline-block;width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);margin:0 7px 3px 0}
+.body{padding:0 30px 20px 4px;max-width:46rem}.body>.row{margin-top:16px}.body>.more{margin-top:4px}
+.advice{list-style:none;padding:0;margin:0;counter-reset:s;border-top:1px solid var(--line)}
+.advice>li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:4px 0;padding:18px 0;margin:0;border-bottom:1px solid var(--line)}
+.advice>li::before{content:counter(s);grid-row:span 2;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}.advice h3{grid-column:2/-1}.advice p{margin:0}.advice p.soft{padding-right:36px}
+.panel{background:var(--side);border-radius:10px;padding:18px 20px;margin:28px 0 0}.panel h2{margin:0 0 4px}.panel .row{margin-top:12px}.panel textarea{margin-top:6px;font-size:.8125rem}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}.ask p{margin:3px 0 0}
+.q{margin:0 0 16px}.q label{margin:0 0 6px;font-weight:500}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:.875rem}th,td{text-align:left;font-weight:400;padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+thead th{font-size:.8125rem;color:var(--soft);font-weight:500}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.body .n{width:1%;padding-left:24px}td.new{font-weight:650}td.new span{background:var(--mark);border-radius:4px;padding:2px 6px;margin-right:-6px}.body table{margin:14px 0 6px}
+.wide td,.wide th{padding-right:24px}.wide td:last-child,.wide th:last-child{padding-right:0}
+.browse{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px}.names h2{font-size:.8125rem;color:var(--soft);font-weight:500;margin:20px 0 4px 10px}.names select+h2{margin-top:0}.names ul{list-style:none;padding:0;margin:0}.names li{margin:0 0 1px}
+.names button{width:100%;display:flex;justify-content:space-between;gap:10px;border:0;background:none;font-weight:500;padding:7px 10px;text-align:left;white-space:normal}.names button:hover{background:var(--side)}.names [aria-current]{background:var(--tint)}
+.names i{white-space:nowrap;font-style:normal;font-weight:400;font-size:.8125rem;color:var(--soft);font-variant-numeric:tabular-nums}.names select{display:none}
+.sheet h2{margin:0;font-size:1.1875rem}.sheet .bar2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.seg{display:inline-flex;border:1px solid var(--strong);border-radius:7px;padding:2px}.seg button{border:0;min-height:28px;padding:3px 12px;border-radius:5px;font-weight:500;color:var(--soft);background:none}.seg [aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:600}
+.rows{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:max(320px,calc(100vh - 330px));overscroll-behavior-x:contain}.rows table{font-size:.8125rem;width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.rows th,.rows td{padding:7px 14px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}.rows thead th{position:sticky;top:0;background:var(--side);color:var(--ink);font-weight:600;font-size:.8125rem}
+.rows tbody tr:last-child td{border-bottom:0}.rows tbody tr:hover td{background:color-mix(in srgb,var(--side) 70%,transparent)}.rows .calc::after{content:" ƒ";color:var(--accent);font-weight:500}
+/* figures about the whole */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;margin:0 0 18px}.stats div{padding:16px 18px;border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats dt{color:var(--soft);font-size:.8125rem}.stats dd{margin:2px 0 0;font-size:1.5rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}.stats .bad{color:var(--bad)}
+/* connections */
+.links{list-style:none;padding:0;margin:18px 0 0}.links>li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,380px);align-items:center;margin:0 0 20px}
+.box{display:block;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 12px;font-weight:500;font-size:.875rem;overflow-wrap:anywhere}.box small{display:block;font-weight:400;color:var(--soft);font-size:.8125rem}.box small.bad{color:var(--bad)}
+.links>li>.box{border-color:transparent;background:var(--tint);font-weight:600}.links ul{list-style:none;margin:0 0 0 18px;padding:0;position:relative}
+.links ul li{position:relative;margin:0;padding:3px 0 3px 26px}.links ul li::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:1.5px solid var(--strong)}
+.links ul li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--strong)}.links ul li:first-child::after{top:50%}.links ul li:last-child::after{bottom:50%}
+.links ul::before{content:"";position:absolute;left:-18px;top:50%;width:18px;border-top:1.5px solid var(--strong)}.links li li:only-child::after{display:none}
+.scroll{overflow-x:auto;padding:10px 0 6px}svg{display:block}.scroll svg{height:auto}.scroll svg text{fill:var(--ink);font:600 13px system-ui,sans-serif}.scroll svg .f{fill:var(--soft);font:12px system-ui,sans-serif}
+.scroll svg rect{fill:var(--bg);stroke:var(--strong)}.scroll svg path{fill:none;stroke:var(--accent);stroke-width:1.5}.scroll svg path.same{stroke:var(--soft);stroke-dasharray:3 5}.scroll svg marker path{fill:var(--accent);stroke:none}
+/* download, questions to Claude, and the changes to make */
+.menu{position:relative}.menu>summary{list-style:none;display:flex;gap:9px;align-items:center}.menu>summary::-webkit-details-marker{display:none}.menu>summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);position:relative;top:-2px}
+.pop{position:absolute;right:0;top:calc(100% + 8px);width:330px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shade);padding:6px}
+.pop button{display:block;width:100%;border:0;text-align:left;white-space:normal;padding:10px 12px;background:none}.pop button:hover{background:var(--side)}.pop span{display:block;font-weight:400;color:var(--soft);font-size:.8125rem;line-height:1.45;margin-top:2px}
+#side{position:fixed;right:0;top:56px;bottom:0;width:min(360px,100vw);z-index:4;background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shade);display:flex;flex-direction:column;padding:16px 18px 18px}#side header{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}#side h2{margin:0}
+#log{flex:1;overflow:auto;margin:0 -4px 12px;padding:0 4px}.msg{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem}.msg.you{background:var(--tint);border-radius:8px;padding:8px 11px;margin-left:32px}#ask .row{justify-content:flex-end;margin-top:8px}
+@media(min-width:1240px){.talk .shell{padding-right:360px}.talk #side{box-shadow:none}}
+#talk i{font-style:normal;background:var(--accent);color:var(--on);border-radius:9px;font-size:.75rem;padding:1px 6px;margin-left:7px}
+#bar{position:fixed;left:216px;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:12px 40px calc(12px + env(safe-area-inset-bottom))}#bar>div{max-width:980px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}#bar p{margin:0}
+@media(max-width:1080px){.browse{grid-template-columns:minmax(0,1fr);gap:18px}.names h2,.names ul{display:none}.names select{display:block;max-width:420px}}
+@media(max-width:860px){.shell{display:block}#nav{border:0}.stay{position:static;height:auto;padding:0;display:block}#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 12px;scrollbar-width:none}#tabs li{margin:0;flex:none}
+ #tabs button{padding:12px 10px;border-radius:0}#tabs [aria-current]{background:none;box-shadow:inset 0 -2px var(--accent)}#status{padding:10px 20px;border-bottom:1px solid var(--line)}main{padding:24px 20px 130px}#bar{left:0;padding-inline:20px}
+ .advice>li{grid-template-columns:26px minmax(0,1fr)}.advice p{grid-column:2}.advice p.soft{padding:0}.advice>li::before{grid-row:span 3}.advice h3{grid-column:2}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:640px){.top{padding:0 14px;gap:12px}#folder,.wideonly{display:none}.ask{grid-template-columns:minmax(0,1fr)}.item>summary{grid-template-columns:minmax(0,1fr) 10px}.item>summary .meta,.item>summary .chip{grid-column:1;grid-row:2}.item>summary::after{grid-column:2;grid-row:1}.body{padding-right:4px}
+ .links>li{grid-template-columns:minmax(0,1fr)}.links ul{margin:0 0 0 14px}.links ul::before{display:none}.links ul li:first-child::after{top:0}.links li li:only-child::after{display:block;bottom:50%}.links ul li{padding-left:20px}.links ul li::before{width:20px}}
+@media(max-width:400px){body:not(.start) .brand span{display:none}}
+@media(prefers-reduced-motion:reduce){.busy #dot{animation:none}}
+@media print{button,.top,#nav,#side,#bar,.menu{display:none!important}.shell{display:block}.view[hidden]{display:block!important}}
 </style></head><body>
-<header class="top"><b>Sheets2Data</b><div id="links"><span class="soft small">This page runs on your computer</span></div></header>
+<header class="top"><div class="brand"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="var(--accent)"/><path d="M5.5 7.5h11M5.5 11h11M5.5 14.5h5" stroke="var(--on)" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="12.8" width="3.6" height="3.6" rx=".8" fill="var(--on)"/></svg><span>Sheets2Data</span></div><span id="folder"></span>
+ <div id="links"></div><button id="talk" hidden aria-expanded="false" aria-controls="side">Ask Claude</button>
+ <details class="menu" id="take" hidden><summary class="button main">Download</summary><div class="pop">
+  <button id="asbook">One Excel file<span>A tidy sheet for each table.</span></button>
+  <button id="asall">Everything<span>That file, a database, CSV files and a guide, so that you can give the folder to any AI. In one zip.</span></button></div></details></header>
 <!-- web: body -->
-<div class="wrap"><main>
- <h1 id="title">Your data</h1>
- <p class="soft" id="lead"></p>
- <div class="jump" id="jump"></div>
- <div id="status" role="status"><span id="dot"></span><span id="now">Connecting</span></div>
+<div class="shell"><nav id="nav" aria-label="Your results"><div class="stay"><ul id="tabs"></ul><div id="status" role="status"><span id="dot"></span><span id="now">Connecting</span></div></div></nav>
+<main><div class="view"><p id="alert" role="alert" hidden></p><div class="head"><h1 id="title" tabindex="-1">Your data</h1><p id="lead"></p></div><section id="trouble"></section></div>
  <p id="said" class="unseen" role="status"></p>
- <div id="summary" style="margin-top:20px"></div>
- <section id="done"></section>
- <section id="trouble"></section>
- <section id="ideas"></section>
- <section id="data"></section>
- <section id="asks"></section>
- <section id="joined"></section>
- <section id="unsure"></section>
- <section id="proof"></section>
- <section id="todo"></section>
- <section id="questions"></section>
- <section id="map"></section>
- <section id="about"></section>
-</main>
-<aside id="side" hidden><div class="card" id="chat"><h2>Ask about your files</h2><div id="log" aria-live="polite"></div>
- <form id="ask"><label for="text" class="small soft">For example: which supplier did we spend most with?</label><textarea id="text" rows="2"></textarea>
- <div class="row"><button class="main">Send</button></div></form></div></aside></div>
+ <div class="view" id="v-new" hidden><section id="done"></section></div>
+ <div class="view" id="v-ideas"><section id="summary"></section><section id="ideas"></section></div>
+ <div class="view" id="v-data" hidden><section id="data"></section></div>
+ <div class="view" id="v-asks" hidden><section id="asks"></section><section id="questions"></section></div>
+ <div class="view" id="v-todo" hidden><section id="todo"></section></div>
+ <div class="view" id="v-links" hidden><section id="joined"></section><section id="map"></section><section id="uses"></section></div>
+ <div class="view" id="v-proof" hidden><section id="proof"></section><section id="unsure"></section><section id="about"></section></div>
+ <div class="view" id="v-help" hidden></div>
+</main></div>
+<aside id="side" hidden aria-label="Ask Claude"><header><h2>Ask Claude</h2><button class="link" id="quiet">Close</button></header><div id="log" aria-live="polite"></div>
+ <form id="ask"><label for="text" class="unseen">Your question</label><textarea id="text" rows="3" placeholder="Which supplier did we spend most with?"></textarea><div class="row"><button class="main">Send</button></div></form></aside>
 <div id="bar" hidden><div><p id="count"></p><button class="main" id="make">Make these changes</button></div></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -137,7 +164,6 @@ const ADVICE = {typed_over: "Put the formula back.", odd_formula: "Use the same 
   buried_number: "Put the number in a cell of its own and point the formulas to it.", unused_sheet: "Delete the sheet if nobody needs it."};
 
 // ---- the tables ----
-const opened = new Set(); let rows = {}, first = true;
 const NO_COMMAS = /(^|_)(id|no|nr|number|code|year|zip|phone|account|ref)(_|$)/;
 function cell(v, c, cents) {
   if (v == null) return "";
@@ -146,17 +172,20 @@ function cell(v, c, cents) {
   if (NO_COMMAS.test(c?.name || "") && Number.isInteger(v)) return String(v);
   return v.toLocaleString("en", c?.type === "percentage" ? {style: "percent", maximumFractionDigits: 2} : {minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: Math.abs(v) >= 10 ? 2 : 4});
 }
+let rows = {}, table_ = "", pane = "rows";
+const title = t => cap(words(t.name));
 function drawRows(t, box) {
   const r = rows[t.name], info = new Map(t.columns.map(c => [c.name, c])), at = r.columns.map((n, i) => [n, i]).filter(([n]) => info.has(n));
   const file = r.columns.indexOf("source_file"), sheet = r.columns.indexOf("source_sheet"), line = r.columns.findIndex(n => n === "source_row" || n === "source_cell");
   const number = i => r.rows.some(x => typeof x[i] === "number"), cents = r.columns.map((n, i) => info.get(n)?.type === "money" || r.rows.some(x => typeof x[i] === "number" && !Number.isInteger(x[i]))), from = x => file < 0 ? "" : `${x[file]}, ${x[sheet]}${line < 0 ? "" : r.columns[line] === "source_row" ? ", row " + x[line] : ", " + x[line]}`;
   const area = el("div", {className: "rows", tabIndex: 0, ariaLabel: `Rows of ${words(t.name)}`}, el("table", {}, el("thead", {}, el("tr", {}, ...at.map(([n, i]) => el("th", {scope: "col", className: (number(i) ? "n " : "") + (info.get(n).calculated ? "calc" : ""), title: info.get(n).calculated ? "Calculated" : "", textContent: cap(words(n))})),
-    file < 0 ? null : el("th", {scope: "col", textContent: "Where it is from"})), ),
+    file < 0 ? null : el("th", {scope: "col", textContent: "Where it is from"}))),
     el("tbody", {}, ...r.rows.map(x => el("tr", {}, ...at.map(([n, i]) => el("td", {className: number(i) ? "n" : "", textContent: cell(x[i], info.get(n), cents[i]), title: String(x[i] ?? "").length > 34 ? x[i] : ""})), file < 0 ? null : el("td", {className: "soft", textContent: from(x)}))))));
   area.setAttribute("role", "region");
-  const left = r.total - r.rows.length;
-  box.replaceChildren(area, el("div", {className: "row", style: "margin-top:8px;align-items:center"}, el("span", {className: "soft small", textContent: left ? `${many(r.rows.length, "row")} of ${r.total.toLocaleString("en")}` : r.total === 1 ? "That is the only row" : `All ${many(r.total, "row")}`}),
-    left && r.rows.length < 500 ? el("button", {className: "link", textContent: `Show ${Math.min(left, 25)} more`, ariaLabel: `Show ${Math.min(left, 25)} more rows of ${words(t.name)}`, onclick: () => load(t, box, true)}) : null));
+  const left = r.total - r.rows.length, was = box.querySelector(".rows")?.scrollTop || 0;
+  box.replaceChildren(area, el("div", {className: "row", style: "margin-top:8px;gap:14px"}, el("span", {className: "soft small", textContent: left ? `${r.rows.length.toLocaleString("en")} of ${many(r.total, "row")}` : r.total === 1 ? "1 row" : `All ${many(r.total, "row")}`}),
+    left && r.rows.length < 500 ? el("button", {className: "link small", textContent: `Show ${Math.min(left, 50)} more`, ariaLabel: `Show ${Math.min(left, 50)} more rows of ${words(t.name)}`, onclick: () => load(t, box, true)}) : left ? el("span", {className: "soft small", textContent: "The download has every row."}) : null));
+  area.scrollTop = was;
 }
 async function load(t, box, extra) {
   try {
@@ -165,110 +194,106 @@ async function load(t, box, extra) {
       const got = await (await api(`/api/rows?table=${encodeURIComponent(t.name)}&start=${have ? have.rows.length : 0}`)).json();
       rows[t.name] = have ? {...have, rows: have.rows.concat(got.rows)} : got;
     }
-    drawRows(t, box);
+    if (table_ === t.id && pane === "rows") drawRows(t, box);
   } catch (e) { box.replaceChildren(el("p", {className: "soft small", textContent: e.told ? e.message : STOPPED})) }
 }
-function tableCard(t) {
-  const box = el("div", {}, el("p", {className: "soft small", textContent: "Getting the rows"})), made = t.columns.some(c => c.calculated);
-  const d = el("details", {className: "card table", open: opened.has(t.id)}, el("summary", {}, el("h3", {textContent: cap(words(t.name))}), el("span", {className: "soft small", textContent: `${many(t.rows, "row")}, ${many(t.columns.length, "column")}`}),
-    el("p", {className: "what soft small", textContent: nice(t.description) + (/\bFrom |^Every name/.test(t.description) ? "" : ` From ${t.files.length > 1 ? `${t.files.length} files, ${t.files[0]} to ${t.files.at(-1)}` : t.files[0]}.`)})),
-    el("div", {className: "inside"}, box, el("details", {}, el("summary", {textContent: "What is in each column?"}), el("ul", {className: "small"}, ...t.columns.map(c => el("li", {}, el("b", {textContent: cap(words(c.name))}),
-      ": " + [c.calculated ? "calculated" : c.type + (c.currency ? `, ${c.currency}` : ""), c.key ? "tells the rows apart" : "", c.header && words(c.name) !== c.header.toLowerCase() ? `called “${c.header}” in Excel` : ""].filter(Boolean).join(", ") + ". " + nice(c.description || "")))),
-      el("p", {className: "soft small"}, "In the database this table is called ", el("code", {textContent: t.name}), made ? ", and with its calculated columns " : ".", made ? el("code", {textContent: t.name + "_full"}) : "", made ? "." : ""))));
-  d.ontoggle = () => { d.open ? (opened.add(t.id), load(t, box)) : opened.delete(t.id) };
-  return d;
+function drawColumns(t, box) {
+  const made = t.columns.some(c => c.calculated);
+  box.replaceChildren(el("div", {className: "scroll", style: "padding:0"}, el("table", {className: "wide", style: "min-width:560px"}, el("thead", {}, el("tr", {}, ...["Column", "Holds", "In your Excel files", "About"].map(x => el("th", {scope: "col", textContent: x})))),
+    el("tbody", {}, ...t.columns.map(c => el("tr", {}, el("th", {scope: "row"}, el("b", {textContent: cap(words(c.name))})), el("td", {textContent: c.calculated ? "calculated" : c.type + (c.currency ? `, ${c.currency}` : "")}), el("td", {textContent: c.header || ""}),
+      el("td", {className: "soft", textContent: [c.key ? "Tells the rows apart." : "", nice(c.description || "")].filter(Boolean).join(" ")})))))),
+    el("p", {className: "soft small", style: "margin-top:12px"}, "In the database this table is called ", el("code", {textContent: t.name}), made ? ", and with its calculated columns " : ".", made ? el("code", {textContent: t.name + "_full"}) : "", made ? "." : ""));
+}
+function drawSheet(t, box) {
+  const inner = el("div"), seg = (id, text) => el("button", {textContent: text, ariaPressed: String(pane === id), onclick: e => { pane = id; [...e.target.parentElement.children].forEach(b => b.ariaPressed = String(b === e.target)); fill() }});
+  const fill = () => pane === "rows" ? (rows[t.name] ? drawRows(t, inner) : (inner.replaceChildren(el("p", {className: "soft small", textContent: "Getting the rows"})), load(t, inner))) : drawColumns(t, inner);
+  box.replaceChildren(el("h2", {textContent: title(t)}), el("p", {className: "soft", style: "margin:4px 0 0", textContent: nice(t.description) + (/\bFrom |^Every name/.test(t.description) ? "" : ` From ${t.files.length > 1 ? `${t.files.length} files, ${t.files[0]} to ${t.files.at(-1)}` : t.files[0]}.`)}),
+    el("div", {className: "bar2"}, el("div", {className: "seg", role: "group", ariaLabel: "Show"}, seg("rows", "Rows"), seg("cols", "Columns")), el("span", {className: "soft small", textContent: `${many(t.rows, "row")}, ${many(t.columns.length, "column")}`})), inner);
+  fill();
 }
 function drawData(n) {
-  n.replaceChildren();
-  if (!D) return;
-  const big = D.tables.filter(t => t.kind !== "reference").sort((a, b) => b.rows - a.rows), lists = D.tables.filter(t => t.kind === "reference"), max = more.tables || 12;
-  if (!D.files && !D.skipped.length) return;
+  n.replaceChildren(); if (!D || !D.files && !D.skipped.length) return;
   if (!D.tables.length) return n.append(el("h2", {textContent: "No tables were found"}), el("p", {className: "soft", textContent: "These files hold no lists or reports that could be turned into tables."}));
-  if (first && big[0]) opened.add(big[0].id); first = false;
+  const big = D.tables.filter(t => t.kind !== "reference").sort((a, b) => b.rows - a.rows), lists = D.tables.filter(t => t.kind === "reference"), all = [...big, ...lists];
+  if (!all.some(t => t.id === table_)) table_ = all[0].id;
   const s = D.since, news = !s || s.first_time ? [] : [
     s.new_files?.length && `New since last time: ${s.new_files.join(", ")}.`, s.changed?.length && `${many(s.changed.length, "value")} in files you had before ${s.changed.length === 1 ? "is" : "are"} different now. The download lists them in the table about_changes.`,
     s.kept_files?.length && `Kept from last time, although the file is no longer in the folder: ${s.kept_files.map(f => f.file || f).join(", ")}.`, ...(s.notes || [])].filter(Boolean);
-  n.append(el("div", {className: "card"}, el("h2", {style: "margin:0 0 6px", textContent: "Take your data with you"}), el("div", {className: "row", style: "margin:10px 0"},
-      el("button", {className: "main", textContent: "Download as one Excel file", onclick: () => act(() => save("/api/data/workbook", "Your data.xlsx"))}),
-      el("button", {textContent: "Download everything", onclick: () => act(() => save("/api/data/package", "Your data.zip"))})),
-    el("p", {className: "soft small", style: "margin:0", textContent: "The Excel file has one tidy sheet for each table. “Everything” is a zip with that file, a database (SQLite), CSV files, a description of every column and a guide, so that you can give the folder to any AI."})),
-    ...news.map(t => el("p", {textContent: t})),
-    el("h2", {textContent: "Your tables"}), el("p", {className: "soft", textContent: "Open one to see its rows. Every row says which file and line it came from."}), ...big.slice(0, max).map(tableCard),
-    big.length > max ? el("button", {textContent: `Show ${big.length - max} more tables`, onclick: () => { more.tables = 1e9; shown.data = ""; draw() }}) : "");
-  if (lists.length) n.append(el("h3", {style: "margin-top:26px", textContent: "Lists they share"}), el("p", {className: "soft small", textContent: "Names that several tables use. Each one is written once, so the tables can be connected."}), ...lists.map(tableCard));
+  const sheet = el("div", {className: "sheet"}), buttons = new Map(), select = el("select", {ariaLabel: "Table", onchange: e => show(e.target.value)}, ...all.map(t => el("option", {value: t.id, textContent: `${title(t)} (${many(t.rows, "row")})`})));
+  const show = id => { table_ = id; select.value = id; buttons.forEach((b, k) => k === id ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")); drawSheet(all.find(t => t.id === id), sheet) };
+  const names = ts => el("ul", {}, ...ts.map(t => { const b = el("button", {onclick: () => show(t.id)}, title(t), el("i", {textContent: t.rows.toLocaleString("en")})); buttons.set(t.id, b); return el("li", {}, b) }));
+  n.append(...news.map(t => el("p", {textContent: t})), el("div", {className: "browse"}, el("div", {className: "names"}, select, el("h2", {textContent: "Tables"}), names(big), lists.length ? el("h2", {textContent: "Lists they share"}) : null, lists.length ? names(lists) : null), sheet));
+  show(table_);
 }
 // How to keep the files from now on. The fixed hints come first, and Claude's own ideas take their place.
 const future = it => it.mine && it.aim !== "correct" && !it.fs.some(f => f.wrong);
+const fold_ = (text, ...kids) => el("details", {className: "more"}, el("summary", {textContent: text}), ...kids);
+const bullets = (xs, name = "") => el("ul", {className: name}, ...xs.map(t => el("li", {textContent: t})));
 function drawIdeas(n) {
   n.replaceChildren(); if (!D?.tables.length) return;
-  const its = web ? [] : items().filter(future), hints = D.advice || [], max = more.ideas || 3;
-  const step = x => el("li", {}, el("h3", {textContent: x.title}), el("p", {textContent: x.why}), el("p", {}, el("b", {textContent: "Do this: "}), x.how));
-  const list = xs => el("div", {className: "card"}, el("ol", {className: "steps"}, ...xs.map(step)));
-  const good = D.fine.length ? el("details", {}, el("summary", {textContent: `Nothing to change found for ${many(D.fine.length, "other habit")}`}), el("ul", {className: "small"}, ...D.fine.map(t => el("li", {textContent: t})))) : null;
-  n.append(el("h2", {textContent: "Make your files ready for AI and for the future"}));
+  const its = web ? [] : items().filter(future), hints = D.advice || [];
+  const list = el("ol", {className: "advice"}, ...hints.map(x => el("li", {}, el("h3", {textContent: x.title}), el("p", {className: "soft", textContent: x.why}), el("p", {}, el("b", {textContent: "Do this: "}), x.how))));
   if (its.length) {
-    n.append(el("p", {className: "soft", textContent: `Claude suggests this, the most useful first. ${its.filter(choice).length} of ${its.length} decided. Nothing is changed until you approve it.`}), ...its.map(card));
-    if (hints.length) n.append(el("details", {}, el("summary", {textContent: `${many(hints.length, "general hint")} from fixed checks`}), list(hints)));
-    return follow(n, its);
+    n.append(accordion("ideas", its)); if (hints.length) n.append(el("div", {style: "margin-top:20px"}, fold_(`${many(hints.length, "general hint")} from fixed checks`, list)));
+    return follow(n, its, "ideas");
   }
-  if (!hints.length) return n.append(el("p", {className: "soft", textContent: "The fixed checks found no habits to change in these files."}));
-  n.append(el("p", {className: "soft", textContent: "What we saw in your files, and what to do from now on. Start with the first one."}), list(hints.slice(0, max)),
-    hints.length > max ? el("button", {textContent: `Show ${hints.length - max} more`, onclick: () => { more.ideas = 99; shown.ideas = ""; draw() }}) : "", good || "");
-  if (!web) return n.append(el("p", {className: "soft small", textContent: "These come from fixed checks. Claude's own suggestions replace them once it has read your files."}));
-  const text = el("textarea", {readOnly: true, rows: 9, value: D.ask_ai, ariaLabel: "Text for an AI"}), copy = el("button", {className: "main", textContent: "Copy this text"});
-  copy.onclick = async () => { try { await navigator.clipboard.writeText(D.ask_ai) } catch { text.select(); document.execCommand("copy") } copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy this text", 2500) };
-  n.append(el("details", {}, el("summary", {textContent: "Ask an AI for a plan"}), el("p", {textContent: "Paste this into the AI you use. It has the names of your tables, columns and files, and none of the rows. Nothing is sent from this page."}), text, el("div", {className: "row"}, copy)));
+  n.append(hints.length ? list : el("p", {textContent: "The fixed checks found no habits to change in these files."}));
+  if (hints.length && D.fine.length) n.append(el("div", {style: "margin-top:12px"}, fold_(`Nothing to change found for ${many(D.fine.length, "other habit")}`, bullets(D.fine, "soft"))));
+  if (!web) return;
+  const text = el("textarea", {readOnly: true, rows: 10, value: D.ask_ai, ariaLabel: "Text for an AI"}), copy = el("button", {textContent: "Copy for my AI"});
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(D.ask_ai) } catch { text.closest("details").open = true; text.select(); document.execCommand("copy") } copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy for my AI", 2500) };
+  n.append(el("div", {className: "panel"}, el("h2", {textContent: "Want advice that fits your business?"}), el("p", {className: "soft", textContent: "Copy a description of your data and paste it into the AI you use. It has the names of your tables, columns and files, and none of the rows. Nothing is sent from this page."}),
+    el("div", {className: "row"}, copy), fold_("See what is copied", text)));
 }
 // Each list or table, with the tables that point at it.
 function drawLinks(n) {
   n.replaceChildren(); if (!D?.tables.length) return;
   const by = new Map(), name = t => cap(words(t)); for (const l of D.links) by.set(l.to, [...(by.get(l.to) || []), l]);
-  n.append(el("h2", {textContent: "How the tables connect"}));
-  if (!by.size) return n.append(el("p", {className: "soft", textContent: "No names or numbers were found that connect one table to another."}));
+  if (!by.size) return n.append(el("p", {textContent: "No names or numbers were found that connect one table to another."}));
   const alone = D.tables.filter(t => !D.links.some(l => l.from === t.name || l.to === t.name)).map(t => name(t.name));
-  n.append(el("p", {className: "soft", textContent: "A line means that a table uses the names in the coloured box, so what you know from both can be put together."}),
+  n.append(el("h2", {textContent: "Between tables"}), el("p", {className: "soft", textContent: "The tables joined to a shaded one use the names in it."}),
     el("ul", {className: "links"}, ...[...by].sort((a, b) => b[1].length - a[1].length).map(([to, ls]) => el("li", {}, el("span", {className: "box", textContent: name(to)}),
       el("ul", {}, ...ls.map(l => el("li", {}, el("span", {className: "box", title: l.why}, name(l.from), el("small", {textContent: "by " + l.from_columns.map(words).join(" and ")}),
         l.not_found.length ? el("small", {className: "bad", textContent: `Not in ${words(to)}: ${l.not_found.slice(0, 4).join(", ")}${l.not_found.length > 4 ? ` and ${l.not_found.length - 4} more` : ""}`}) : null))))))),
-    alone.length ? el("p", {className: "soft small", textContent: `Not connected to anything: ${alone.join(", ")}.`}) : "",
-    el("details", {}, el("summary", {textContent: "How was this worked out?"}), el("ul", {className: "small"}, ...D.links.map(l => el("li", {textContent: `${name(l.from)} to ${words(l.to)}: ${nice(l.why)}. ${/formula/.test(l.basis) ? "A formula in your files says so." : /rows/.test(l.basis) ? "" : "Worked out from matching names, so check it."}`})))));
+    alone.length ? el("p", {className: "soft", textContent: `Not connected to anything: ${alone.join(", ")}.`}) : "",
+    fold_("How was this worked out?", bullets(D.links.map(l => `${name(l.from)} to ${words(l.to)}: ${nice(l.why)}. ${/formula/.test(l.basis) ? "A formula in your files says so." : /rows/.test(l.basis) ? "" : "Worked out from matching names, so check it."}`), "small")));
 }
 // Names and columns that may be the same. Nothing is merged before the person says so.
-const ASK = {merge_names: ["Yes, the same", "No, they are different"], join_columns: ["Yes, the same", "No, they are different"], reject_links: ["Yes, remove it", "No, keep it"], periods: ["Yes, use that", "No"]};
+const ASK = {merge_names: ["Yes, the same", "No, different"], join_columns: ["Yes, the same", "No, different"], reject_links: ["Yes, remove it", "No, keep it"], periods: ["Yes, use that", "No"]};
 const askItems = () => (D?.asks || []).map(a => ({...a, ids: [a.key], fs: []}));
 function drawAsks(n) {
   const its = askItems(), open = its.filter(a => !choice(a)), done = its.filter(choice); n.replaceChildren(); if (!its.length) return;
   const easy = open.filter(a => /^the same apart from/.test(a.why));
-  n.append(el("h2", {textContent: open.length ? "Are these the same?" : "Your answers about names"}), el("p", {className: "soft", textContent: open.length ? "Nothing is merged until you say so. Your answer is used in the tables here and in the downloads. Your files stay as they are." : "These are used in the tables and the downloads. You can change them."}));
-  if (easy.length > 1) n.append(el("div", {className: "row", style: "margin:0 0 14px"}, el("button", {textContent: `Yes to the ${easy.length} that differ only in capitals, spaces or punctuation`, onclick: () => decide(easy.map(a => a.key), "yes")})));
-  const max = more.asks || 8, show = [...open.slice(0, max), ...done.slice(0, Math.max(max, 20))], left = open.length + done.length - show.length;
+  if (S.plan?.questions.length) n.append(el("h2", {textContent: "About your data"}));
+  if (easy.length > 1) n.append(el("div", {className: "row", style: "margin:8px 0 14px"}, el("button", {textContent: `Yes to the ${easy.length} that differ only in capitals, spaces or punctuation`, onclick: () => decide(easy.map(a => a.key), "yes")})));
+  const max = more.asks || 8, show = [...open.slice(0, max), ...done.slice(0, Math.max(max, 20))], left = open.length + done.length - show.length, list = el("div", {className: "list"});
   for (const a of show) {
-    const c = choice(a), [yes, no] = ASK[a.kind], title = el("h3", {textContent: a.title, tabIndex: -1}), b = (t, v, main) => el("button", {textContent: t, className: main ? "main" : "", ariaLabel: `${t}: ${a.title}`, onclick: () => decide([a.key], v)});
+    const c = choice(a), [yes, no] = ASK[a.kind], name = el("h3", {textContent: a.title, tabIndex: -1}), b = (t, v, main) => el("button", {textContent: t, className: main ? "main" : "", ariaLabel: `${t}: ${a.title}`, onclick: () => decide([a.key], v)});
     const used = a.used && Object.entries(a.used).sort((x, y) => y[1] - x[1]).map(([k, v]) => `“${k}” is used ${v === 1 ? "once" : v + " times"}`).join(", ");
-    const card = c ? el("div", {className: "card done"}, el("div", {}, title, el("p", {className: "soft small", textContent: ({yes, fine: no, unsure: "Not sure yet, so not changed"})[c] + "."})), el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + a.title, onclick: () => decide([a.key], null)})) :
-      el("div", {className: "card open"}, title, used && el("p", {textContent: used + "."}), a.why && el("p", {}, el("b", {textContent: a.by === "assistant" ? "Claude says: " : "Why it was noticed: "}), plain(a.why) + (/[.?!]$/.test(a.why) ? "" : ".")), el("p", {className: "soft small", textContent: "If yes: " + nice(a.detail)}),
-        el("div", {className: "row"}, b(yes, "yes", true), b(no, "fine"), b("Not sure", "unsure")));
-    card.dataset.k = a.key; n.append(card);
+    const why = a.why && (a.by === "assistant" ? "Claude says: " : "") + cap(plain(a.why)) + (/[.?!]$/.test(a.why) ? "" : ".");
+    const row = c ? el("div", {className: "ask decided"}, name, el("div", {className: "row", style: "gap:14px"}, el("span", {className: "chip " + c, textContent: ({yes: yes.replace("Yes, t", "T").replace("Yes, r", "R").replace("Yes, u", "U"), fine: no.replace("No, ", "").replace(/^./, x => x.toUpperCase()), unsure: "Not sure yet"})[c]}), el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + a.title, onclick: () => decide([a.key], null)}))) :
+      el("div", {className: "ask open"}, el("div", {}, name, el("p", {className: "soft", textContent: [used && used + ".", why].filter(Boolean).join(" ")}), el("p", {className: "soft small", textContent: "If yes: " + nice(a.detail)})), el("div", {className: "row"}, b(yes, "yes"), b(no, "fine"), b("Not sure", "unsure")));
+    row.dataset.k = a.key; list.append(row);
   }
-  if (left) n.append(el("button", {textContent: `Show ${Math.min(left, 25)} more of ${left}`, onclick: () => { more.asks = max + 25; shown.asks = ""; draw() }}));
+  n.append(list); if (left) n.append(el("button", {style: "margin-top:14px", textContent: `Show ${Math.min(left, 25)} more of ${left}`, onclick: () => { more.asks = max + 25; shown.asks = ""; draw() }}));
   follow(n, its);
 }
 function drawUnsure(n) {
   n.replaceChildren(); if (!D?.tables.length && !D?.skipped.length) return;
-  const w = D.warnings.map(t => (D.tables.some(x => t.startsWith(x.name)) ? cap : x => x)(nice(t.replace(/ 00:00:00\b/g, "")))), part = w.slice(0, 6), rest = w.slice(6), list = xs => el("ul", {}, ...xs.map(t => el("li", {textContent: t})));
-  n.append(el("h2", {id: "check", textContent: "Left out, or not certain"}));
-  if (D.skipped.length) n.append(el("p", {}, el("b", {textContent: `${many(D.skipped.length, "file")} could not be read:`})), list(D.skipped.map(([f, y]) => `${f}: ${y}`)));
-  if (w.length) n.append(el("p", {}, el("b", {textContent: "Please check:"})), list(part), rest.length ? el("details", {}, el("summary", {textContent: `See ${rest.length} more`}), list(rest.slice(0, 200))) : "");
-  if (D.left_out.length) n.append(el("p", {className: "soft", textContent: w.length ? "Not copied as data, and why:" : "Nothing needs your attention. These figures were not copied as data, and why:"}), el("ul", {className: "soft"}, ...D.left_out.map(x => el("li", {textContent: `${many(x.count, "figure")}: ${x.reason}.`}))));
-  if (D.sheets.length) n.append(el("details", {}, el("summary", {textContent: `${many(D.sheets.length, "sheet was", "sheets were")} not turned into a table`}), list(D.sheets.slice(0, 200).map(x => `${x.file}, sheet “${x.sheet}”: ${x.status}${x.note ? `, ${x.note}` : ""}`))));
+  const w = D.warnings.map(t => (D.tables.some(x => t.startsWith(x.name)) ? cap : x => x)(nice(t.replace(/ 00:00:00\b/g, "")))), rest = w.slice(6);
+  if (D.skipped.length) n.append(el("h2", {textContent: `${many(D.skipped.length, "file")} could not be read`}), bullets(D.skipped.map(([f, y]) => `${f}: ${y}`)));
+  if (w.length) n.append(el("h2", {textContent: "Please check"}), bullets(w.slice(0, 6)), rest.length ? fold_(`See ${rest.length} more`, bullets(rest.slice(0, 200))) : "");
+  if (D.left_out.length) n.append(el("h2", {textContent: "Left out, and why"}), el("table", {}, el("tbody", {}, ...D.left_out.map(x => el("tr", {}, el("td", {className: "n", style: "width:1%;padding-right:20px", textContent: x.count.toLocaleString("en")}), el("td", {textContent: cap(x.reason) + "."}))))));
+  if (D.sheets.length) n.append(el("div", {style: "margin-top:10px"}, fold_(`${many(D.sheets.length, "sheet was", "sheets were")} not turned into a table`, bullets(D.sheets.slice(0, 200).map(x => `${x.file}, sheet “${x.sheet}”: ${x.status}${x.note ? `, ${x.note}` : ""}`)))));
 }
 function drawProof(n) {
   n.replaceChildren(); const p = D?.proof; if (!p?.figures_on_sheets) return;
-  const num = x => x.toLocaleString("en"), none = (k, t) => p[k] ? `${num(p[k])} ${t}` : `none ${t}`, t = p.totals, o = p.other_formulas, all = t.all + o.all;
-  n.append(el("h2", {textContent: "Is everything there?"}), el("div", {className: "card"}, p.complete ? null : el("span", {className: "tag bad", textContent: "Not complete"}),
-    el("p", {textContent: `Your sheets hold ${num(p.figures_on_sheets)} figures and dates. ${num(p.in_data + p.in_headers)} are in the tables and ${num(p.left_out)} were left out, for the reasons listed above. ${cap(none("lost", "lost"))}, ${none("counted_twice", "counted twice")}, ${none("changed", "changed")}.`}),
-    all ? el("p", {textContent: `Working out your formulas again from the tables gives Excel's own result for ${num(t.equal + o.equal)} of ${num(all)}${t.all ? `, including ${num(t.equal)} of ${num(t.all)} totals` : ""}.` + (t.not_known + o.not_known ? ` For ${num(t.not_known + o.not_known)} there is no result to compare with.` : "")}) : null,
-    el("p", {className: "soft", style: "margin:0", textContent: p.means})));
+  const num = x => x.toLocaleString("en"), t = p.totals, o = p.other_formulas, all = t.all + o.all, stat = (name, v, bad) => el("div", {}, el("dt", {textContent: name}), el("dd", {className: bad ? "bad" : "", textContent: num(v)})), wrong = p.counted_twice || p.changed;
+  n.append(el("dl", {className: "stats"}, stat("Figures on your sheets", p.figures_on_sheets), stat("In the tables", p.in_data + p.in_headers), stat("Left out, with a reason", p.left_out), stat("Lost", p.lost, p.lost)),
+    p.complete ? "" : el("p", {}, el("b", {textContent: "This is not complete. "}), "Do not rely on these tables before you have looked at what is missing."),
+    wrong ? el("p", {textContent: `${num(p.counted_twice)} counted twice, ${num(p.changed)} changed.`}) : "",
+    all ? el("p", {textContent: `Every sum is worked out by code, not by AI. Working out your formulas again from the tables gives Excel's own result for ${num(t.equal + o.equal)} of ${num(all)}${t.all ? `, including ${num(t.equal)} of ${num(t.all)} totals` : ""}.` + (t.not_known + o.not_known ? ` For ${num(t.not_known + o.not_known)} there is no result to compare with.` : "")}) : "",
+    el("p", {className: "soft", textContent: p.means}));
 }
 
 // ---- one thing to look at ----
@@ -287,7 +312,7 @@ const fixable = it => it.fs.some(f => f.fixable);
 const said = (it, c) => it.kind ? {yes: "Done", fine: "Left as they are", unsure: "Not sure yet"}[c] : ({yes: "Approved", fine: future(it) ? "Left as it is" : "Meant to be like that", unsure: web && !fixable(it) ? "To look into" : "Not sure yet"})[c];
 const table = (heads, rows) => el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((h, i) => el("th", {scope: "col", className: i ? "n" : "", textContent: h})))),
   el("tbody", {}, ...rows.map(([name, note, a, z]) => el("tr", {}, el("th", {scope: "row"}, name, note && el("div", {className: "soft small", textContent: note})),
-    el("td", {className: "n", textContent: amount(a, name)}), el("td", {className: "n new", textContent: amount(z, name)})))));
+    el("td", {className: "n", textContent: amount(a, name)}), el("td", {className: "n new"}, el("span", {textContent: amount(z, name)}))))));
 const near = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); e.target.work() } }), {rootMargin: "300px"});
 function effect(it, box) {  // worked out when the card comes near the screen: it recalculates the files
   const ids = it.fs.filter(f => f.fixable).map(f => f.id);
@@ -300,45 +325,44 @@ function effect(it, box) {  // worked out when the card comes near the screen: i
     const real = rows.filter(r => !/variance|difference/i.test(r[0] + r[1])), top = (real.length ? real : rows).slice(-3).reverse();
     if (!rows.length) return box.replaceChildren(el("p", {className: "soft small", textContent: "None of the figures this page can calculate would change today."}));
     box.replaceChildren(table(["Figure", "Now", "Corrected"], top));
-    if (rows.length > top.length) box.append(el("details", {}, el("summary", {textContent: `See all ${rows.length} figures that change`}),
+    if (rows.length > top.length) box.append(el("details", {className: "more"}, el("summary", {textContent: `See all ${rows.length} figures that change`}),
       table(["Figure", "Now", "Corrected"], rows.slice(0, 200).map(([n, note, a, z, cell]) => [n, [note, place(cell)].filter(Boolean).join(" · "), a, z]))));
   }).catch(() => box.replaceChildren());
   box.append(el("p", {className: "soft small", textContent: "Working out what would change"}));
   near.observe(box);
 }
-function card(it) {
-  const ids = it.ids, k = ids.join(), done = choice(it), wrong = it.fs.some(f => f.wrong), fix = fixable(it), title = el("h3", {textContent: it.title, tabIndex: -1});
-  const b = (text, c, main) => el("button", {textContent: text, className: main ? "main" : "", ariaLabel: `${text}: ${it.title}`, onclick: () => decide(ids, c)});
-  let n;
-  if (done) {
-    n = el("div", {className: "card done"}, el("div", {}, title, el("p", {className: "soft small", textContent: `${said(it, done)}. ${it.fs[0]?.cells[0] ? place(it.fs[0].cells[0]) : ""}`})),
-      el("button", {className: "link", textContent: "Change", ariaLabel: "Change your answer: " + it.title, onclick: () => decide(ids, null)}));
-  } else {
-    const box = el("div"); effect(it, box);
-    n = el("div", {className: "card open"},
-      !it.mine ? el("span", {className: "tag", textContent: it.cells[0].split(" › ")[0]}) : wrong ? el("span", {className: "tag bad", textContent: "Can make a figure wrong"}) : el("span", {className: "tag", textContent: it.effort ? `Takes ${it.effort}` : "Risk or manual work"}),
-      title, el("p", {textContent: it.why}), it.how && el("p", {}, el("b", {textContent: it.mine ? "Proposal: " : fix ? "Correction: " : "What you can do: "}), it.how), box,
-      el("details", {}, el("summary", {textContent: "Where is this?"}), el("ul", {className: "small"}, ...it.cells.map(c => el("li", {textContent: place(c)})))),
-      !ids.length ? null : !web ? el("div", {className: "row"}, b("Yes, do it", "yes", true), b(future(it) ? "No, leave it" : "It's meant to be like that", "fine"), b("Not sure", "unsure")) :
+// One line for each thing. Open it to read it and decide. After an answer the next one opens.
+const opened = {};
+function item(it, g, open) {
+  const ids = it.ids, k = ids.join(), done = choice(it), fix = fixable(it), name = el("h3", {textContent: it.title});
+  const b = (text, c, main) => el("button", {textContent: text, className: main ? "main" : "", ariaLabel: `${text}: ${it.title}`, onclick: () => decide(ids, c)}), box = el("div"); effect(it, box);
+  const n = el("details", {className: "item " + (done ? "decided" : "open"), open, name: "l-" + g, ontoggle: () => { if (n.open) opened[g] = k; else if (opened[g] === k) opened[g] = "" }},
+    el("summary", {}, el("div", {style: "min-width:0"}, name, it.mine ? null : el("span", {className: "peek", textContent: it.why})), done ? el("span", {className: "chip " + done, textContent: said(it, done)}) : el("span", {className: "meta", textContent: it.mine ? it.effort ? `Takes ${it.effort}` : "" : it.cells[0].split(" › ")[0]})),
+    el("div", {className: "body"}, el("p", {textContent: it.why}), it.how && el("p", {}, el("b", {textContent: it.mine ? "Proposal: " : fix ? "Correction: " : "What you can do: "}), it.how), box,
+      it.cells.length ? fold_("Where is this?", bullets(it.cells.map(place), "small")) : null,
+      !ids.length ? null : done ? el("div", {className: "row"}, el("button", {textContent: "Change my answer", ariaLabel: "Change my answer: " + it.title, onclick: () => decide(ids, null)})) :
+        !web ? el("div", {className: "row"}, b("Yes, do it", "yes", true), b(future(it) ? "No, leave it" : "It's meant to be like that", "fine"), b("Not sure", "unsure")) :
         fix ? el("div", {className: "row"}, b("Approve this correction", "yes", true), b("It's meant to be like that", "fine"), b("Not sure", "unsure")) :
-          el("div", {className: "row"}, b("I'll look into it", "unsure"), b("It's meant to be like that", "fine")));
-  }
+          el("div", {className: "row"}, b("I'll look into it", "unsure"), b("It's meant to be like that", "fine"))));
   n.dataset.k = k; return n;
 }
-function group(name, its, heading, note) {
-  const max = more[name] || 20, rest = its.length - max;
-  return !its.length ? [] : [heading && el("h2", {textContent: heading}), note && el("p", {className: "soft", textContent: note}), ...its.slice(0, max).map(card),
-    rest > 0 ? el("button", {textContent: `Show ${Math.min(rest, 50)} more of ${rest}`, onclick: () => { more[name] = max + 50; shown.todo = ""; draw() }}) : null].filter(Boolean);
+function accordion(g, its) {
+  const max = more[g] || 25, rest = its.length - max, key = it => it.ids.join();
+  if (opened[g] === undefined) { const next = its.find(i => !choice(i)); opened[g] = next ? key(next) : "" }
+  return el("div", {}, el("div", {className: "list"}, ...its.slice(0, max).map(it => item(it, g, key(it) === opened[g]))),
+    rest > 0 ? el("button", {style: "margin-top:14px", textContent: `Show ${Math.min(rest, 50)} more of ${rest}`, onclick: () => { more[g] = max + 50; shown.todo = shown.ideas = ""; draw() }}) : null);
 }
-// After an answer the list is drawn again, so put the keyboard and screen reader where the person would go next.
-function follow(box, its) {
+// After an answer the list is drawn again, so open what is next and put the keyboard and screen reader there.
+function follow(box, its, g) {
   if (!moved) return;
-  const {k, choice: c} = moved, at = [...box.querySelectorAll(".card")], i = at.findIndex(n => n.dataset.k === k), it = its.find(x => x.ids.join() === k);
+  const {k, choice: c} = moved, at = [...box.querySelectorAll("[data-k]")], i = at.findIndex(n => n.dataset.k === k), it = its.find(x => x.ids.join() === k);
   if (i < 0 || !it) return;
   moved = null; if ((choice(it) || null) !== c) return;
   say("said", c ? `${said(it, c)}. ${its.filter(choice).length} of ${its.length} decided.` : "Your answer was removed.");
   const next = c ? [...at.slice(i), ...at].find(n => n.classList.contains("open")) || at[i] : at[i];
-  next.querySelector("h3").focus({preventScroll: true});
+  if (g) { opened[g] = c && next === at[i] ? "" : next.dataset.k; at.forEach(n => n.open = n.dataset.k === opened[g]) }
+  (next.querySelector("summary") || next.querySelector("h3")).focus({preventScroll: true});
+  const r = next.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight - 160) next.scrollIntoView({block: "center"});
 }
 
 // ---- how the files fit together ----
@@ -354,12 +378,12 @@ function drawMap(box) {
     }
   }
   const joined = new Set([...flows.values(), ...same.values()].flat()), reps = all.filter(r => joined.has(r.name)), alone = all.length - reps.length;
-  box.append(el("h2", {textContent: "How figures move between your files"}));
+  box.append(el("h2", {textContent: "Between files"}));
   if (!reps.length) return box.append(el("p", {className: "soft", textContent: "No figures or names were found that link one file to another."}));
   box.append(el("p", {className: "soft", textContent: "Arrows show figures moving from one file to another. Dotted lines mean the files use the same names."
     + (alone ? ` ${many(alone, "other report has", "other reports have")} no links that were found.` : "")}));
   const how = {formula: "Formula link", pasted: "Copied by hand", "shared names": "Same names used"};
-  const list = el("details", {open: reps.length > 24}, el("summary", {textContent: "See each link"}), el("ul", {className: "small"}, ...links.map(l => el("li", {textContent: `${how[l.kind] || l.kind}: ${l.a} and ${l.b}. ${l.why[0].toUpperCase() + l.why.slice(1)}. ${l.basis === "stated" ? "A formula says so." : "Worked out from matching figures or names, so check it."}`}))));
+  const list = el("details", {className: "more", open: reps.length > 24}, el("summary", {textContent: "See each link"}), el("ul", {className: "small"}, ...links.map(l => el("li", {textContent: `${how[l.kind] || l.kind}: ${l.a} and ${l.b}. ${l.why[0].toUpperCase() + l.why.slice(1)}. ${l.basis === "stated" ? "A formula says so." : "Worked out from matching figures or names, so check it."}`}))));
   if (reps.length > 24) return box.append(list);
   const level = Object.fromEntries(reps.map(r => [r.name, 0]));
   for (let k = 0; k < reps.length; k++) for (const [a, b] of flows.values()) if (level[b] <= level[a] && level[a] < 3) level[b] = level[a] + 1;
@@ -386,86 +410,110 @@ function drawMap(box) {
     svg.append(s("path", {d: small ? `M${x} ${y}C${x} ${y + 26} ${u} ${v - 26} ${u} ${v}` : `M${x} ${y}C${x + 35} ${y} ${u - 35} ${v} ${u} ${v}`, "marker-end": "url(#a)"}));
   }
   const fit = Math.floor((W - 24) / 7.9);
-  for (const r of reps) { const [x, y] = pos[r.name], g = s("g", {}); g.append(s("title", {}, r.files.join(", ")), s("rect", {x, y, width: W, height: H, rx: 8}), s("text", {x: x + 13, y: y + 24}, r.name.length > fit ? r.name.slice(0, fit - 1) + "…" : r.name), s("text", {x: x + 13, y: y + 43, class: "f"}, many(r.files.length, "file"))); svg.append(g) }
+  for (const r of reps) { const [x, y] = pos[r.name], g = s("g", {}); g.append(s("title", {}, r.files.join(", ")), s("rect", {x, y, width: W, height: H, rx: 8}), s("text", {x: x + 13, y: y + 24}, cap(r.name.length > fit ? r.name.slice(0, fit - 1) + "…" : r.name)), s("text", {x: x + 13, y: y + 43, class: "f"}, many(r.files.length, "file"))); svg.append(g) }
   box.append(el("div", {className: "scroll"}, svg), list);
 }
 
+// ---- the screens ----
+const VIEWS = {new: "New files", ideas: "Suggestions", data: "Data", asks: "Questions", todo: web ? "Worth a look" : "Mistakes", links: "Connections", proof: "Completeness", help: "About this page"};
+let view = "ideas", chosen = false, tabs = {}, read = null, delivered = null;
+for (const id in VIEWS) { const i = el("i"), b = el("button", {onclick: () => go(id)}, el("span", {textContent: VIEWS[id]}), i), li = el("li", {hidden: true}, b); tabs[id] = {li, b, i}; $("tabs").append(li) }
+function go(id, focus = true) {
+  view = id; chosen = true; draw(); scrollTo(0, 0); tabs[id].li.scrollIntoView({block: "nearest", inline: "nearest"});
+  if (focus) $("title").focus({preventScroll: true});
+}
+function lead(its) {
+  const mine = its.filter(i => i.mine && !future(i)), ideas = web ? [] : its.filter(future), of = xs => `${xs.filter(choice).length} of ${xs.length} decided.`, total = (D?.tables || []).reduce((n, t) => n + t.rows, 0);
+  return {
+    new: "Corrected copies of your files. Your originals were not touched.",
+    ideas: ideas.length ? `From Claude, the most useful first. Nothing is changed until you approve it. ${of(ideas)}` : D?.advice?.length ? "What we saw in your files, and what to do from now on, so that people, programs and AI can use them." + (web ? "" : " These come from fixed checks. Claude's own suggestions replace them once it has read your files.") : "",
+    data: D ? `${many(D.files, "file")} turned into ${many(D.tables.length, "table")} with ${many(total, "row")}. Look through them before you use them.` : "",
+    asks: "Nothing is merged until you say so. Your answers are used in the tables and the downloads. Your files stay as they are.",
+    todo: web ? `Fixed checks, with no AI, compare your formulas, totals and months. They miss most mistakes, and many of the things they point at are harmless.${its.length ? " " + of(its) : ""}`
+      : S.plan ? mine.length ? `Nothing is changed until you approve it, and then only in copies. ${of(mine)}` : "Claude found no mistakes. That does not prove every figure is right." : "Claude reads every sheet and lists the mistakes here. That has not happened yet.",
+    links: "How your tables and files belong together.", proof: "What was taken from your sheets, what was left out, and why.", help: ""}[view];
+}
 const checked = () => S.stage === "ready" || !!S.findings;
 function draw() {
-  const its = items(), act1 = S.activity?.at(-1), data = S.data || {};
-  say("title", "Your data" + (S.folder && S.folder !== "my-files" ? ": " + S.folder : ""));
-  const files = D?.files ?? 0, count = (D?.tables || []).length, total = (D?.tables || []).reduce((n, t) => n + t.rows, 0);
-  say("lead", count ? `${many(files, "file")} turned into ${many(count, "table")} with ${many(total, "row")}. Look through them before you use them. Your files were not changed.` : "");
-  redraw("jump", [!!D?.tables.length, D?.asks, D?.warnings, S.decisions, S.plan], n => {
-    const ask = askItems().filter(a => !choice(a)).length, warn = D?.warnings.length || 0;
-    n.replaceChildren(...[D?.tables.length && ["data", "Download your data"], ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "correction") + " to decide"])(its.filter(i => i.mine && !future(i) && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
-  });
+  const its = items(), act1 = S.activity?.at(-1), data = S.data || {}, any = !!D?.tables.length, empty = !web && !!D && !D.files && !D.skipped.length;
+  if (S.delivery && delivered !== null && JSON.stringify(S.delivery) !== delivered) { view = "new"; chosen = true; scrollTo(0, 0) }
+  if (S.stage) delivered = JSON.stringify(S.delivery || null);
+  if (D && !empty && !chosen) view = any ? "ideas" : "proof";
+  const undecided = xs => xs.filter(i => !choice(i)).length, asks = askItems(), qs = S.plan?.questions || [], mine = its.filter(i => i.mine && !future(i)), ideas = web ? [] : its.filter(future);
+  const there = {new: !!S.delivery, ideas: any, data: !!D && !empty, asks: asks.length || qs.length, todo: checked() || S.unchecked, links: any || S.reports?.length > 1, proof: !empty && (!!D || S.skipped?.length || S.proof), help: web};
+  const count = {ideas: ideas.length ? undecided(ideas) : D?.advice?.length, data: D?.tables.length, asks: undecided(asks) + qs.length, todo: web ? undecided(its) : undecided(mine), proof: D?.warnings.length};
+  for (const id in tabs) { const {li, b, i} = tabs[id]; li.hidden = !there[id]; i.textContent = count[id] ? count[id].toLocaleString("en") : ""; id === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); $("v-" + id).hidden = id !== view }
+  const folder = S.folder && S.folder !== "my-files" ? S.folder : ""; say("folder", cap(folder)); document.title = (folder ? cap(folder) + " - " : "") + "Sheets2Data";
+  say("title", empty ? "No files yet" : there[view] ? view === "todo" && !web && S.plan ? "Mistakes Claude found" : view === "new" ? "Your new files are ready" : VIEWS[view] : D || S.stage === "error" ? VIEWS[view] : "Reading your files"); say("lead", empty ? "Put your Excel files in the folder, and this page will read them." : there[view] ? lead(its) : "");
+  $("take").hidden = !any;
   const waiting = (S.chat || []).some(m => m.who === "you" && !m.sent), st = $("status");
   const working = data.building ? D ? "Updating your tables" : "Making your tables" : "";
   let now = working ? working + "…" : S.unchecked && !checking ? "Your tables are ready. Nothing was uploaded." : S.stage !== "ready" && S.stage !== "error" ? (S.stage || "Connecting") + "…" : S.error || (web ? "Made inside this browser tab. Nothing was uploaded." : S.busy ? act1.text : S.listening ? "Claude is ready for your questions and answers" :
     waiting ? "Claude has not picked up your message yet. In the Claude window, type: carry on" : S.plan ? "Finished. To ask something here, type “carry on” in the Claude window first" : "Your tables are ready. Claude is reading the files next");
   if (notice) now = notice;
-  say("now", now); st.className = notice || S.error || (waiting && !S.listening && !S.busy) ? "off" : working || (S.stage !== "ready" && !(S.unchecked && !checking)) || S.busy ? "busy" : "";
+  const off = !!(notice || S.error && !empty || (waiting && !S.listening && !S.busy));
+  say("now", now); st.hidden = off || empty; st.className = working || (S.stage !== "ready" && !(S.unchecked && !checking)) || S.busy ? "busy" : ""; $("alert").hidden = !off; say("alert", off ? now : "");
   // The tables. They do not wait for the checks, and the checks do not need them.
-  redraw("trouble", [data.error, !!D], n => n.replaceChildren(...(data.error ? [el("div", {className: "card"}, el("h2", {style: "margin:0 0 6px", textContent: D ? "The tables could not be updated" : "The tables could not be made"}), el("p", {style: "margin:0", textContent: data.error}))] : [])));
+  redraw("trouble", [data.error, !!D], n => n.replaceChildren(...(data.error ? [el("div", {className: "panel", style: "margin:0 0 24px"}, el("h2", {textContent: D ? "The tables could not be updated" : "The tables could not be made"}), el("p", {textContent: data.error}))] : [])));
   redraw("ideas", [D?.advice, D?.tables, S.plan, S.findings, S.decisions], drawIdeas);
   redraw("data", [D?.tables, D?.since], drawData);
-  redraw("asks", [D?.asks, S.decisions], drawAsks);
+  redraw("asks", [D?.asks, S.decisions, !!S.plan?.questions.length], drawAsks);
   redraw("joined", [D?.links, D?.tables], drawLinks);
   redraw("unsure", [D?.warnings, D?.left_out, D?.sheets, D?.skipped, D?.tables], drawUnsure);
   redraw("proof", [D?.proof], drawProof);
-  redraw("summary", [S.plan?.summary], n => n.replaceChildren(...(S.plan ? [el("p", {textContent: S.plan.summary})] : [])));
+  redraw("summary", [S.plan?.summary], n => n.replaceChildren(...(S.plan ? [el("p", {style: "max-width:46rem;margin-bottom:24px", textContent: S.plan.summary})] : [])));
   redraw("done", [S.delivery], n => {
     const d = S.delivery; n.replaceChildren(); if (!d) return;
-    const rows = d.figures.filter(f => f[4]), list = xs => el("ul", {}, ...xs.map(t => el("li", {textContent: plain(t)})));
-    n.append(el("h2", {id: "new", tabIndex: -1, textContent: "Your new files are ready"}), el("div", {className: "card"}, list(d.changes),
-      el("p", {}, el("b", {textContent: `${many(rows.length, "calculated figure")} changed. ${many(d.kept, "figure is", "figures are")} exactly as before.`})),
-      d.outside?.length ? el("div", {}, el("p", {}, el("b", {textContent: "Check that you wanted this:"})), list(d.outside)) : null,
-      el("div", {className: "row", style: "margin:14px 0 6px"}, el("button", {className: "main", textContent: "Download the new files", onclick: getFiles})),
-      el("p", {className: "soft small", textContent: `${many(d.files.length, "Excel file")} and a list of what changed, in one zip. Changed cells are yellow. Open each file in Excel and save it once. Your originals were not touched.`}),
-      rows.length ? el("details", {}, el("summary", {textContent: "See every figure that changed"}), table(["Figure", "Before", "After"], rows.slice(0, 500).map(([lab, cell, a, z]) => { const [n, note] = figure(lab); return [n, [note, place(cell)].filter(Boolean).join(" · "), a, z] })),
-        rows.length > 500 ? el("p", {className: "soft small", textContent: "The first 500 are shown. The download lists all of them."}) : null) : null,
-      d.handover.length ? el("div", {style: "margin-top:16px"}, el("h3", {textContent: "What to do from now on"}), list(d.handover)) : null,
-      d.unchecked.length ? el("p", {textContent: `${many(d.unchecked.length, "new formula")} could not be checked here. Look at them in Excel: ${d.unchecked.slice(0, 5).map(place).join("; ")}`}) : null,
-      d.losses.length ? el("p", {textContent: `Not carried over, so copy these from your originals: ${d.losses.join("; ")}`}) : null,
-      d.rebuilt?.length ? el("p", {textContent: `Check how these look, as their styling may differ: ${d.rebuilt.join("; ")}`}) : null,
-      d.unknown ? el("p", {className: "soft small", textContent: `${many(d.unknown, "other formula")} in these files could not be recalculated here. Excel works them out when you open the files.`}) : null,
-      d.edits?.length ? el("details", {}, el("summary", {textContent: "See every edit"}), el("table", {}, el("thead", {}, el("tr", {}, ...["Where", "Before", "After"].map(t => el("th", {textContent: t})))),
-        el("tbody", {}, ...d.edits.slice(0, 500).map(x => el("tr", {}, ...x.map(t => el("td", {textContent: t}))))))) : null));
+    const rows = d.figures.filter(f => f[4]);
+    n.append(el("div", {className: "row", style: "margin:0 0 24px"}, el("button", {className: "main", textContent: "Download the new files", onclick: getFiles}), el("span", {className: "soft small", textContent: `${many(d.files.length, "Excel file")} and a list of what changed, in one zip.`})),
+      el("h2", {textContent: "What changed"}), bullets(d.changes.map(plain)), el("p", {textContent: `${many(rows.length, "calculated figure")} changed. ${many(d.kept, "figure is", "figures are")} exactly as before.`}),
+      d.outside?.length ? el("div", {}, el("h2", {textContent: "Check that you wanted this"}), bullets(d.outside.map(plain))) : "",
+      rows.length ? fold_("See every figure that changed", el("div", {className: "body", style: "padding:0"}, table(["Figure", "Before", "After"], rows.slice(0, 500).map(([lab, cell, a, z]) => { const [n, note] = figure(lab); return [n, [note, place(cell)].filter(Boolean).join(" · "), a, z] }))),
+        rows.length > 500 ? el("p", {className: "soft small", textContent: "The first 500 are shown. The download lists all of them."}) : null) : "",
+      d.edits?.length ? fold_("See every edit", el("table", {className: "wide"}, el("thead", {}, el("tr", {}, ...["Where", "Before", "After"].map(t => el("th", {scope: "col", textContent: t})))), el("tbody", {}, ...d.edits.slice(0, 500).map(x => el("tr", {}, ...x.map(t => el("td", {textContent: t}))))))) : "",
+      el("h2", {textContent: "What to do now"}), bullets(["Open each file in Excel and save it once. Changed cells are yellow.", ...d.handover.map(plain)]),
+      ...[d.unchecked.length && `${many(d.unchecked.length, "new formula")} could not be checked here. Look at them in Excel: ${d.unchecked.slice(0, 5).map(place).join("; ")}`,
+        d.losses.length && `Not carried over, so copy these from your originals: ${d.losses.join("; ")}`, d.rebuilt?.length && `Check how these look, as their styling may differ: ${d.rebuilt.join("; ")}`,
+        d.unknown && `${many(d.unknown, "other formula")} in these files could not be recalculated here. Excel works them out when you open the files.`].filter(Boolean).map(t => el("p", {textContent: t})));
   });
   redraw("todo", [S.plan, S.findings, S.decisions, S.unchecked, checking, S.stage === "error"], n => {
-    const mine = its.filter(i => i.mine && !future(i)), hints = its.filter(i => !i.mine), done = mine.filter(choice).length; n.replaceChildren();
+    const hints = its.filter(i => !i.mine); n.replaceChildren();
     if (web) {
-      const fixed = "Fixed checks, with no AI, compare your formulas, totals and months. They miss most mistakes, and many of the things they point at are harmless.";
-      if (S.unchecked || checking) return n.append(el("h2", {textContent: "Worth a look"}), el("p", {className: "soft", textContent: fixed}), checking ? el("p", {textContent: "Checking. This page waits until it is done, and large files can take minutes."}) :
-        el("div", {}, el("p", {className: "soft", textContent: "These files are large, so this can take minutes, and the buttons above wait meanwhile. Download your data first."}), el("button", {textContent: "Run the checks", onclick: check})));
+      if (S.unchecked || checking) return n.append(checking ? el("p", {textContent: "Checking. This page waits until it is done, and large files can take minutes."}) :
+        el("div", {}, el("p", {textContent: "These files are large, so this can take minutes, and the rest of the page waits meanwhile. Download your data first."}), el("button", {textContent: "Run the checks", onclick: check})));
       if (S.stage === "error" && !S.findings) return;
-      n.append(...(its.length ? group("all", its, "Worth a look", `${fixed} ${its.filter(choice).length} of ${its.length} decided.`) : [el("h2", {textContent: "Worth a look"}), el("p", {className: "soft", textContent: "The fixed checks found nothing. They miss most mistakes, so that does not mean the files are right."})]));
-    } else {
-      if (!checked()) return;
-      if (S.plan) n.append(...(mine.length ? group("mine", mine, "What Claude found", `${done} of ${mine.length} decided. Most valuable first. Nothing is changed until you approve it.`) : [el("h2", {textContent: "What Claude found"}), el("p", {className: "soft", textContent: "Claude found no mistakes. That does not prove every figure is right."})]));
-      else n.append(el("h2", {textContent: "What Claude finds"}), el("p", {className: "soft", textContent: "Claude reads every sheet and lists the mistakes here. That has not happened yet."}));
-      if (hints.length) n.append(el("details", {open: !!more.open, ontoggle: e => more.open = e.target.open}, el("summary", {textContent: `${many(hints.length, "hint")} from the fixed checks`}),
-        el("p", {className: "soft", textContent: "Claude uses these as a start. They miss most mistakes, and many point at nothing wrong."}), ...group("hints", hints)));
+      n.append(its.length ? accordion("todo", its) : el("p", {textContent: "The fixed checks found nothing. They miss most mistakes, so that does not mean the files are right."}));
+      return follow(n, its, "todo");
     }
-    follow(n, its.filter(i => !future(i)));
+    if (!checked()) return;
+    if (mine.length) n.append(accordion("todo", mine));
+    if (hints.length) { opened.hints ??= ""; n.append(el("div", {style: "margin-top:20px"}, el("details", {className: "more", open: !!more.open, ontoggle: e => { if (e.target.className === "more") more.open = e.target.open }}, el("summary", {textContent: `${many(hints.length, "hint")} from the fixed checks`}),
+      el("p", {className: "soft", textContent: "Claude uses these as a start. They miss most mistakes, and many point at nothing wrong."}), accordion("hints", hints)))) }
+    follow(n, moved && mine.some(i => i.ids.join() === moved.k) ? mine : hints, moved && mine.some(i => i.ids.join() === moved.k) ? "todo" : "hints");
   });
   redraw("questions", [S.plan?.questions], n => {
-    const qs = S.plan?.questions || []; n.replaceChildren(); if (!qs.length) return;
+    n.replaceChildren(); if (!qs.length) return;
     const boxes = qs.map((q, i) => [q, el("textarea", {id: "q" + i, rows: 1})]), go = el("button", {className: "main", textContent: "Send answers to Claude"});
-    go.onclick = () => { const t = boxes.filter(b => b[1].value.trim()).map(([q, a]) => `${q}\nAnswer: ${a.value.trim()}`).join("\n\n"); if (t) act(async () => { await api("/api/message", {text: t}); boxes.forEach(b => b[1].value = "") }) };
-    n.append(el("h2", {textContent: "Questions only you can answer"}), el("div", {className: "card"}, ...boxes.map(([q, a]) => el("div", {className: "q"}, el("label", {htmlFor: a.id, textContent: q}), a)), go));
+    go.onclick = () => { const t = boxes.filter(b => b[1].value.trim()).map(([q, a]) => `${q}\nAnswer: ${a.value.trim()}`).join("\n\n"); if (t) act(async () => { await api("/api/message", {text: t}); boxes.forEach(b => b[1].value = ""); say("said", "Your answers were sent."); talk(true) }) };
+    n.append(el("h2", {textContent: "From Claude, about your business"}), el("div", {style: "max-width:46rem;margin-top:14px"}, ...boxes.map(([q, a]) => el("div", {className: "q"}, el("label", {htmlFor: a.id, textContent: q}), a)), go));
   });
   if (checked()) redraw("map", [S.reports, S.links], drawMap);
-  redraw("about", [S.plan?.reports, D ? 0 : S.skipped, S.proof], n => {
+  redraw("uses", [S.plan?.reports], n => {
     n.replaceChildren();
-    if (S.plan?.reports.length) n.append(el("h2", {textContent: "What each file is for"}), ...S.plan.reports.map(r => el("div", {className: "card"}, el("h3", {textContent: r.name}), el("p", {textContent: r.purpose}),
-      r.monthly_steps.length ? el("details", {}, el("summary", {textContent: "What someone does by hand each time"}), el("ul", {}, ...r.monthly_steps.map(t => el("li", {textContent: t})))) : null)));
-    if (!D && S.skipped?.length) n.append(el("h2", {textContent: "Not read, or read in part"}), el("ul", {}, ...S.skipped.map(([f, w]) => el("li", {textContent: `${f}: ${w}`}))));
-    if (S.proof) n.append(el("h2", {textContent: "Who does the sums?"}), el("p", {className: "soft", textContent: `Every sum is worked out by code, not by AI. ${S.proof.matched.toLocaleString("en")} of ${S.proof.cells.toLocaleString("en")} formulas were recalculated and match the result Excel saved` + (S.proof.untranslated ? `; ${S.proof.untranslated.toLocaleString("en")} use something this tool cannot check yet.` : ".")}));
+    if (S.plan?.reports.length) n.append(el("h2", {textContent: "What each file is for"}), el("div", {className: "list", style: "margin-top:10px"}, ...S.plan.reports.map(r => el("details", {className: "item"}, el("summary", {}, el("h3", {textContent: cap(r.name)}), el("span")), el("div", {className: "body"}, el("p", {textContent: r.purpose}),
+      r.monthly_steps.length ? el("p", {textContent: "What someone does by hand each time:"}) : null, r.monthly_steps.length ? bullets(r.monthly_steps) : null)))));
   });
-  $("side").hidden = false;
-  if (!web) redraw("log", S.chat, n => { n.replaceChildren(...S.chat.map(m => el("div", {className: "msg " + m.who, textContent: m.text}))); n.scrollTop = n.scrollHeight });
+  redraw("about", [D ? 0 : S.skipped, S.proof, D?.proof], n => {
+    n.replaceChildren();
+    if (!D && S.skipped?.length) n.append(el("h2", {textContent: "Not read, or read in part"}), bullets(S.skipped.map(([f, w]) => `${f}: ${w}`)));
+    if (S.proof && !D?.proof?.figures_on_sheets) n.append(el("h2", {textContent: "Who does the sums?"}), el("p", {textContent: `Every sum is worked out by code, not by AI. ${S.proof.matched.toLocaleString("en")} of ${S.proof.cells.toLocaleString("en")} formulas were recalculated and match the result Excel saved` + (S.proof.untranslated ? `; ${S.proof.untranslated.toLocaleString("en")} use something this tool cannot check yet.` : ".")}));
+  });
+  $("talk").hidden = web;
+  if (!web) {
+    redraw("log", S.chat, n => { n.replaceChildren(...S.chat.map(m => el("div", {className: "msg " + m.who, textContent: m.text}))); if (!S.chat.length) n.append(el("p", {className: "soft small", textContent: "Ask anything about your files. Claude looks it up and answers here."})); n.scrollTop = n.scrollHeight });
+    const said = (S.chat || []).filter(m => m.who !== "you").length; if (read === null || !$("side").hidden) read = said;
+    redraw("talk", said - read, n => n.replaceChildren("Ask Claude", ...(said > read ? [el("i", {textContent: said - read, ariaLabel: "new answers"})] : [])));
+  }
   const yes = its.filter(i => choice(i) === "yes").length, asked = (S.chat || []).findLast(m => m.who === "you" && m.text.startsWith("Make the changes")), wait = !!asked && !asked.sent;
   $("bar").hidden = !yes || !(web || S.plan) || JSON.stringify(S.approved) === JSON.stringify(S.delivery?.approved); $("make").disabled = wait || making;
   say("make", !web ? "Make these changes" : making ? "Working" : "Make corrected copies");
@@ -474,8 +522,14 @@ function draw() {
 let making = false;
 $("make").onclick = () => web ? act(async () => {
   making = true; draw();
-  try { await api("/api/correct", {}); setTimeout(() => { $("new")?.focus({preventScroll: true}); $("done").scrollIntoView({block: "start"}) }, 50) } finally { making = false }
+  try { await api("/api/correct", {}); setTimeout(() => go("new"), 50) } finally { making = false }
 }) : act(() => api("/api/message", {text: "Make the changes I approved."}));
+function talk(open) { $("side").hidden = !open; document.body.classList.toggle("talk", open); $("talk").ariaExpanded = String(open); draw(); if (open) $("text").focus() }
+$("talk").onclick = () => talk($("side").hidden); $("quiet").onclick = () => { talk(false); $("talk").focus() };
+const menu = $("take"), shut = () => menu.open = false;
+$("asbook").onclick = () => { shut(); act(() => save("/api/data/workbook", "Your data.xlsx")) }; $("asall").onclick = () => { shut(); act(() => save("/api/data/package", "Your data.zip")) };
+addEventListener("click", e => { if (!menu.contains(e.target)) shut() });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (menu.open) { shut(); menu.firstElementChild.focus() } else if (!$("side").hidden) $("quiet").click() });
 const save = async (path, name) => {
   const url = URL.createObjectURL(await (await api(path, {})).blob());
   el("a", {href: url, download: name}).click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -493,10 +547,13 @@ async function tick() {
   try {
     S = await (await api("/api/state")).json();
     if (web && S.data.building) { draw(); S = await (await api("/api/tables", {})).json() }
-    if (!S.data.ready) D = null, seen = 0; else if (S.data.version !== seen) { const got = await (await api("/api/data")).json(); D = got; seen = S.data.version; rows = {} }
+    if (!S.data.ready) D = null, seen = 0; else if (S.data.version !== seen) {
+      const got = await api("/api/data").then(r => r.json()).catch(e => { if (web || !e.told) throw e });  // told: the files changed meanwhile, so look again next time
+      if (got) { D = got; seen = S.data.version; rows = {} }
+    }
     const f = JSON.stringify(S.findings); if (f !== stamp) { stamp = f; effects = {}; more = {} } if (notice === STOPPED) notice = "";
   } catch (e) { notice = e.told ? e.message : STOPPED }
   draw(); if (!web) timer = setTimeout(tick, 1500);
 }
-if (web) Object.assign(web, {check, stage: t => { if (checking) { S.stage = t; draw() } }, show: () => { S = {}; D = null; seen = 0; shown = {}; first = true; opened.clear(); stamp = notice = ""; return tick() }}); else tick();
+if (web) Object.assign(web, {check, stage: t => { if (checking) { S.stage = t; draw() } }, show: () => { S = {}; D = null; seen = 0; shown = {}; view = "ideas"; chosen = false; delivered = null; table_ = ""; pane = "rows"; for (const g in opened) delete opened[g]; stamp = notice = ""; return tick() }}); else tick();
 </script></body></html>

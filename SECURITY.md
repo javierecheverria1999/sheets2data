@@ -45,5 +45,5 @@ If you find a way through any of these, please report it.
   checked. `SHEETS2DATA_HOME` chooses another folder for the libraries.
 - **To read before you install:** the plugin adds one skill (`.claude/skills/check-my-files/SKILL.md`) and one command (`bin/`). It has no hooks,
   no background services and no MCP servers. Claude Code does not update it by itself unless you turn that on. To stay on one
-  release, add the marketplace with its tag, such as `javierecheverria1999/sheets2data#v0.2.0`.
+  release, add the marketplace with its tag, such as `javierecheverria1999/sheets2data#v0.3.0`.
 - **To limit what may be sent to Claude,** use the settings and agreement of your Claude plan. Sheets2Data has no such control of its own.

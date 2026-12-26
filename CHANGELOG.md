@@ -2,6 +2,17 @@
 
 What is different for someone using Sheets2Data. The newest version is first.
 
+## 0.3.0
+
+**A new page.** Everything used to be on one long page. Now each part has its own screen, with a menu that shows how much is waiting for you.
+
+- **Suggestions, Data, Questions, Mistakes, Connections and Completeness** are one click away, and Download is always in the corner.
+- **Your data** opens as a table you can scroll, with a list of the tables beside it and an explanation of every column.
+- **One thing to decide at a time.** Open a line to read it. After your answer the next one opens.
+- **Ask Claude** opens beside whatever you are looking at, and shows when there is a new answer.
+- The browser version, the reports, dark mode and phones have the same new look.
+- Fixed: when files changed while the page was reading them, a message stayed on the page until it was reloaded.
+
 ## 0.2.0
 
 finsheet is now **Sheets2Data**. Drop in the files a company uses, and get clean, connected data with advice on how to keep it AI-friendly and future-proof.

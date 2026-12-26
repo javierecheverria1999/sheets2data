@@ -7,7 +7,7 @@ together and connects them, so that people, programs and AI can use them. Every 
 change in the way you keep your files. With Claude, it works like a careful consultant: advice for your business, the mistakes in your files, and
 corrected copies once you agree.
 
-![The page: suggestions from your own files, then your data to download](docs/page.png)
+![The page: suggestions from your own files, with your data, questions and mistakes one click away](docs/page.png)
 
 *The company in the picture is invented.*
 

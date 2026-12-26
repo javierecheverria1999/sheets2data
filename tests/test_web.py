@@ -44,7 +44,7 @@ def test_the_whole_visit(company, tmp_path):
     app = WebApp(company, tmp_path, stages.append)
     s = call(app, "/api/tables")  # the tables come first, and can be used while the checks have not run
     assert s["unchecked"] and s["data"]["ready"] and stages == ["Starting", "Making your tables"]
-    assert len(call(app, "/api/data")["tables"]) == 15 and len(call(app, "/api/rows?table=staff")["rows"]) == 5
+    assert len(call(app, "/api/data")["tables"]) == 15 and len(call(app, "/api/rows?table=sales_orders")["rows"]) == 50
     s = call(app, "/api/check")
     assert stages[2:] == ["Reading your files", "Looking for problems", "Checking the sums", "ready"] and not s["unchecked"]
     assert len(s["findings"]) == 13 and s["proof"] == {"cells": 972, "matched": 972, "untranslated": 0} and s["plan"] is None
@@ -135,6 +135,16 @@ def test_every_kind_of_finding_says_what_to_do():
     html = (ROOT / "src/sheets2data/data/app.html").read_text("utf-8")
     advice = set(re.findall(r"(\w+): \"", html[html.index("const ADVICE"):html.index("// ---- the tables")]))
     assert set(TITLES) <= advice, set(TITLES) - advice
+
+
+def test_the_scripts_only_use_parts_the_page_has():
+    app, start = ((ROOT / n).read_text("utf-8") for n in ("src/sheets2data/data/app.html", "web/start.html"))
+    made = {"v-"}  # the start of names that are given while the page runs
+    for html, used in ((app, app), (app + start, start)):
+        ids = set(re.findall(r'\bid="([\w-]+)"', html))
+        assert set(re.findall(r'(?:\$|redraw|say)\("([\w-]+)"', used)) - ids - made == set()
+    views = re.search(r"const VIEWS = \{(.*?)\};", app)[1]
+    assert {"v-" + v for v in re.findall(r"(\w+): (?:\"|web)", views)} <= set(re.findall(r'\bid="([\w-]+)"', app))
 
 
 def test_the_local_page_has_nothing_from_the_website():

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sheets2data",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turns a folder of Excel files into clean, connected data, suggests how to keep it AI-friendly and future-proof, and corrects mistakes in copies once you agree.",
   "author": {
     "name": "Sheets2Data contributors",
