@@ -9,18 +9,18 @@ from .tools import _show
 HEAD = ("<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
         "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src 'unsafe-inline'\">")  # no scripts, no network
 CSS = """
-:root{--ink:#1d2523;--soft:#5b6764;--line:#dbe1df;--bg:#fbfcfb;--card:#fff;--accent:#0b6b57;--bad:#a8321f;--badbg:#fbeeeb}
-@media(prefers-color-scheme:dark){:root{--ink:#e6ebe9;--soft:#9aa7a3;--line:#33403c;--bg:#141a18;--card:#1b2321;--accent:#62c7ae;--bad:#f0917f;--badbg:#38211d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px}
-h2{font-size:1.25rem;margin:44px 0 12px}h3{font-size:1.02rem;margin:0 0 6px}p{margin:0 0 10px}
-.soft{color:var(--soft)}section>ol,section>ul{padding-left:22px}li{margin:0 0 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 12px}
-.wrong h3{color:var(--bad)}code{font:.86em ui-monospace,monospace;overflow-wrap:anywhere}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}
-th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+:root{color-scheme:light dark;--ink:#16201d;--soft:#596560;--line:#e2e7e5;--bg:#fff;--accent:#0b6b57;--bad:#a5301d}
+@media(prefers-color-scheme:dark){:root{--ink:#e6ebe9;--soft:#9da9a4;--line:#29312e;--bg:#151a18;--accent:#69c8b0;--bad:#f29a87}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:48px 24px 96px}h1{font-size:1.625rem;line-height:1.25;letter-spacing:-.018em;font-weight:650;margin:0 0 8px}
+h2{font-size:1.125rem;letter-spacing:-.008em;font-weight:650;margin:44px 0 10px}h3{font-size:.9375rem;font-weight:600;margin:0 0 4px}p{margin:0 0 8px;overflow-wrap:anywhere}
+.soft{color:var(--soft)}section>ol,section>ul{padding-left:20px}li{margin:0 0 4px}
+.card{border-top:1px solid var(--line);padding:16px 0 12px}.card:last-child{border-bottom:1px solid var(--line)}
+.wrong h3{color:var(--bad)}code{font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.875rem}
+th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--soft);font-weight:500;font-size:.8125rem}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-summary{cursor:pointer;color:var(--accent)}details{margin-top:8px}
+summary{cursor:pointer;color:var(--accent);font-weight:500}details{margin-top:8px}
 """
 
 
@@ -55,7 +55,7 @@ def build(ws, plan=None, author=""):
     out = [f"{HEAD}<title>What your Excel files do</title><style>{CSS}</style></head><body><main>",
            "<h1>What your Excel files do, and what to fix</h1>",
            f"<p class=soft>{len(f.books)} files in {len(f.series)} reports. {cells:,} formulas read."
-           f" {len(wrong)} problems that can make a figure wrong, {len(rest)} process issues.</p>"]
+           f" {len(wrong)} problem{'s' * (len(wrong) != 1)} that can make a figure wrong, {len(rest)} process issue{'s' * (len(rest) != 1)}.</p>"]
     if plan:
         out.append(f"<p>{e(plan['summary'])}</p><section><h2>Improvements, most valuable first</h2>")
         for n, i in enumerate(plan["improvements"], 1):

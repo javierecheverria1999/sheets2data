@@ -5,22 +5,24 @@
 <meta name="description" content="Turn your Excel files into connected, tidy data. Runs in your browser: your files are never uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b57'/%3E%3Cpath d='M8 11h16M8 21h9' stroke='%23fff' stroke-width='3'/%3E%3Crect x='19' y='18' width='6' height='6' fill='%23ffe08a'/%3E%3C/svg%3E">
 <style>
-body.start .wrap,body.start #bar{display:none!important}
-#start{max-width:1160px;margin:0 auto;padding:30px 20px 80px;display:grid;gap:44px 56px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
-@media(max-width:860px){#start{grid-template-columns:minmax(0,1fr);padding-top:14px}}
-#start h1{font-size:clamp(1.85rem,1.2rem + 2.6vw,2.75rem);line-height:1.1;letter-spacing:-.026em;max-width:15em;margin-bottom:14px}
-.lead{font-size:1.1rem;max-width:36em;margin-bottom:22px}
-#zone{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;padding:30px 26px;background:var(--card)}
-#zone.over{border-style:solid;border-color:var(--accent);background:var(--tint)}
-#zone h2{margin:0 0 4px}.touch{display:none}@media(hover:none){.touch{display:inline}.mouse{display:none}}
-#example{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}#example p{margin:0}
-.safe{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin-top:22px}.safe p:last-of-type{margin:0}
+body.start .shell,body.start #bar,body.start #take{display:none!important}body.start .top{border-color:transparent}
+#start{max-width:1160px;margin:0 auto;padding:48px 24px 88px;display:grid;gap:56px 72px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+#start main{padding:0}#start h1{font-size:clamp(1.875rem,1.2rem + 2.4vw,2.625rem);line-height:1.12;letter-spacing:-.028em;max-width:14em;margin-bottom:14px}
+.lead{font-size:1.0625rem;line-height:1.55;max-width:35em;margin-bottom:28px}
+#zone{border:1.5px dashed var(--strong);border-radius:12px;padding:36px 28px;background:var(--side);text-align:center;transition:border-color .12s,background .12s}#zone .row{justify-content:center;margin-top:18px}
+#zone.over{border-style:solid;border-color:var(--accent);background:var(--tint)}#zone h2{margin:0 0 4px;font-size:1.1875rem}#zone p{margin:0 auto;max-width:30em}
+.touch{display:none}@media(hover:none){.touch{display:inline}.mouse{display:none}}
+#example{margin-top:14px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;justify-content:center;font-size:.875rem;color:var(--soft)}
+.safe{margin-top:22px;font-size:.875rem}.safe>p{margin:0}
 #oops{background:var(--badbg);border-radius:8px;padding:12px 16px;margin:0 0 16px}#oops p{margin:0}
-#work{border:1px solid var(--line);border-radius:14px;padding:26px;background:var(--card)}#work h2{margin:0 0 14px}
-#steps{list-style:none;padding:0;margin:0 0 16px}#steps li{display:flex;gap:12px;align-items:baseline;color:var(--soft)}#steps li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:2px solid var(--line)}
-#steps li.now{color:var(--ink);font-weight:600}#steps li.now::before,#steps li.ok::before{background:var(--accent);border-color:var(--accent)}#steps li.ok{color:var(--ink)}
-progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0 0 14px}
-#start section h2{margin-top:0}#start section+section{margin-top:34px}
+#work{border:1px solid var(--line);border-radius:12px;padding:28px;background:var(--side)}#work h2{margin:0 0 16px;font-size:1.1875rem}
+#steps{list-style:none;padding:0;margin:0 0 18px}#steps li{display:flex;gap:12px;align-items:baseline;color:var(--soft);margin:0 0 8px}#steps li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--strong)}
+#steps li.now{color:var(--ink);font-weight:600}#steps li.now::before,#steps li.ok::before{background:var(--accent);box-shadow:none}#steps li.now::before{animation:p 1s infinite alternate}#steps li.ok{color:var(--ink)}
+progress{width:100%;height:6px;accent-color:var(--accent);display:block;margin:0 0 16px}
+#start section h2{margin:0 0 14px}#start section+section{margin-top:40px}#help p{max-width:44rem}#start #help{font-size:.875rem;color:var(--soft)}#start #help h2{color:var(--ink);margin-bottom:6px}
+.sample{border:1px solid var(--line);border-radius:10px;overflow:hidden}.sample>div:not(.rows){padding:14px 16px}.sample>div+div,.sample>.rows+div{border-top:1px solid var(--line)}.sample .rows{border-width:1px 0 0;border-radius:0}.sample .rows th,.sample .rows td{padding-inline:16px}.sample p{margin:2px 0 0}
+@media(max-width:860px){#start{grid-template-columns:minmax(0,1fr);padding:24px 20px 72px;gap:48px}#zone{padding:28px 18px}}
+@media(prefers-reduced-motion:reduce){#steps li.now::before{animation:none}}
 </style>
 <!-- end head -->
 <!-- body -->
@@ -35,7 +37,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
   <p class="soft">Works with .xlsx, .xlsm and .csv. Give it every month of the same report if you have them: it puts them in one table.</p>
   <div class="row"><button class="main" id="pick">Choose files</button><button id="pickdir">Choose a folder</button></div>
   <input type="file" id="file" multiple accept=".xlsx,.xlsm,.csv,.xls,.xlsb" hidden><input type="file" id="dir" webkitdirectory hidden>
-  <div id="example"><button id="try">Try the example company</button><p class="soft small">14 files of an invented coffee company.</p></div>
+  <div id="example"><span>No files at hand?</span><button class="link" id="try">Try the example company</button><span>14 files of an invented coffee company.</span></div>
  </div>
  <div id="work" hidden>
   <h2 id="job" tabindex="-1"></h2>
@@ -45,20 +47,19 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
   <button id="stop">Stop</button>
  </div>
  <div class="safe"><p><b>Your files stay on this device.</b> They are read inside this browser tab and are never uploaded. There is no account, no cookies and no tracking.</p>
-  <details class="small"><summary>How can I be sure?</summary>
+  <details class="more"><summary>How can I be sure?</summary>
    <p>The page tells your browser to block it from contacting anything except this website and the public address it loads the Python language from (jsDelivr). Neither receives your files. As with any website, both can see that you visited.</p>
    <p>You can test it. Try the example company, turn off your internet, then choose “Use other files” and use your own. It still works. The <a href="{{REPO}}">code is public</a>.</p></details></div>
 </main>
 <div>
  <section aria-labelledby="sample"><h2 id="sample">What you get</h2>
-  <div class="card"><h3>Costs ledger</h3><p class="soft small">156 rows, put together from 3 monthly files</p>
+  <div class="sample"><div><h3>Costs ledger</h3><p class="soft small">156 rows, put together from 3 monthly files</p></div>
    <div class="rows" tabindex="0" role="region" aria-label="Rows of the example"><table><thead><tr><th scope="col">Date</th><th scope="col">Supplier</th><th scope="col" class="n">Amount</th></tr></thead>
    <tbody><tr><td>2 Jan 2025</td><td>Finca Clara Export</td><td class="n">2,718.61</td></tr><tr><td>20 Jan 2025</td><td>Finca Clara Export</td><td class="n">2,641.26</td></tr><tr><td>20 Jan 2025</td><td>Alta Vista Beans</td><td class="n">1,985.79</td></tr></tbody></table></div>
-   <p class="small" style="margin:12px 0 0">Connected to <b>Supplier list</b> by supplier, and to <b>Categories</b> by category.</p></div>
-  <div class="card"><h3>What to change from now on</h3><p style="margin:8px 0 0">“Nordic Freight” and “Nordik Freight” may be the same, written differently.</p>
-   <p style="margin:6px 0 0"><b>Do this:</b> Keep one list of suppliers, and let people pick from it.</p></div>
-  <p class="soft small">From the example company. Every row says which file and line it came from.</p></section>
- <section id="help" class="card"><h2>What this page cannot do</h2>
+   <div><p class="small" style="margin:0">Connected to <b>Supplier list</b> by supplier, and to <b>Categories</b> by category.</p></div>
+   <div><h3>Keep one list of suppliers</h3><p class="soft small">“Nordic Freight” and “Nordik Freight” may be the same, written differently. Let people pick from a list.</p></div></div>
+  <p class="soft small" style="margin-top:10px">From the example company. Every row says which file and line it came from.</p></section>
+ <section id="help"><h2>What this page cannot do</h2>
   <p>It has no AI, so its suggestions come from fixed checks. It can misunderstand a layout, so look at the tables before you use them. It also points at a few things worth a look, but misses most mistakes in the files.</p>
   <p><b>For advice that fits your business, a review of every sheet, and answers to your questions,</b> use Sheets2Data with Claude: <a href="{{REPO}}#start">open the project in Claude Code</a> and say “make my Excel files ready for AI”. Claude reads parts of your files, so those parts are sent to Anthropic. You need a Claude plan or API key.</p></section>
 </div>
@@ -118,7 +119,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
   }
   const help = $("help"), corner = help.parentElement;
   function screen(name) {
-    (name === "results" ? $("side") : corner).append(help);
+    (name === "results" ? $("v-help") : corner).append(help);
     const working = name === "work";
     document.body.className = name === "results" ? "" : "start";
     $("start").hidden = name === "results"; again.hidden = name !== "results"; $("zone").hidden = working; $("work").hidden = !working; clearTimeout(slow);
@@ -140,8 +141,8 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
       if (none) s = await (await sheets2dataWeb.api("/api/check", {})).json();  // it says why files could not be read
       if (mine !== turn) return;
       if (none && s.stage === "error" && !s.findings) return oops(s.error);
-      unsaved = false; $("chat").hidden = true;
-      screen("results"); await sheets2dataWeb.show(); $("title").tabIndex = -1; $("title").focus({preventScroll: true}); scrollTo(0, 0);
+      unsaved = false;
+      screen("results"); await sheets2dataWeb.show(); $("title").focus({preventScroll: true}); scrollTo(0, 0);
       const size = (args.files || []).reduce((n, f) => n + f.size, 0);
       if (s.unchecked && size < SMALL) sheets2dataWeb.check();
     } catch (e) {
@@ -194,7 +195,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
     if (unsaved && !confirm("Your answers will be lost. Use other files?")) return;
     screen("choose"); unsaved = false; $("pick").focus(); scrollTo(0, 0);
   }});
-  const code = Object.assign(document.createElement("a"), {href: "{{REPO}}", textContent: "Code"});
+  const code = Object.assign(document.createElement("a"), {className: "wideonly", href: "{{REPO}}", textContent: "Code"});
   $("links").replaceChildren(again, code);
   addEventListener("beforeunload", e => { if (unsaved) e.preventDefault() });
 }

@@ -64,4 +64,4 @@ After changing the libraries in `pyproject.toml`, make `requirements.txt` again 
 
 People who installed the plugin only get an update when the version changes. Change it in `pyproject.toml` and
 `.claude-plugin/plugin.json`, and describe what changed for users in `CHANGELOG.md`. A test checks that the three agree.
-Then tag the commit, such as `v0.2.0`, so that companies can stay on it.
+Then tag the commit, such as `v0.3.0`, so that companies can stay on it.
