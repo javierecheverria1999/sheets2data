@@ -258,7 +258,7 @@ def test_every_delivery_is_kept_with_a_record_that_can_be_checked(app):
     with zipfile.ZipFile(io.BytesIO(app.package())) as z:  # the zip holds the latest
         assert sorted(z.namelist()) == ["What changed.html", "management_report_2025-03.xlsx"]
         page = z.read("What changed.html").decode()
-    for text in (app.done["when"], old_hash, app.done["hashes"][0][3], "sheets2data " + first["version"], "Operating profit", "A. Clerk"):
+    for text in (app.done["when"], old_hash, app.done["hashes"][0][3], "Sheets2Data " + first["version"], "Operating profit", "A. Clerk"):
         assert text in page, text
     assert "<b>marketing" not in page and "A. Clerk" not in (app.out / "deliveries" / first["folder"] / "What changed.html").read_text("utf-8")
     assert json.loads((app.out / "delivery.json").read_text("utf-8"))["record"]["folder"] == app.done["folder"]

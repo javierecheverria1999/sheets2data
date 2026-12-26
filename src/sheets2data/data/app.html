@@ -284,7 +284,7 @@ function items() {
 }
 const choice = it => { const c = (it.fs.length ? it.fs.map(f => f.key) : it.ids).map(k => S.decisions[k]?.choice); return c.length && c.every(Boolean) ? c[0] : null };
 const fixable = it => it.fs.some(f => f.fixable);
-const said = (it, c) => it.kind ? {yes: "Done", fine: "Left as they are", unsure: "Not sure yet"}[c] : ({yes: "Approved", fine: "Meant to be like that", unsure: web && !fixable(it) ? "To look into" : "Not sure yet"})[c];
+const said = (it, c) => it.kind ? {yes: "Done", fine: "Left as they are", unsure: "Not sure yet"}[c] : ({yes: "Approved", fine: future(it) ? "Left as it is" : "Meant to be like that", unsure: web && !fixable(it) ? "To look into" : "Not sure yet"})[c];
 const table = (heads, rows) => el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((h, i) => el("th", {scope: "col", className: i ? "n" : "", textContent: h})))),
   el("tbody", {}, ...rows.map(([name, note, a, z]) => el("tr", {}, el("th", {scope: "row"}, name, note && el("div", {className: "soft small", textContent: note})),
     el("td", {className: "n", textContent: amount(a, name)}), el("td", {className: "n new", textContent: amount(z, name)})))));
@@ -319,7 +319,7 @@ function card(it) {
       !it.mine ? el("span", {className: "tag", textContent: it.cells[0].split(" › ")[0]}) : wrong ? el("span", {className: "tag bad", textContent: "Can make a figure wrong"}) : el("span", {className: "tag", textContent: it.effort ? `Takes ${it.effort}` : "Risk or manual work"}),
       title, el("p", {textContent: it.why}), it.how && el("p", {}, el("b", {textContent: it.mine ? "Proposal: " : fix ? "Correction: " : "What you can do: "}), it.how), box,
       el("details", {}, el("summary", {textContent: "Where is this?"}), el("ul", {className: "small"}, ...it.cells.map(c => el("li", {textContent: place(c)})))),
-      !ids.length ? null : !web ? el("div", {className: "row"}, b("Yes, do it", "yes", true), b("It's meant to be like that", "fine"), b("Not sure", "unsure")) :
+      !ids.length ? null : !web ? el("div", {className: "row"}, b("Yes, do it", "yes", true), b(future(it) ? "No, leave it" : "It's meant to be like that", "fine"), b("Not sure", "unsure")) :
         fix ? el("div", {className: "row"}, b("Approve this correction", "yes", true), b("It's meant to be like that", "fine"), b("Not sure", "unsure")) :
           el("div", {className: "row"}, b("I'll look into it", "unsure"), b("It's meant to be like that", "fine")));
   }
@@ -393,12 +393,12 @@ function drawMap(box) {
 const checked = () => S.stage === "ready" || !!S.findings;
 function draw() {
   const its = items(), act1 = S.activity?.at(-1), data = S.data || {};
-  say("title", "Your data" + (S.folder ? ": " + S.folder : ""));
+  say("title", "Your data" + (S.folder && S.folder !== "my-files" ? ": " + S.folder : ""));
   const files = D?.files ?? 0, count = (D?.tables || []).length, total = (D?.tables || []).reduce((n, t) => n + t.rows, 0);
   say("lead", count ? `${many(files, "file")} turned into ${many(count, "table")} with ${many(total, "row")}. Look through them before you use them. Your files were not changed.` : "");
-  redraw("jump", [D?.asks, D?.warnings, S.decisions, S.plan], n => {
+  redraw("jump", [!!D?.tables.length, D?.asks, D?.warnings, S.decisions, S.plan], n => {
     const ask = askItems().filter(a => !choice(a)).length, warn = D?.warnings.length || 0;
-    n.replaceChildren(...[ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "correction") + " to decide"])(its.filter(i => i.mine && !future(i) && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
+    n.replaceChildren(...[D?.tables.length && ["data", "Download your data"], ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "correction") + " to decide"])(its.filter(i => i.mine && !future(i) && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
   });
   const waiting = (S.chat || []).some(m => m.who === "you" && !m.sent), st = $("status");
   const working = data.building ? D ? "Updating your tables" : "Making your tables" : "";
