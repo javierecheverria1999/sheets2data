@@ -1,0 +1,16 @@
+{
+  "name": "sheets2data",
+  "description": "Sheets2Data for Claude Code: turn everyday Excel files into data that people and AI can use.",
+  "owner": {
+    "name": "Sheets2Data contributors",
+    "url": "https://github.com/javierecheverria1999/sheets2data"
+  },
+  "plugins": [
+    {
+      "name": "sheets2data",
+      "source": "./",
+      "description": "Say \"make my Excel files ready for AI\" in any folder. Originals are never changed.",
+      "category": "productivity"
+    }
+  ]
+}

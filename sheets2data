@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Runs sheets2data from this folder. The first run sets itself up in .venv; nothing is installed elsewhere.
+SHEETS2DATA_COMMAND=./sheets2data exec "$(dirname "${BASH_SOURCE[0]}")/bin/sheets2data" "$@"

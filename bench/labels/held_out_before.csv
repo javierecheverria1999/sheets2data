@@ -1,0 +1,55 @@
+file,kind,cell,found in half,verdict
+sb/47766,buried_number,C58,21,genuine
+finch/121_src_0,error_cell,E12,40,genuine
+finch/67_src_0,name_mismatch,A85,10,harmless
+sb/408-39,not_in_list,I1,2,false alarm
+finch/78_src_0,odd_formula,L207,7,false alarm
+finch/121_src_0,typed_over,I41,5,harmless
+finch/110_src_0,buried_number,Q40,21,genuine
+finch/113_src_0,error_cell,Z110,40,genuine
+finch/60_src_0,name_mismatch,P39,10,genuine
+sb/12864,not_in_list,D13,2,false alarm
+finch/139_src_0,odd_formula,S27,7,harmless
+finch/131_src_0,typed_over,M33,5,genuine
+finch/65_src_0,buried_number,C13,21,harmless
+sb/55049,error_cell,B3,40,genuine
+finch/42_src_0,name_mismatch,A33,10,harmless
+finch/78_src_0,odd_formula,E30,7,genuine
+sb/54590,typed_over,GC8,5,harmless
+finch/111_src_0,buried_number,Q40,21,genuine
+sb/524-31,error_cell,E2,40,genuine
+finch/40_src_0,name_mismatch,A6,10,harmless
+sb/47766,typed_over,C16,5,cannot tell
+finch/74_src_0,buried_number,AP45,21,harmless
+finch/67_src_0,error_cell,D44,40,genuine
+finch/137_src_0,name_mismatch,A24,10,harmless
+finch/100_src_0,typed_over,E20,5,harmless
+sb/56953,buried_number,D15,21,false alarm
+sb/54590,error_cell,D3,40,genuine
+finch/39_src_0,name_mismatch,A5,10,harmless
+finch/113_src_0,buried_number,K47,21,false alarm
+sb/57743,error_cell,B2,40,genuine
+finch/39_src_0,name_mismatch,D129,10,harmless
+finch/40_src_0,buried_number,R38,21,genuine
+sb/41691,error_cell,B7,40,genuine
+sb/49333,name_mismatch,G67,10,genuine
+sb/50051,buried_number,Y380,21,false alarm
+sb/510-3,error_cell,H2,40,genuine
+sb/56953,buried_number,C13,21,harmless
+sb/165-23,error_cell,C2,40,harmless
+sb/545-35,error_cell,AH9,40,harmless
+sb/52233,error_cell,B8,40,genuine
+finch/104_src_0,error_cell,D34,40,genuine
+sb/14240,error_cell,U4,40,genuine
+sb/59734,error_cell,B3,40,harmless
+finch/142_src_0,error_cell,AF8,40,genuine
+sb/183-8,error_cell,J7,40,harmless
+sb/165-23,error_cell,C10,40,harmless
+finch/143_src_0,error_cell,K7,40,genuine
+sb/55085,error_cell,J1,40,genuine
+finch/132_src_0,error_cell,M30,40,harmless
+sb/45944,error_cell,G11,40,genuine
+sb/37462,error_cell,F2,40,genuine
+sb/49237,error_cell,B13,40,genuine
+sb/49333,error_cell,G2,40,genuine
+sb/36764,error_cell,A124,40,harmless

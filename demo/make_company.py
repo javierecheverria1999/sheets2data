@@ -2,7 +2,7 @@
 
 Sales, costs and a management report each month, where someone pastes the first two into the third. Beside them, a
 monthly staff rota, a running purchase order tracker and a supplier list, connected only by the names people type.
-The results saved in the cells are worked out here, separately from finsheet's own calculation engine.
+The results saved in the cells are worked out here, separately from sheets2data's own calculation engine.
 Everything is made up.
 """
 from __future__ import annotations

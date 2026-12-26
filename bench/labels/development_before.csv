@@ -1,0 +1,64 @@
+file,kind,cell,found in half,verdict
+sb/56225,buried_number,I32,37,false alarm
+finch/97_src_0,error_cell,N2,32,genuine
+sb/55427,name_mismatch,H1272,37,genuine
+finch/141_src_0,not_in_list,N13,5,false alarm
+finch/155_src_0,odd_formula,M73,8,false alarm
+finch/170_src_0,typed_over,O18939,5,false alarm
+finch/127_src_0,buried_number,I66,37,genuine
+finch/11_src_0,error_cell,O4,32,harmless
+sb/55427,name_mismatch,G1133,37,genuine
+sb/41-47,not_in_list,F584,5,false alarm
+finch/56_src_0,odd_formula,G36,8,harmless
+finch/34_src_0,typed_over,AX20,5,false alarm
+sb/31746,buried_number,Q15,37,harmless
+finch/15_src_0,error_cell,O4,32,harmless
+finch/27_src_0,name_mismatch,B3,37,harmless
+sb/41-47,not_in_list,B1524,5,false alarm
+finch/122_src_0,odd_formula,M41,8,genuine
+finch/27_src_0,typed_over,A21,5,harmless
+finch/167_src_0,buried_number,G25,37,genuine
+sb/48608,error_cell,F2,32,genuine
+finch/122_src_0,name_mismatch,A62,37,harmless
+finch/138_src_0,not_in_list,A3,5,false alarm
+finch/155_src_0,odd_formula,G12,8,genuine
+finch/170_src_0,typed_over,O1298,5,false alarm
+finch/0_src_0,buried_number,T115,37,genuine
+finch/10_src_0,error_cell,B1,32,genuine
+finch/63_src_0,name_mismatch,A38,37,harmless
+sb/80-42,not_in_list,E2,5,false alarm
+finch/138_src_0,odd_formula,F23,8,genuine
+sb/10747,buried_number,F8,37,harmless
+sb/56915,error_cell,B18,32,genuine
+finch/118_src_0,name_mismatch,C65,37,harmless
+finch/33_src_0,buried_number,G4869,37,false alarm
+sb/54196,error_cell,H2,32,genuine
+finch/33_src_0,name_mismatch,F1133,37,genuine
+finch/0_src_0,buried_number,T49,37,genuine
+sb/42354,error_cell,B2,32,harmless
+finch/169_src_0,name_mismatch,B26,37,genuine
+sb/49036,buried_number,M16,37,genuine
+finch/30_src_0,error_cell,A87,32,genuine
+finch/63_src_0,name_mismatch,A13,37,harmless
+sb/31746,buried_number,Q15,37,harmless
+sb/47933,error_cell,E2,32,genuine
+finch/169_src_0,name_mismatch,B33,37,cannot tell
+finch/37_src_0,buried_number,I66,37,genuine
+finch/98_src_0,error_cell,K2,32,genuine
+finch/34_src_0,buried_number,BI19,37,false alarm
+finch/15_src_0,error_cell,O4,32,harmless
+finch/109_src_0,buried_number,E28,37,genuine
+sb/56419,error_cell,G12,32,harmless
+finch/167_src_0,buried_number,G25,37,harmless
+sb/49300,error_cell,C2,32,genuine
+sb/56225,buried_number,I32,37,false alarm
+sb/56563,error_cell,C9,32,genuine
+sb/50631,error_cell,H7,32,genuine
+sb/59902,error_cell,C5,32,harmless
+sb/38969,error_cell,S2,32,harmless
+finch/84_src_0,error_cell,C230,32,genuine
+sb/50193,error_cell,V8,32,genuine
+sb/51354,error_cell,B2,32,harmless
+sb/54196,error_cell,A2,32,genuine
+sb/50193,error_cell,B8,32,harmless
+sb/423-16,error_cell,B50,32,genuine

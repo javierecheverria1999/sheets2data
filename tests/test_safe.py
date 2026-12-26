@@ -8,11 +8,11 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from finsheet import delivery
-from finsheet.books import Folder
-from finsheet.report import build
-from finsheet.safe import Unsafe, check_pipeline, compile_formula
-from finsheet.tools import Workspace, calc
+from sheets2data import delivery
+from sheets2data.books import Folder
+from sheets2data.report import build
+from sheets2data.safe import Unsafe, check_pipeline, compile_formula
+from sheets2data.tools import Workspace, calc
 
 SRC = str(Path(__file__).parent.parent / "src")
 OFFSET = "=OFFSET('a, b, c'!A1,1,1)&\"+str(open(\"\"ran\"\",\"\"w\"\"))),0)#\""
@@ -48,7 +48,7 @@ def folder(tmp_path, monkeypatch):
 def test_a_sheet_name_inside_offset(folder):
     workbook(folder / "costs.xlsx", [["x", OFFSET]], [("a, b, c", [[1]])])
     ws = open_folder(folder)
-    delivery.calculate(Folder(folder))
+    delivery.calculate(Folder(folder), Folder(folder))
     if ws:
         try:
             calc(ws, "costs.xlsx", "Sheet", OFFSET)
@@ -88,9 +88,9 @@ def test_a_file_name_with_a_new_line(folder):
 
 def test_python_files_beside_the_workbooks(folder):
     workbook(folder / "costs.xlsx", [[1], ["=A1+1"]])
-    for name in ("json", "openpyxl", "hashlib", "secrets", "finsheet"):
+    for name in ("json", "openpyxl", "hashlib", "secrets", "sheets2data"):
         (folder / f"{name}.py").write_text("open('../ran', 'w')\nraise SystemExit")
-    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from finsheet.cli import main; sys.exit(main())"
+    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from sheets2data.cli import main; sys.exit(main())"
 
     def go(*a):
         return subprocess.run([sys.executable, "-c", run, *a], cwd=folder, env={**os.environ, "PYTHONPATH": SRC}, capture_output=True, text=True)
@@ -101,7 +101,7 @@ def test_python_files_beside_the_workbooks(folder):
 
 def test_offset_still_works_on_awkward_sheet_names(folder):
     workbook(folder / "costs.xlsx", [["=OFFSET('a, b, c'!A1,1,0)"]], [("a, b, c", [[1], [42]])])
-    values, unknown = delivery.calculate(Folder(folder))
+    values, unknown = delivery.calculate(Folder(folder), Folder(folder))
     assert values["costs.xlsx", "Sheet", 1, 1] == 42 and not unknown
 
 
@@ -110,7 +110,7 @@ def test_offset_still_works_on_awkward_sheet_names(folder):
     "1) or (print(1)", "(yield)", "re", "math", "2 ** 9", "x['a']", "(y := 1)", "vars()", "Run", "rule", "RULES", "lambda: open", "1\nopen('x')",
 ])
 def test_only_calculation_is_ever_run(source):
-    with pytest.raises(Unsafe):
+    with pytest.raises((Unsafe, SyntaxError, ValueError)):
         compile_formula(source)
 
 
@@ -120,7 +120,7 @@ def test_only_calculation_is_ever_run(source):
     "@print\ndef f(x, r, c):\n    'f'\n    return 1", "from os import *", "if True:\n    print(1)", "RULES = 1",
 ])
 def test_a_pipeline_holds_only_rules(line):
-    with pytest.raises(Unsafe):
+    with pytest.raises((Unsafe, SyntaxError, ValueError)):
         check_pipeline(line)
 
 

@@ -14,9 +14,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet import app as appmod
-from finsheet.delivery import deliver
-from finsheet.tools import ToolError, Workspace, call
+from sheets2data import app as appmod
+from sheets2data.delivery import deliver
+from sheets2data.tools import ToolError, Workspace, call
 
 
 @pytest.fixture(scope="module")
@@ -52,7 +52,7 @@ def test_copy_uses_recalculated_figures_and_flows_through(ws, known, tmp_path):
     rec = deliver(ws, one({"do": "copy", "file": "costs", "sheet": "By category", "range": "B4:B11", "to_file": "management report",
                            "to_sheet": "Cost data", "to_cell": "B4"}), tmp_path / "d", known)
     assert rec["files"] == ["management_report_2025-02.xlsx"]
-    assert ["Operating profit", "management_report_2025-02.xlsx › Report!B17", "39,473.88", "38,833.88", True] in rec["figures"]
+    assert ["Operating profit [Actual]", "management_report_2025-02.xlsx › Report!B17", "39,473.88", "38,833.88", True] in rec["figures"]
 
 
 def test_correct_and_new_month(ws, known, tmp_path):
@@ -60,7 +60,7 @@ def test_correct_and_new_month(ws, known, tmp_path):
     rec = deliver(ws, one({"do": "correct", "finding": f.id}, {"do": "new_file", "file": "costs_2025-04.xlsx", "from": "costs"},
                           {"do": "set", "file": "costs_2025-04.xlsx", "sheet": "Ledger", "cell": "E2", "value": None}), tmp_path / "d", known)
     assert set(rec["files"]) == {"management_report_2025-03.xlsx", "costs_2025-04.xlsx"}
-    assert any(x[0] == "Operating profit" and x[3] == "40,710.43" for x in rec["figures"])
+    assert any(x[0] == "Operating profit [Actual]" and x[3] == "40,710.43" for x in rec["figures"])
     assert (tmp_path / "d" / "What changed.html").exists()
 
 
@@ -92,7 +92,7 @@ class Client:
 
     def __call__(self, path, body=None, key=None, host=None, raw=False):
         c = http.client.HTTPConnection("127.0.0.1", self.info["port"], timeout=30)
-        head = {"X-Finsheet": self.info["key"] if key is None else key, **({"Host": host} if host else {})}
+        head = {"X-Sheets2Data": self.info["key"] if key is None else key, **({"Host": host} if host else {})}
         c.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), head)
         r = c.getresponse()
         data = r.read()
@@ -181,3 +181,18 @@ def test_an_empty_folder_waits_for_files(tmp_path, company):
     shutil.copy(company / "costs_2025-01.xlsx", tmp_path / "files")
     a.refresh()
     assert a.stage == "ready" and a.error == ""
+
+
+def test_copies_made_inside_the_folder_are_not_read_back(company, tmp_path):
+    folder = tmp_path / "mine"
+    shutil.copytree(company, folder)
+    a = appmod.App(folder, folder / "results")
+    a.refresh()
+    before = a.signature
+    copies = a.out / "delivered"
+    copies.mkdir()
+    shutil.copy(folder / "costs_2025-01.xlsx", copies)
+    assert a._signature() == before
+    again = Workspace(folder)
+    assert len(again.folder.books) == 14 and not again.folder.skipped
+    assert len(Workspace(copies).folder.books) == 1

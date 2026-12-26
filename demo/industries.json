@@ -1,0 +1,2426 @@
+{
+ "note": "Written by make_industries.py before sheets2data was run on these files. 'affects' lists every other figure that would change if the mistake had never been made, including figures people copied from one file to another. guess_before_running is what the author expected sheets2data to do: found, maybe or missed.",
+ "companies": {
+  "restaurant": {
+   "files": [
+    "Till takings Sept.xlsx",
+    "till takings Oct.xlsx",
+    "Till Takings NOV (final) v2.xlsx",
+    "Supplier invoices 2025.xlsx",
+    "Stock count 31 Oct.xlsx",
+    "STOCK 30 NOV.xlsx",
+    "Rota wc 03 Nov.xlsx",
+    "Rota wc 10 Nov.xlsx",
+    "Flash report w45.xlsx",
+    "Flash report wk46.xlsx"
+   ],
+   "problems": [
+    {
+     "id": "R1",
+     "what_is_wrong": "The week total for food stops at Saturday and leaves out Sunday",
+     "where": [
+      {
+       "file": "till takings Oct.xlsx",
+       "sheet": "Millbeck",
+       "cell": "D26"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D26",
+       "shows": 5473.54,
+       "true_value": 6421.82,
+       "formula": "=SUM(D19:D24)",
+       "true_formula": "=SUM(D19:D25)"
+      }
+     ],
+     "affects": [
+      "till takings Oct.xlsx | Summary!C5: shows 28354.46, true 29302.74",
+      "till takings Oct.xlsx | Summary!E5: shows 42137.82, true 43086.1",
+      "till takings Oct.xlsx | Summary!F5: shows 19.1797, true 19.6113",
+      "till takings Oct.xlsx | Summary!C7: shows 107178.93, true 108127.21",
+      "till takings Oct.xlsx | Summary!E7: shows 172774.45, true 173722.73",
+      "till takings Oct.xlsx | Summary!F7: shows 22.5525, true 22.6762",
+      "till takings Oct.xlsx | Summary!G4: shows 0.4214, true 0.4191",
+      "till takings Oct.xlsx | Summary!G5: shows 0.2439, true 0.248",
+      "till takings Oct.xlsx | Summary!G6: shows 0.3347, true 0.3329",
+      "till takings Oct.xlsx | Millbeck!D42: shows 28354.46, true 29302.74"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "R3",
+     "what_is_wrong": "Food takings stored as text, so the week total leaves them out. The day's own total still works, because adding with + turns text into a number",
+     "where": [
+      {
+       "file": "till takings Oct.xlsx",
+       "sheet": "Foundry",
+       "cell": "D31"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D31",
+       "shows": "1,930.76",
+       "true_value": 1930.76
+      }
+     ],
+     "affects": [
+      "till takings Oct.xlsx | Summary!C6: shows 31389.21, true 33319.97",
+      "till takings Oct.xlsx | Summary!E6: shows 57835.51, true 59766.27",
+      "till takings Oct.xlsx | Summary!F6: shows 24.5274, true 25.3462",
+      "till takings Oct.xlsx | Summary!C7: shows 107178.93, true 109109.69",
+      "till takings Oct.xlsx | Summary!E7: shows 172774.45, true 174705.21",
+      "till takings Oct.xlsx | Summary!F7: shows 22.5525, true 22.8045",
+      "till takings Oct.xlsx | Summary!G4: shows 0.4214, true 0.4167",
+      "till takings Oct.xlsx | Summary!G5: shows 0.2439, true 0.2412",
+      "till takings Oct.xlsx | Summary!G6: shows 0.3347, true 0.3421",
+      "till takings Oct.xlsx | Foundry!D34: shows 6521.0, true 8451.76",
+      "till takings Oct.xlsx | Foundry!D42: shows 31389.21, true 33319.97"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "R4",
+     "what_is_wrong": "Food takings typed with the decimal point one place out, ten times too high. Card and cash show the real figure",
+     "where": [
+      {
+       "file": "Till Takings NOV (final) v2.xlsx",
+       "sheet": "Quayfold",
+       "cell": "D29"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D29",
+       "shows": 22176.0,
+       "true_value": 2217.6
+      }
+     ],
+     "affects": [
+      "Till Takings NOV (final) v2.xlsx | Summary!C4: shows 66571.58, true 46613.18",
+      "Till Takings NOV (final) v2.xlsx | Summary!E4: shows 92070.6, true 72112.2",
+      "Till Takings NOV (final) v2.xlsx | Summary!F4: shows 29.7578, true 23.3071",
+      "Till Takings NOV (final) v2.xlsx | Summary!C7: shows 133261.4, true 113303.0",
+      "Till Takings NOV (final) v2.xlsx | Summary!E7: shows 232802.95, true 212844.55",
+      "Till Takings NOV (final) v2.xlsx | Summary!F7: shows 29.3092, true 26.7965",
+      "Till Takings NOV (final) v2.xlsx | Summary!G4: shows 0.3955, true 0.3388",
+      "Till Takings NOV (final) v2.xlsx | Summary!G5: shows 0.1837, true 0.201",
+      "Till Takings NOV (final) v2.xlsx | Summary!G6: shows 0.4208, true 0.4602",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!F29: shows 23449.14, true 3490.74",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!I29: shows -19958.4, true 0.0",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!D31: shows 29927.43, true 9969.03",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!F31: shows 35651.68, true 15693.28",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!I31: shows -19958.9, true -0.5",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!D41: shows 66571.58, true 46613.18",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!F41: shows 92070.6, true 72112.2",
+      "Till Takings NOV (final) v2.xlsx | Quayfold!I41: shows -19986.4, true -28.0"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "R2",
+     "what_is_wrong": "The month total for drink adds the days and the week totals together, so every sale is counted twice",
+     "where": [
+      {
+       "file": "Till Takings NOV (final) v2.xlsx",
+       "sheet": "Foundry",
+       "cell": "E41"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E41",
+       "shows": 60686.9,
+       "true_value": 30343.45,
+       "formula": "=SUM(E5:E39)",
+       "true_formula": "=E7+E15+E23+E31+E39"
+      }
+     ],
+     "affects": [
+      "Till Takings NOV (final) v2.xlsx | Summary!D6: shows 60686.9, true 30343.45",
+      "Till Takings NOV (final) v2.xlsx | Summary!E6: shows 97958.52, true 67615.07",
+      "Till Takings NOV (final) v2.xlsx | Summary!F6: shows 36.8959, true 25.4671",
+      "Till Takings NOV (final) v2.xlsx | Summary!D7: shows 99541.55, true 69198.1",
+      "Till Takings NOV (final) v2.xlsx | Summary!E7: shows 232802.95, true 202459.5",
+      "Till Takings NOV (final) v2.xlsx | Summary!F7: shows 29.3092, true 25.489",
+      "Till Takings NOV (final) v2.xlsx | Summary!G4: shows 0.3955, true 0.4548",
+      "Till Takings NOV (final) v2.xlsx | Summary!G5: shows 0.1837, true 0.2113",
+      "Till Takings NOV (final) v2.xlsx | Summary!G6: shows 0.4208, true 0.334"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "R6",
+     "what_is_wrong": "Day and month swapped: this invoice is from 11 October, as the rows around it show. By month puts it in the wrong month",
+     "where": [
+      {
+       "file": "Supplier invoices 2025.xlsx",
+       "sheet": "Invoices",
+       "cell": "A36"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "A36",
+       "shows": "2025-11-10",
+       "true_value": "2025-10-11"
+      }
+     ],
+     "affects": [
+      "Supplier invoices 2025.xlsx | By month!B5: shows 5663.14, true 6176.67",
+      "Supplier invoices 2025.xlsx | By month!E5: shows 8868.85, true 9382.38",
+      "Supplier invoices 2025.xlsx | By month!B6: shows 7397.5, true 6883.97",
+      "Supplier invoices 2025.xlsx | By month!E6: shows 11759.74, true 11246.21"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "R5",
+     "what_is_wrong": "The same Saltmarrow Fish invoice is entered twice, from the invoice (row 38, SF-8608) and again from the statement (without the prefix)",
+     "where": [
+      {
+       "file": "Supplier invoices 2025.xlsx",
+       "sheet": "Invoices",
+       "cell": "A46:I46"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "F46",
+       "shows": 265.36,
+       "true_value": null
+      },
+      {
+       "cell": "H46",
+       "shows": 265.36,
+       "true_value": 0
+      },
+      {
+       "cell": "I46",
+       "shows": "2025-11-19",
+       "true_value": null
+      }
+     ],
+     "affects": [
+      "Supplier invoices 2025.xlsx | Invoices!F2: shows 31698.79, true 31433.43",
+      "Supplier invoices 2025.xlsx | Invoices!H2: shows 34122.4, true 33857.04",
+      "Supplier invoices 2025.xlsx | By month!B5: shows 5663.14, true 5397.78",
+      "Supplier invoices 2025.xlsx | By month!E5: shows 8868.85, true 8603.49",
+      "Supplier invoices 2025.xlsx | By month!B7: shows 19580.76, true 19315.4",
+      "Supplier invoices 2025.xlsx | By month!E7: shows 31698.79, true 31433.43",
+      "Supplier invoices 2025.xlsx | By supplier!B6: shows 5277.2, true 5011.84",
+      "Supplier invoices 2025.xlsx | By supplier!B12: shows 30034.29, true 29768.93",
+      "Supplier invoices 2025.xlsx | By supplier!C4: shows 0.1082, true 0.1092",
+      "Supplier invoices 2025.xlsx | By supplier!C5: shows 0.2124, true 0.2142",
+      "Supplier invoices 2025.xlsx | By supplier!C6: shows 0.1757, true 0.1684",
+      "Supplier invoices 2025.xlsx | By supplier!C7: shows 0.1003, true 0.1012",
+      "Supplier invoices 2025.xlsx | By supplier!C8: shows 0.1811, true 0.1827",
+      "Supplier invoices 2025.xlsx | By supplier!C9: shows 0.0709, true 0.0715",
+      "Supplier invoices 2025.xlsx | By supplier!C10: shows 0.0211, true 0.0212",
+      "Supplier invoices 2025.xlsx | By supplier!C11: shows 0.1304, true 0.1316"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "R7",
+     "what_is_wrong": "Supplier typed as 'Hexcombe Meat', so By supplier leaves these invoices out",
+     "where": [
+      {
+       "file": "Supplier invoices 2025.xlsx",
+       "sheet": "Invoices",
+       "cell": "B60"
+      },
+      {
+       "file": "Supplier invoices 2025.xlsx",
+       "sheet": "Invoices",
+       "cell": "B62"
+      },
+      {
+       "file": "Supplier invoices 2025.xlsx",
+       "sheet": "Invoices",
+       "cell": "B67"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B60",
+       "shows": "Hexcombe Meat",
+       "true_value": "Hexcombe Meats"
+      },
+      {
+       "cell": "B62",
+       "shows": "Hexcombe Meat",
+       "true_value": "Hexcombe Meats"
+      },
+      {
+       "cell": "B67",
+       "shows": "Hexcombe Meat",
+       "true_value": "Hexcombe Meats"
+      }
+     ],
+     "affects": [
+      "Supplier invoices 2025.xlsx | By supplier!B5: shows 6377.95, true 8042.45",
+      "Supplier invoices 2025.xlsx | By supplier!B12: shows 30034.29, true 31698.79",
+      "Supplier invoices 2025.xlsx | By supplier!C4: shows 0.1082, true 0.1025",
+      "Supplier invoices 2025.xlsx | By supplier!C5: shows 0.2124, true 0.2537",
+      "Supplier invoices 2025.xlsx | By supplier!C6: shows 0.1757, true 0.1665",
+      "Supplier invoices 2025.xlsx | By supplier!C7: shows 0.1003, true 0.095",
+      "Supplier invoices 2025.xlsx | By supplier!C8: shows 0.1811, true 0.1716",
+      "Supplier invoices 2025.xlsx | By supplier!C9: shows 0.0709, true 0.0671",
+      "Supplier invoices 2025.xlsx | By supplier!C10: shows 0.0211, true 0.0199",
+      "Supplier invoices 2025.xlsx | By supplier!C11: shows 0.1304, true 0.1236"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "R9",
+     "what_is_wrong": "Truffle oil was added at the bottom of the list and the total was not stretched to include it",
+     "where": [
+      {
+       "file": "STOCK 30 NOV.xlsx",
+       "sheet": "Kitchen",
+       "cell": "H19"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "H19",
+       "shows": 9177.05,
+       "true_value": 9534.05,
+       "formula": "=SUM(H5:H17)",
+       "true_formula": "=SUM(H5:H18)"
+      }
+     ],
+     "affects": [
+      "STOCK 30 NOV.xlsx | Total!B4: shows 9177.05, true 9534.05",
+      "STOCK 30 NOV.xlsx | Total!D4: shows 174.5, true 531.5",
+      "STOCK 30 NOV.xlsx | Total!B6: shows 20312.25, true 20669.25",
+      "STOCK 30 NOV.xlsx | Total!D6: shows 1527.9, true 1884.9"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "R8",
+     "what_is_wrong": "House red is counted in bottles but priced at the cost of a case of six, so its value is six times too high. October's count has the bottle price",
+     "where": [
+      {
+       "file": "STOCK 30 NOV.xlsx",
+       "sheet": "Bar",
+       "cell": "G5"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "G5",
+       "shows": 35.7,
+       "true_value": 5.95
+      }
+     ],
+     "affects": [
+      "STOCK 30 NOV.xlsx | Bar!H5: shows 2570.4, true 428.4",
+      "STOCK 30 NOV.xlsx | Bar!H14: shows 11135.2, true 8993.2",
+      "STOCK 30 NOV.xlsx | Total!B5: shows 11135.2, true 8993.2",
+      "STOCK 30 NOV.xlsx | Total!D5: shows 1353.4, true -788.6",
+      "STOCK 30 NOV.xlsx | Total!B6: shows 20312.25, true 18170.25",
+      "STOCK 30 NOV.xlsx | Total!D6: shows 1527.9, true -614.1"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "R10",
+     "what_is_wrong": "Hourly rate typed over the lookup. 11.90 is the rate before the November rise; the Rates sheet says 12.60",
+     "where": [
+      {
+       "file": "Rota wc 10 Nov.xlsx",
+       "sheet": "Rota",
+       "cell": "K8"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "K8",
+       "shows": 11.9,
+       "true_value": 12.6,
+       "formula": null,
+       "true_formula": "=VLOOKUP(A8,Rates!$A$4:$C$18,3,FALSE)"
+      }
+     ],
+     "affects": [
+      "Rota wc 10 Nov.xlsx | Rota!L8: shows 464.1, true 491.4",
+      "Rota wc 10 Nov.xlsx | Rota!L10: shows 2643.95, true 2671.25",
+      "Rota wc 10 Nov.xlsx | Rota!L28: shows 8570.95, true 8598.25",
+      "Flash report wk46.xlsx | Flash!E6: shows 2643.95, true 2671.25",
+      "Flash report wk46.xlsx | Flash!E9: shows 7862.1, true 7889.4",
+      "Flash report wk46.xlsx | Flash!F6: shows 0.1577, true 0.1594",
+      "Flash report wk46.xlsx | Flash!F9: shows 0.1869, true 0.1876"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "R11",
+     "what_is_wrong": "The lookup is missing FALSE, so Excel takes the nearest name instead of the exact one and pays Bram Lorne at Ansel Pryce's rate",
+     "where": [
+      {
+       "file": "Rota wc 10 Nov.xlsx",
+       "sheet": "Rota",
+       "cell": "K17"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "K17",
+       "shows": 17.2,
+       "true_value": 12.6,
+       "formula": "=VLOOKUP(A17,Rates!$A$4:$C$18,3)",
+       "true_formula": "=VLOOKUP(A17,Rates!$A$4:$C$18,3,FALSE)"
+      }
+     ],
+     "affects": [
+      "Rota wc 10 Nov.xlsx | Rota!L17: shows 653.6, true 478.8",
+      "Rota wc 10 Nov.xlsx | Rota!L18: shows 3029.8, true 2855.0",
+      "Rota wc 10 Nov.xlsx | Rota!L28: shows 8570.95, true 8396.15"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "R12",
+     "what_is_wrong": "Millbeck labour cost was not updated: it is still week 45's figure from the rota",
+     "where": [
+      {
+       "file": "Flash report wk46.xlsx",
+       "sheet": "Flash",
+       "cell": "E7"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E7",
+       "shows": 2320.95,
+       "true_value": 3029.8
+      }
+     ],
+     "affects": [
+      "Flash report wk46.xlsx | Flash!E9: shows 7862.1, true 8570.95",
+      "Flash report wk46.xlsx | Flash!F7: shows 0.2274, true 0.2968",
+      "Flash report wk46.xlsx | Flash!F9: shows 0.1869, true 0.2038"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "R13",
+     "what_is_wrong": "The group food cost % is a plain average of the three sites' percentages. It should be group food cost divided by group sales, as the labour % beside it is",
+     "where": [
+      {
+       "file": "Flash report w45.xlsx",
+       "sheet": "Flash",
+       "cell": "H9"
+      },
+      {
+       "file": "Flash report wk46.xlsx",
+       "sheet": "Flash",
+       "cell": "H9"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "H9",
+       "shows": 0.2157,
+       "true_value": 0.2057,
+       "formula": "=AVERAGE(H6:H8)",
+       "true_formula": "=G9/B9"
+      },
+      {
+       "cell": "H9",
+       "shows": 0.2146,
+       "true_value": 0.2064,
+       "formula": "=AVERAGE(H6:H8)",
+       "true_formula": "=G9/B9"
+      }
+     ],
+     "affects": [],
+     "guess_before_running": "missed"
+    }
+   ],
+   "looks_odd_but_is_fine": [
+    {
+     "id": "R-ok1",
+     "file": "Till takings Sept.xlsx",
+     "sheet": "Quayfold",
+     "cell": "D26",
+     "why_it_is_fine": "Food takings four times a normal Saturday. The whole venue was hired for a wedding, as the note says; card and cash agree"
+    },
+    {
+     "id": "R-ok2",
+     "file": "till takings Oct.xlsx",
+     "sheet": "Foundry",
+     "cell": "C19:H22",
+     "why_it_is_fine": "Four days with no takings and the word 'closed' in a number column. The site really was shut"
+    },
+    {
+     "id": "R-ok3",
+     "file": "Supplier invoices 2025.xlsx",
+     "sheet": "Invoices",
+     "cell": "F53",
+     "why_it_is_fine": "A negative invoice. It is a credit note, as its number and note say"
+    },
+    {
+     "id": "R-ok4",
+     "file": "Supplier invoices 2025.xlsx",
+     "sheet": "Invoices",
+     "cell": "G5",
+     "why_it_is_fine": "VAT typed as 0 on every food invoice while drink and other carry 20%. Unprepared food carries no VAT"
+    },
+    {
+     "id": "R-ok5",
+     "file": "Rota wc 10 Nov.xlsx",
+     "sheet": "Rota",
+     "cell": "K22",
+     "why_it_is_fine": "Rate typed over the lookup on purpose: acting supervisor for one week, as the note says"
+    }
+   ]
+  },
+  "agency": {
+   "files": [
+    "Timesheets_2025-07.xlsx",
+    "Timesheets_2025-08.xlsx",
+    "Timesheets_2025-09.xlsx",
+    "Invoice log FY25.xlsx",
+    "Project Tracker.xlsx",
+    "Utilisation Q3.xlsx",
+    "pipeline - Sept update.xlsx"
+   ],
+   "problems": [
+    {
+     "id": "A3",
+     "what_is_wrong": "75 hours in one week on one project. The decimal point was missed, it should be 7.5",
+     "where": [
+      {
+       "file": "Timesheets_2025-07.xlsx",
+       "sheet": "Entries",
+       "cell": "D46"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D46",
+       "shows": 75,
+       "true_value": 7.5
+      }
+     ],
+     "affects": [
+      "Timesheets_2025-07.xlsx | Summary!B5: shows 201.0, true 133.5",
+      "Timesheets_2025-07.xlsx | Summary!C5: shows 190.0, true 122.5",
+      "Timesheets_2025-07.xlsx | Summary!D5: shows 0.9453, true 0.9176",
+      "Timesheets_2025-07.xlsx | Summary!B13: shows 1216.5, true 1149.0",
+      "Timesheets_2025-07.xlsx | Summary!C13: shows 1083.5, true 1016.0",
+      "Timesheets_2025-07.xlsx | Summary!D13: shows 0.8907, true 0.8842",
+      "Timesheets_2025-07.xlsx | Summary!G4: shows 248.0, true 180.5",
+      "Timesheets_2025-07.xlsx | Summary!G13: shows 1216.5, true 1149.0",
+      "Project Tracker.xlsx | Projects!G5: shows 793.5, true 726.0",
+      "Project Tracker.xlsx | Projects!H5: shows 0.8353, true 0.7642",
+      "Project Tracker.xlsx | Projects!I5: shows 46023.0, true 42108.0",
+      "Project Tracker.xlsx | Projects!L5: shows -13723.0, true -9808.0",
+      "Project Tracker.xlsx | Projects!G15: shows 4645.5, true 4578.0",
+      "Project Tracker.xlsx | Projects!I15: shows 269439.0, true 265524.0",
+      "Project Tracker.xlsx | Projects!L15: shows 79541.0, true 83456.0",
+      "Project Tracker.xlsx | Hours!C4: shows 248.0, true 180.5",
+      "Project Tracker.xlsx | Hours!F4: shows 793.5, true 726.0",
+      "Utilisation Q3.xlsx | Q3!D7: shows 190.0, true 122.5",
+      "Utilisation Q3.xlsx | Q3!E7: shows 1.25, true 0.8059",
+      "Utilisation Q3.xlsx | Q3!M7: shows 415.0, true 347.5",
+      "Utilisation Q3.xlsx | Q3!N7: shows 0.8234, true 0.6895",
+      "Utilisation Q3.xlsx | Q3!D15: shows 1083.5, true 1016.0",
+      "Utilisation Q3.xlsx | Q3!M15: shows 2883.0, true 2815.5",
+      "Utilisation Q3.xlsx | Q3!E15: shows 0.7695, true 0.7216",
+      "Utilisation Q3.xlsx | Q3!E16: shows 0.7718, true 0.7225",
+      "Utilisation Q3.xlsx | Q3!N15: shows 0.6576, true 0.6422",
+      "Utilisation Q3.xlsx | Q3!N16: shows 0.675, true 0.6559"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "A1",
+     "what_is_wrong": "The totals by person stop at row 159 but the entries go on to row 180, so the last 21 lines are left out. The table by project covers every row",
+     "where": [
+      {
+       "file": "Timesheets_2025-08.xlsx",
+       "sheet": "Summary",
+       "cell": "B4:C12"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B4",
+       "shows": 150.0,
+       "true_value": 150.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A4)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A4)"
+      },
+      {
+       "cell": "C4",
+       "shows": 139.0,
+       "true_value": 139.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A4,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A4,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B5",
+       "shows": 146.5,
+       "true_value": 146.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A5)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A5)"
+      },
+      {
+       "cell": "C5",
+       "shows": 127.5,
+       "true_value": 127.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A5,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A5,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B6",
+       "shows": 100.0,
+       "true_value": 100.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A6)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A6)"
+      },
+      {
+       "cell": "C6",
+       "shows": 100.0,
+       "true_value": 100.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A6,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A6,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B7",
+       "shows": 162.0,
+       "true_value": 166.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A7)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A7)"
+      },
+      {
+       "cell": "C7",
+       "shows": 143.0,
+       "true_value": 143.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A7,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A7,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B8",
+       "shows": 123.5,
+       "true_value": 150.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A8)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A8)"
+      },
+      {
+       "cell": "C8",
+       "shows": 113.5,
+       "true_value": 136.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A8,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A8,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B9",
+       "shows": 126.5,
+       "true_value": 151.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A9)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A9)"
+      },
+      {
+       "cell": "C9",
+       "shows": 110.5,
+       "true_value": 131.0,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A9,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A9,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B10",
+       "shows": 110.5,
+       "true_value": 131.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A10)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A10)"
+      },
+      {
+       "cell": "C10",
+       "shows": 96.5,
+       "true_value": 114.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A10,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A10,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B11",
+       "shows": 112.0,
+       "true_value": 138.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A11)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A11)"
+      },
+      {
+       "cell": "C11",
+       "shows": 96.0,
+       "true_value": 116.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A11,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A11,Entries!$E$5:$E$180,\"Y\")"
+      },
+      {
+       "cell": "B12",
+       "shows": 125,
+       "true_value": 162.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A12)",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A12)"
+      },
+      {
+       "cell": "C12",
+       "shows": 110,
+       "true_value": 144.5,
+       "formula": "=SUMIFS(Entries!$D$5:$D$159,Entries!$B$5:$B$159,A12,Entries!$E$5:$E$159,\"Y\")",
+       "true_formula": "=SUMIFS(Entries!$D$5:$D$180,Entries!$B$5:$B$180,A12,Entries!$E$5:$E$180,\"Y\")"
+      }
+     ],
+     "affects": [
+      "Timesheets_2025-08.xlsx | Summary!D7: shows 0.8827, true 0.8614",
+      "Timesheets_2025-08.xlsx | Summary!D8: shows 0.919, true 0.907",
+      "Timesheets_2025-08.xlsx | Summary!D9: shows 0.8735, true 0.8675",
+      "Timesheets_2025-08.xlsx | Summary!D10: shows 0.8733, true 0.8707",
+      "Timesheets_2025-08.xlsx | Summary!D11: shows 0.8571, true 0.8412",
+      "Timesheets_2025-08.xlsx | Summary!D12: shows 0.88, true 0.8892",
+      "Timesheets_2025-08.xlsx | Summary!B13: shows 1156.0, true 1296.5",
+      "Timesheets_2025-08.xlsx | Summary!C13: shows 1036.0, true 1152.5",
+      "Timesheets_2025-08.xlsx | Summary!D13: shows 0.8962, true 0.8889",
+      "Utilisation Q3.xlsx | Q3!G10: shows 113.5, true 136.5",
+      "Utilisation Q3.xlsx | Q3!H10: shows 0.5675, true 0.6825",
+      "Utilisation Q3.xlsx | Q3!M10: shows 230.0, true 253.0",
+      "Utilisation Q3.xlsx | Q3!N10: shows 0.6389, true 0.7028",
+      "Utilisation Q3.xlsx | Q3!G11: shows 110.5, true 131.0",
+      "Utilisation Q3.xlsx | Q3!H11: shows 0.5755, true 0.6823",
+      "Utilisation Q3.xlsx | Q3!M11: shows 328.5, true 349.0",
+      "Utilisation Q3.xlsx | Q3!N11: shows 0.6623, true 0.7036",
+      "Utilisation Q3.xlsx | Q3!G12: shows 96.5, true 114.5",
+      "Utilisation Q3.xlsx | Q3!H12: shows 0.4825, true 0.5725",
+      "Utilisation Q3.xlsx | Q3!M12: shows 334.0, true 352.0",
+      "Utilisation Q3.xlsx | Q3!N12: shows 0.6627, true 0.6984",
+      "Utilisation Q3.xlsx | Q3!G13: shows 96.0, true 116.5",
+      "Utilisation Q3.xlsx | Q3!H13: shows 0.48, true 0.5825",
+      "Utilisation Q3.xlsx | Q3!M13: shows 274.5, true 295.0",
+      "Utilisation Q3.xlsx | Q3!N13: shows 0.5446, true 0.5853",
+      "Utilisation Q3.xlsx | Q3!G14: shows 110, true 144.5",
+      "Utilisation Q3.xlsx | Q3!H14: shows 0.5978, true 0.7853",
+      "Utilisation Q3.xlsx | Q3!M14: shows 319.5, true 354.0",
+      "Utilisation Q3.xlsx | Q3!N14: shows 0.6442, true 0.7137",
+      "Utilisation Q3.xlsx | Q3!G15: shows 1036.0, true 1152.5",
+      "Utilisation Q3.xlsx | Q3!M15: shows 2883.0, true 2999.5",
+      "Utilisation Q3.xlsx | Q3!H15: shows 0.5886, true 0.6548",
+      "Utilisation Q3.xlsx | Q3!H16: shows 0.59, true 0.6568",
+      "Utilisation Q3.xlsx | Q3!N15: shows 0.6576, true 0.6842",
+      "Utilisation Q3.xlsx | Q3!N16: shows 0.675, true 0.6952"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "A4",
+     "what_is_wrong": "Billable typed as Yes instead of Y, so these hours count as not billable",
+     "where": [
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "E28"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "E29"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "E30"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "E59"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "E60"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E28",
+       "shows": "Yes",
+       "true_value": "Y"
+      },
+      {
+       "cell": "E29",
+       "shows": "Yes",
+       "true_value": "Y"
+      },
+      {
+       "cell": "E30",
+       "shows": "Yes",
+       "true_value": "Y"
+      },
+      {
+       "cell": "E59",
+       "shows": "Yes",
+       "true_value": "Y"
+      },
+      {
+       "cell": "E60",
+       "shows": "Yes",
+       "true_value": "Y"
+      }
+     ],
+     "affects": [
+      "Timesheets_2025-09.xlsx | Summary!C11: shows 60.5, true 103.5",
+      "Timesheets_2025-09.xlsx | Summary!D11: shows 0.5238, true 0.8961",
+      "Timesheets_2025-09.xlsx | Summary!C13: shows 763.5, true 806.5",
+      "Timesheets_2025-09.xlsx | Summary!D13: shows 0.8622, true 0.9108",
+      "Utilisation Q3.xlsx | Q3!J13: shows 60.5, true 103.5",
+      "Utilisation Q3.xlsx | Q3!K13: shows 0.398, true 0.6809",
+      "Utilisation Q3.xlsx | Q3!M13: shows 274.5, true 317.5",
+      "Utilisation Q3.xlsx | Q3!N13: shows 0.5446, true 0.63",
+      "Utilisation Q3.xlsx | Q3!M15: shows 2883.0, true 2926.0",
+      "Utilisation Q3.xlsx | Q3!J15: shows 763.5, true 806.5",
+      "Utilisation Q3.xlsx | Q3!K15: shows 0.6279, true 0.6632",
+      "Utilisation Q3.xlsx | Q3!K16: shows 0.6283, true 0.6637",
+      "Utilisation Q3.xlsx | Q3!N15: shows 0.6576, true 0.6674"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "A2",
+     "what_is_wrong": "Thomas Aske is entered as Tom Aske, so the summary by person leaves these hours out",
+     "where": [
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "B78"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "B79"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "B80"
+      },
+      {
+       "file": "Timesheets_2025-09.xlsx",
+       "sheet": "Entries",
+       "cell": "B81"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B78",
+       "shows": "Tom Aske",
+       "true_value": "Thomas Aske"
+      },
+      {
+       "cell": "B79",
+       "shows": "Tom Aske",
+       "true_value": "Thomas Aske"
+      },
+      {
+       "cell": "B80",
+       "shows": "Tom Aske",
+       "true_value": "Thomas Aske"
+      },
+      {
+       "cell": "B81",
+       "shows": "Tom Aske",
+       "true_value": "Thomas Aske"
+      }
+     ],
+     "affects": [
+      "Timesheets_2025-09.xlsx | Summary!B7: shows 91, true 128",
+      "Timesheets_2025-09.xlsx | Summary!C7: shows 81, true 115",
+      "Timesheets_2025-09.xlsx | Summary!D7: shows 0.8901, true 0.8984",
+      "Timesheets_2025-09.xlsx | Summary!B13: shows 885.5, true 922.5",
+      "Timesheets_2025-09.xlsx | Summary!C13: shows 763.5, true 797.5",
+      "Timesheets_2025-09.xlsx | Summary!D13: shows 0.8622, true 0.8645",
+      "Utilisation Q3.xlsx | Q3!J9: shows 81, true 115",
+      "Utilisation Q3.xlsx | Q3!K9: shows 0.5625, true 0.7986",
+      "Utilisation Q3.xlsx | Q3!M9: shows 332.5, true 366.5",
+      "Utilisation Q3.xlsx | Q3!N9: shows 0.6704, true 0.7389",
+      "Utilisation Q3.xlsx | Q3!M15: shows 2883.0, true 2917.0",
+      "Utilisation Q3.xlsx | Q3!J15: shows 763.5, true 797.5",
+      "Utilisation Q3.xlsx | Q3!K15: shows 0.6279, true 0.6558",
+      "Utilisation Q3.xlsx | Q3!K16: shows 0.6283, true 0.6578",
+      "Utilisation Q3.xlsx | Q3!N15: shows 0.6576, true 0.6654",
+      "Utilisation Q3.xlsx | Q3!N16: shows 0.675, true 0.6848"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "A8",
+     "what_is_wrong": "This invoice is in pounds but is added to the euro totals as if it were euros",
+     "where": [
+      {
+       "file": "Invoice log FY25.xlsx",
+       "sheet": "Log",
+       "cell": "E17"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E17",
+       "shows": 19100.0,
+       "true_value": 22003.2
+      }
+     ],
+     "affects": [
+      "Invoice log FY25.xlsx | Log!G17: shows 19100.0, true 22003.2",
+      "Invoice log FY25.xlsx | Log!E38: shows 366580.0, true 369483.2",
+      "Invoice log FY25.xlsx | Log!G38: shows 418406.8, true 421310.0",
+      "Invoice log FY25.xlsx | Clients!B10: shows 49900.0, true 52803.2",
+      "Invoice log FY25.xlsx | Clients!C10: shows 49900.0, true 52803.2",
+      "Invoice log FY25.xlsx | Clients!D10: shows 32300.0, true 35203.2",
+      "Invoice log FY25.xlsx | Clients!B11: shows 366580.0, true 369483.2",
+      "Invoice log FY25.xlsx | Clients!C11: shows 418406.8, true 421310.0",
+      "Invoice log FY25.xlsx | Clients!D11: shows 290793.6, true 293696.8",
+      "Project Tracker.xlsx | Projects!J5: shows 32300.0, true 35203.2",
+      "Project Tracker.xlsx | Projects!K5: shows 55700.0, true 52796.8",
+      "Project Tracker.xlsx | Projects!L5: shows -13723.0, true -10819.8",
+      "Project Tracker.xlsx | Projects!J15: shows 348980.0, true 351883.2",
+      "Project Tracker.xlsx | Projects!K15: shows 153960.0, true 151056.8",
+      "Project Tracker.xlsx | Projects!L15: shows 79541.0, true 82444.2"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "A7",
+     "what_is_wrong": "Gross typed over the formula, and it no longer equals net plus VAT. The net was reduced by 1,200 afterwards",
+     "where": [
+      {
+       "file": "Invoice log FY25.xlsx",
+       "sheet": "Log",
+       "cell": "G25"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "G25",
+       "shows": 13975.5,
+       "true_value": 12523.5,
+       "formula": null,
+       "true_formula": "=E25+F25"
+      }
+     ],
+     "affects": [
+      "Invoice log FY25.xlsx | Log!G38: shows 418406.8, true 416954.8",
+      "Invoice log FY25.xlsx | Clients!C7: shows 82848.7, true 81396.7",
+      "Invoice log FY25.xlsx | Clients!D7: shows 57801.7, true 56349.7",
+      "Invoice log FY25.xlsx | Clients!C11: shows 418406.8, true 416954.8",
+      "Invoice log FY25.xlsx | Clients!D11: shows 290793.6, true 289341.6"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "A13",
+     "what_is_wrong": "August hours for P-109 and P-112 are swapped. The August timesheet file has them the other way round. The totals still agree",
+     "where": [
+      {
+       "file": "Project Tracker.xlsx",
+       "sheet": "Hours",
+       "cell": "D7:D8"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D7",
+       "shows": 152.0,
+       "true_value": 80.5
+      },
+      {
+       "cell": "D8",
+       "shows": 80.5,
+       "true_value": 152.0
+      }
+     ],
+     "affects": [
+      "Project Tracker.xlsx | Projects!G8: shows 346.0, true 274.5",
+      "Project Tracker.xlsx | Projects!H8: shows 1.3308, true 1.0558",
+      "Project Tracker.xlsx | Projects!I8: shows 20068.0, true 15921.0",
+      "Project Tracker.xlsx | Projects!L8: shows -2208.0, true 1939.0",
+      "Project Tracker.xlsx | Projects!G9: shows 235.5, true 307.0",
+      "Project Tracker.xlsx | Projects!H9: shows 0.5477, true 0.714",
+      "Project Tracker.xlsx | Projects!I9: shows 13659.0, true 17806.0",
+      "Project Tracker.xlsx | Projects!L9: shows 25291.0, true 21144.0",
+      "Project Tracker.xlsx | Hours!F7: shows 346.0, true 274.5",
+      "Project Tracker.xlsx | Hours!F8: shows 235.5, true 307.0"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "A9",
+     "what_is_wrong": "The invoice of 26 September for P-101 is in the invoice log but was never added here",
+     "where": [
+      {
+       "file": "Project Tracker.xlsx",
+       "sheet": "Projects",
+       "cell": "J5"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "J5",
+       "shows": 32300.0,
+       "true_value": 49900.0
+      }
+     ],
+     "affects": [
+      "Project Tracker.xlsx | Projects!K5: shows 55700.0, true 38100.0",
+      "Project Tracker.xlsx | Projects!L5: shows -13723.0, true 3877.0",
+      "Project Tracker.xlsx | Projects!J15: shows 348980.0, true 366580.0",
+      "Project Tracker.xlsx | Projects!K15: shows 153960.0, true 136360.0",
+      "Project Tracker.xlsx | Projects!L15: shows 79541.0, true 97141.0"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "A12",
+     "what_is_wrong": "The subtraction is the wrong way round on this row, so the amount left to invoice shows as negative and lowers the total",
+     "where": [
+      {
+       "file": "Project Tracker.xlsx",
+       "sheet": "Projects",
+       "cell": "K11"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "K11",
+       "shows": -36230.0,
+       "true_value": 36230.0,
+       "formula": "=J11-E11",
+       "true_formula": "=E11-J11"
+      }
+     ],
+     "affects": [
+      "Project Tracker.xlsx | Projects!K15: shows 153960.0, true 226420.0"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "A10",
+     "what_is_wrong": "Rosa Tewkes went to three days a week in August, as the note beside says, but the contract column still says full time",
+     "where": [
+      {
+       "file": "Utilisation Q3.xlsx",
+       "sheet": "People",
+       "cell": "D6:E6"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D6",
+       "shows": 1,
+       "true_value": 0.6
+      },
+      {
+       "cell": "E6",
+       "shows": 1,
+       "true_value": 0.6
+      }
+     ],
+     "affects": [
+      "Utilisation Q3.xlsx | Q3!F8: shows 200, true 120.0",
+      "Utilisation Q3.xlsx | Q3!H8: shows 0.5, true 0.8333",
+      "Utilisation Q3.xlsx | Q3!I8: shows 152, true 88.0",
+      "Utilisation Q3.xlsx | Q3!K8: shows 0.5263, true 0.9091",
+      "Utilisation Q3.xlsx | Q3!L8: shows 512, true 368.0",
+      "Utilisation Q3.xlsx | Q3!N8: shows 0.5332, true 0.7418",
+      "Utilisation Q3.xlsx | Q3!F15: shows 1760, true 1680.0",
+      "Utilisation Q3.xlsx | Q3!I15: shows 1216, true 1152.0",
+      "Utilisation Q3.xlsx | Q3!L15: shows 4384, true 4240.0",
+      "Utilisation Q3.xlsx | Q3!H15: shows 0.5886, true 0.6167",
+      "Utilisation Q3.xlsx | Q3!H16: shows 0.59, true 0.627",
+      "Utilisation Q3.xlsx | Q3!K15: shows 0.6279, true 0.6628",
+      "Utilisation Q3.xlsx | Q3!K16: shows 0.6283, true 0.6761",
+      "Utilisation Q3.xlsx | Q3!N15: shows 0.6576, true 0.68",
+      "Utilisation Q3.xlsx | Q3!N16: shows 0.675, true 0.7048"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "A11",
+     "what_is_wrong": "The average for the quarter leaves out the last two people. The monthly averages beside it include everyone",
+     "where": [
+      {
+       "file": "Utilisation Q3.xlsx",
+       "sheet": "Q3",
+       "cell": "N16"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "N16",
+       "shows": 0.675,
+       "true_value": 0.6571,
+       "formula": "=AVERAGE(N6:N12)",
+       "true_formula": "=AVERAGE(N6:N14)"
+      }
+     ],
+     "affects": [],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "A6",
+     "what_is_wrong": "Lost on 12 September according to the comment, but still at the stage Proposal sent, so half its value is in the forecast",
+     "where": [
+      {
+       "file": "pipeline - Sept update.xlsx",
+       "sheet": "Pipeline",
+       "cell": "D7"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D7",
+       "shows": "Proposal sent",
+       "true_value": "Lost"
+      }
+     ],
+     "affects": [
+      "pipeline - Sept update.xlsx | Pipeline!F7: shows 0.5, true 0",
+      "pipeline - Sept update.xlsx | Pipeline!G7: shows 35500.0, true 0",
+      "pipeline - Sept update.xlsx | Pipeline!G18: shows 511400.0, true 475900.0",
+      "pipeline - Sept update.xlsx | Forecast!C4: shows 64375.0, true 28875.0",
+      "pipeline - Sept update.xlsx | Forecast!C8: shows 511400.0, true 475900.0"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "A5",
+     "what_is_wrong": "Uses the chance of the row above (80%) instead of its own (50%)",
+     "where": [
+      {
+       "file": "pipeline - Sept update.xlsx",
+       "sheet": "Pipeline",
+       "cell": "G12"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "G12",
+       "shows": 70400.0,
+       "true_value": 44000.0,
+       "formula": "=E12*F11",
+       "true_formula": "=E12*F12"
+      }
+     ],
+     "affects": [
+      "pipeline - Sept update.xlsx | Pipeline!G18: shows 511400.0, true 485000.0",
+      "pipeline - Sept update.xlsx | Forecast!C6: shows 334600.0, true 308200.0",
+      "pipeline - Sept update.xlsx | Forecast!C8: shows 511400.0, true 485000.0"
+     ],
+     "guess_before_running": "found"
+    }
+   ],
+   "looks_odd_but_is_fine": [
+    {
+     "id": "A-ok1",
+     "file": "Timesheets_2025-08.xlsx",
+     "sheet": "Entries",
+     "cell": "D35",
+     "why_it_is_fine": "Negative hours. A correction of an earlier month, as the note says"
+    },
+    {
+     "id": "A-ok2",
+     "file": "Timesheets_2025-09.xlsx",
+     "sheet": "Summary",
+     "cell": "B8:D8",
+     "why_it_is_fine": "Imke Vool has no hours and a dash for the percentage. On parental leave from September (noted in the utilisation file)"
+    },
+    {
+     "id": "A-ok3",
+     "file": "Invoice log FY25.xlsx",
+     "sheet": "Log",
+     "cell": "F7",
+     "why_it_is_fine": "VAT typed as 0 where other rows calculate 21%. The customer is abroad and accounts for the VAT, as the note says"
+    },
+    {
+     "id": "A-ok4",
+     "file": "Project Tracker.xlsx",
+     "sheet": "Projects",
+     "cell": "H8",
+     "why_it_is_fine": "Far over its hours budget. Agreed with the client, as the status says"
+    },
+    {
+     "id": "A-ok5",
+     "file": "Project Tracker.xlsx",
+     "sheet": "Projects",
+     "cell": "E13:H13",
+     "why_it_is_fine": "The internal project has no fee, no budget and 'n/a' for % used. It is not a client project"
+    },
+    {
+     "id": "A-ok6",
+     "file": "pipeline - Sept update.xlsx",
+     "sheet": "Pipeline",
+     "cell": "E9",
+     "why_it_is_fine": "Five times bigger than any other deal. It is a three year framework, as the comment says"
+    }
+   ]
+  },
+  "construction": {
+   "files": [
+    "Variations log.xlsx",
+    "Job costing J2417 Ferrybank.xlsx",
+    "Job costing J2421 Tollgate.xlsx",
+    "Subcontractor applications 2025.xlsx",
+    "Cash flow forecast Oct-25.xlsx",
+    "Cash flow forecast Nov-25.xlsx",
+    "Plant hire log 2025.xlsx"
+   ],
+   "problems": [
+    {
+     "id": "C1",
+     "what_is_wrong": "Coded to 3300, which is not a code on this job (roofing is 3200). The cost is in the ledger but in no line of the summary",
+     "where": [
+      {
+       "file": "Job costing J2417 Ferrybank.xlsx",
+       "sheet": "Cost ledger",
+       "cell": "B14"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B14",
+       "shows": "3300",
+       "true_value": "3200"
+      }
+     ],
+     "affects": [
+      "Job costing J2417 Ferrybank.xlsx | Summary!F9: shows 46970.58, true 57193.52",
+      "Job costing J2417 Ferrybank.xlsx | Summary!H9: shows 66270.58, true 76493.52",
+      "Job costing J2417 Ferrybank.xlsx | Summary!I9: shows -7729.42, true 2493.52",
+      "Job costing J2417 Ferrybank.xlsx | Summary!F16: shows 678691.88, true 688914.82",
+      "Job costing J2417 Ferrybank.xlsx | Summary!H16: shows 955291.88, true 965514.82",
+      "Job costing J2417 Ferrybank.xlsx | Summary!I16: shows 21441.88, true 31664.82",
+      "Job costing J2417 Ferrybank.xlsx | Summary!C21: shows 955291.88, true 965514.82",
+      "Job costing J2417 Ferrybank.xlsx | Summary!C22: shows 293858.12, true 283635.18",
+      "Job costing J2417 Ferrybank.xlsx | Summary!C23: shows 0.2352, true 0.2271"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "C3",
+     "what_is_wrong": "Approved variations includes VO-07 (16,300), which is still pending in the variations log. The Variations column above has the right total",
+     "where": [
+      {
+       "file": "Job costing J2417 Ferrybank.xlsx",
+       "sheet": "Summary",
+       "cell": "C19"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "C19",
+       "shows": 69150,
+       "true_value": 52850
+      }
+     ],
+     "affects": [
+      "Job costing J2417 Ferrybank.xlsx | Summary!C20: shows 1249150, true 1232850",
+      "Job costing J2417 Ferrybank.xlsx | Summary!C22: shows 293858.12, true 277558.12",
+      "Job costing J2417 Ferrybank.xlsx | Summary!C23: shows 0.2352, true 0.2251"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "C2",
+     "what_is_wrong": "The forecast is typed over with the budget figure, so the line shows on budget whatever is spent",
+     "where": [
+      {
+       "file": "Job costing J2421 Tollgate.xlsx",
+       "sheet": "Summary",
+       "cell": "H11"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "H11",
+       "shows": 53400.0,
+       "true_value": 61422.2,
+       "formula": null,
+       "true_formula": "=F11+G11"
+      }
+     ],
+     "affects": [
+      "Job costing J2421 Tollgate.xlsx | Summary!I11: shows 0.0, true 8022.2",
+      "Job costing J2421 Tollgate.xlsx | Summary!H17: shows 517036.5, true 525058.7",
+      "Job costing J2421 Tollgate.xlsx | Summary!I17: shows -21713.5, true -13691.3",
+      "Job costing J2421 Tollgate.xlsx | Summary!C22: shows 517036.5, true 525058.7",
+      "Job costing J2421 Tollgate.xlsx | Summary!C23: shows 152013.5, true 143991.3",
+      "Job costing J2421 Tollgate.xlsx | Summary!C24: shows 0.2272, true 0.2152"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "C12",
+     "what_is_wrong": "A hidden row still holds a 25,000 contingency that was released. The total budget includes it and nobody can see why the lines do not add up",
+     "where": [
+      {
+       "file": "Job costing J2421 Tollgate.xlsx",
+       "sheet": "Summary",
+       "cell": "C16"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "C16",
+       "shows": 25000,
+       "true_value": 0
+      }
+     ],
+     "affects": [
+      "Job costing J2421 Tollgate.xlsx | Summary!E16: shows 25000, true 0",
+      "Job costing J2421 Tollgate.xlsx | Summary!I16: shows -25000, true 0",
+      "Job costing J2421 Tollgate.xlsx | Summary!C17: shows 509700.0, true 484700.0",
+      "Job costing J2421 Tollgate.xlsx | Summary!E17: shows 538750.0, true 513750.0",
+      "Job costing J2421 Tollgate.xlsx | Summary!I17: shows -21713.5, true 3286.5"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "C4",
+     "what_is_wrong": "Retention at 3% written into the formula. The rate is 5% and there is no note",
+     "where": [
+      {
+       "file": "Subcontractor applications 2025.xlsx",
+       "sheet": "Register",
+       "cell": "H11"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "H11",
+       "shows": 563.8719,
+       "true_value": 939.7865,
+       "formula": "=G11*0.03",
+       "true_formula": "=G11*$K$1"
+      }
+     ],
+     "affects": [
+      "Subcontractor applications 2025.xlsx | Register!I11: shows 3646.3716, true 3571.1887",
+      "Subcontractor applications 2025.xlsx | Register!J11: shows 14585.4865, true 14284.7548",
+      "Subcontractor applications 2025.xlsx | Register!H33: shows 18964.0294, true 19339.944",
+      "Subcontractor applications 2025.xlsx | Register!I33: shows 71523.4064, true 71448.2235",
+      "Subcontractor applications 2025.xlsx | Register!J33: shows 300819.9842, true 300519.2525",
+      "Subcontractor applications 2025.xlsx | Retentions!B5: shows 1875.8299, true 2251.7445",
+      "Subcontractor applications 2025.xlsx | Retentions!D5: shows 1875.8299, true 2251.7445",
+      "Subcontractor applications 2025.xlsx | Retentions!B10: shows 18964.0294, true 19339.944",
+      "Subcontractor applications 2025.xlsx | Retentions!D10: shows 17964.0294, true 18339.944"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "C6",
+     "what_is_wrong": "Previous is the figure from application 2, not application 3, so the work in application 3 is paid a second time",
+     "where": [
+      {
+       "file": "Subcontractor applications 2025.xlsx",
+       "sheet": "Register",
+       "cell": "F21"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "F21",
+       "shows": 23451.67,
+       "true_value": 41867.31
+      }
+     ],
+     "affects": [
+      "Subcontractor applications 2025.xlsx | Register!G21: shows 37281.32, true 18865.68",
+      "Subcontractor applications 2025.xlsx | Register!H21: shows 1864.066, true 943.284",
+      "Subcontractor applications 2025.xlsx | Register!I21: shows 7083.4508, true 3584.4792",
+      "Subcontractor applications 2025.xlsx | Register!J21: shows 28333.8032, true 14337.9168",
+      "Subcontractor applications 2025.xlsx | Register!G33: shows 391307.42, true 372891.78",
+      "Subcontractor applications 2025.xlsx | Register!H33: shows 18964.0294, true 18043.2474",
+      "Subcontractor applications 2025.xlsx | Register!I33: shows 71523.4064, true 68024.4348",
+      "Subcontractor applications 2025.xlsx | Register!J33: shows 300819.9842, true 286824.0978",
+      "Subcontractor applications 2025.xlsx | Retentions!B7: shows 3957.4315, true 3036.6495",
+      "Subcontractor applications 2025.xlsx | Retentions!D7: shows 3957.4315, true 3036.6495",
+      "Subcontractor applications 2025.xlsx | Retentions!B10: shows 18964.0294, true 18043.2474",
+      "Subcontractor applications 2025.xlsx | Retentions!D10: shows 17964.0294, true 17043.2474"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "C5",
+     "what_is_wrong": "The tax rate reference slipped down to the empty cell K3, so no tax is taken off",
+     "where": [
+      {
+       "file": "Subcontractor applications 2025.xlsx",
+       "sheet": "Register",
+       "cell": "I23"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "I23",
+       "shows": 0,
+       "true_value": 2945.2717,
+       "formula": "=(G23-H23)*K3",
+       "true_formula": "=(G23-H23)*$K$2"
+      }
+     ],
+     "affects": [
+      "Subcontractor applications 2025.xlsx | Register!J23: shows 14726.3585, true 11781.0868",
+      "Subcontractor applications 2025.xlsx | Register!I33: shows 71523.4064, true 74468.6781",
+      "Subcontractor applications 2025.xlsx | Register!J33: shows 300819.9842, true 297874.7125"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "C11",
+     "what_is_wrong": "Typed in thousands (18.5) in a sheet of whole pounds. October's forecast has 18,500",
+     "where": [
+      {
+       "file": "Cash flow forecast Nov-25.xlsx",
+       "sheet": "Cash flow",
+       "cell": "G10"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "G10",
+       "shows": 18.5,
+       "true_value": 18500
+      }
+     ],
+     "affects": [
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G11: shows 158418.5, true 176900",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G21: shows -931.5, true 17550",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G22: shows 119518.5, true 138000",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!H5: shows 119518.5, true 138000",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!H22: shows 108868.5, true 127350"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "C10",
+     "what_is_wrong": "The February VAT payment is typed as a plus, so it raises the bank balance instead of lowering it. October's forecast has it as minus",
+     "where": [
+      {
+       "file": "Cash flow forecast Nov-25.xlsx",
+       "sheet": "Cash flow",
+       "cell": "F18"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "F18",
+       "shows": 19800,
+       "true_value": -19800
+      }
+     ],
+     "affects": [
+      "Cash flow forecast Nov-25.xlsx | Cash flow!F20: shows -162450, true -202050",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!F21: shows 37850, true -1750",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!F22: shows 120450, true 80850",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G5: shows 120450, true 80850",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G22: shows 119518.5, true 79918.5",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!H5: shows 119518.5, true 79918.5",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!H22: shows 108868.5, true 69268.5"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "C9",
+     "what_is_wrong": "January's opening balance is typed in, left over from an earlier version. It should be December's closing balance",
+     "where": [
+      {
+       "file": "Cash flow forecast Nov-25.xlsx",
+       "sheet": "Cash flow",
+       "cell": "E5"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E5",
+       "shows": 171350,
+       "true_value": 189950,
+       "formula": null,
+       "true_formula": "=D22"
+      }
+     ],
+     "affects": [
+      "Cash flow forecast Nov-25.xlsx | Cash flow!E22: shows 82600, true 101200",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!F5: shows 82600, true 101200",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!F22: shows 120450, true 139050",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G5: shows 120450, true 139050",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!G22: shows 119518.5, true 138118.5",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!H5: shows 119518.5, true 138118.5",
+      "Cash flow forecast Nov-25.xlsx | Cash flow!H22: shows 108868.5, true 127468.5"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "C7",
+     "what_is_wrong": "Off hire date typed month first: 9 May instead of 5 September, before the hire began. Days and cost come out negative",
+     "where": [
+      {
+       "file": "Plant hire log 2025.xlsx",
+       "sheet": "Hires",
+       "cell": "E19"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E19",
+       "shows": "2025-05-09",
+       "true_value": "2025-09-05"
+      }
+     ],
+     "affects": [
+      "Plant hire log 2025.xlsx | Hires!F19: shows -104, true 15",
+      "Plant hire log 2025.xlsx | Hires!H19: shows -921.1429, true 132.8571",
+      "Plant hire log 2025.xlsx | Hires!H32: shows 32028.1429, true 33082.1429",
+      "Plant hire log 2025.xlsx | By job!B3: shows 10583.4286, true 11637.4286",
+      "Plant hire log 2025.xlsx | By job!B4: shows 32028.1429, true 33082.1429"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "C8",
+     "what_is_wrong": "The weekly rate is charged for every day, so the cost is seven times too high",
+     "where": [
+      {
+       "file": "Plant hire log 2025.xlsx",
+       "sheet": "Hires",
+       "cell": "H24"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "H24",
+       "shows": 5265,
+       "true_value": 752.1429,
+       "formula": "=F24*G24",
+       "true_formula": "=F24/7*G24"
+      }
+     ],
+     "affects": [
+      "Plant hire log 2025.xlsx | Hires!H32: shows 32028.1429, true 27515.2857",
+      "Plant hire log 2025.xlsx | By job!B2: shows 21444.7143, true 16931.8571",
+      "Plant hire log 2025.xlsx | By job!B4: shows 32028.1429, true 27515.2857"
+     ],
+     "guess_before_running": "found"
+    }
+   ],
+   "looks_odd_but_is_fine": [
+    {
+     "id": "C-ok1",
+     "file": "Variations log.xlsx",
+     "sheet": "VOs",
+     "cell": "F13",
+     "why_it_is_fine": "A negative variation. Work was left out and the saving goes to the client"
+    },
+    {
+     "id": "C-ok2",
+     "file": "Job costing J2417 Ferrybank.xlsx",
+     "sheet": "Cost ledger",
+     "cell": "E37",
+     "why_it_is_fine": "A negative cost. The supplier credited returned steel, as the note says"
+    },
+    {
+     "id": "C-ok3",
+     "file": "Job costing J2417 Ferrybank.xlsx",
+     "sheet": "Summary",
+     "cell": "I13",
+     "why_it_is_fine": "Plastering is forecast more than half over budget. The reason is given in the comment and it will be recharged"
+    },
+    {
+     "id": "C-ok4",
+     "file": "Subcontractor applications 2025.xlsx",
+     "sheet": "Register",
+     "cell": "H8",
+     "why_it_is_fine": "2.5% written into the formula where others use 5%. Retention is halved after practical completion, as the note says"
+    },
+    {
+     "id": "C-ok5",
+     "file": "Cash flow forecast Nov-25.xlsx",
+     "sheet": "Cash flow",
+     "cell": "E7:E8",
+     "why_it_is_fine": "No income from either job in January. The sites are shut over the break, as the note says"
+    },
+    {
+     "id": "C-ok6",
+     "file": "Cash flow forecast Nov-25.xlsx",
+     "sheet": "Cash flow",
+     "cell": "D13",
+     "why_it_is_fine": "December wages 40% higher than other months. Two pay runs fall in December, as the note says"
+    },
+    {
+     "id": "C-ok7",
+     "file": "Plant hire log 2025.xlsx",
+     "sheet": "Hires",
+     "cell": "G11",
+     "why_it_is_fine": "A weekly rate of zero. It is the company's own machine, as the note says"
+    }
+   ]
+  },
+  "startup": {
+   "files": [
+    "Headcount plan 2026.xlsx",
+    "Tessaloop model v7 FINAL (2).xlsx",
+    "Actuals Jul-25.xlsx",
+    "Actuals Aug-25.xlsx",
+    "actuals_sep25_v2.xlsx",
+    "Cap table post-seed.xlsx",
+    "Investor update Q3 metrics.xlsx"
+   ],
+   "problems": [
+    {
+     "id": "S5",
+     "what_is_wrong": "The start date is text, not a date. Excel treats text as later than any date, so this engineer never starts and costs nothing all year",
+     "where": [
+      {
+       "file": "Headcount plan 2026.xlsx",
+       "sheet": "Plan",
+       "cell": "D10"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D10",
+       "shows": "Mar 2026",
+       "true_value": "2026-03-01"
+      }
+     ],
+     "affects": [
+      "Headcount plan 2026.xlsx | Plan!H10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!I10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!J10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!K10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!L10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!M10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!N10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!O10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!P10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!Q10: shows 0, true 15536.6667",
+      "Headcount plan 2026.xlsx | Plan!R10: shows 0, true 155366.6667",
+      "Headcount plan 2026.xlsx | Plan!H18: shows 89581.6667, true 105118.3333",
+      "Headcount plan 2026.xlsx | Plan!I18: shows 89581.6667, true 105118.3333",
+      "Headcount plan 2026.xlsx | Plan!J18: shows 103741.6667, true 119278.3333",
+      "Headcount plan 2026.xlsx | Plan!K18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!L18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!M18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!N18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!O18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!P18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!Q18: shows 111706.6667, true 127243.3333",
+      "Headcount plan 2026.xlsx | Plan!R18: shows 1234968.3333, true 1390335.0",
+      "Headcount plan 2026.xlsx | Plan!H22: shows 43168.3333, true 58705.0",
+      "Headcount plan 2026.xlsx | Plan!I22: shows 43168.3333, true 58705.0",
+      "Headcount plan 2026.xlsx | Plan!J22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!K22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!L22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!M22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!N22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!O22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!P22: shows 57328.3333, true 72865.0",
+      "Headcount plan 2026.xlsx | Plan!Q22: shows 57328.3333, true 72865.0",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!D12: shows 43168, true 58705",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!D18: shows 113238.36, true 128775.36",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!D20: shows -80458.5735, true -95995.5735",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!E12: shows 43168, true 58705",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!E18: shows 121757.8016, true 137294.8016",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!E20: shows -87082.9249, true -102619.9249",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!F12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!F18: shows 136818.2097, true 152355.2097",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!F20: shows -100133.2468, true -115670.2468",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G18: shows 146373.9307, true 161910.9307",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G20: shows -107451.6398, true -122988.6398",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H18: shows 147423.8065, true 162960.8065",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H20: shows -102902.2826, true -118439.2826",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I18: shows 148536.6749, true 164073.6749",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I20: shows -101306.1905, true -116843.1905",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J18: shows 149716.3154, true 165253.3154",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J20: shows -99615.0108, true -115152.0108",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K18: shows 150966.7343, true 166503.7343",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K20: shows -92913.2678, true -108450.2678",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L18: shows 152292.1784, true 167829.1784",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L20: shows -95924.1765, true -111461.1765",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M12: shows 57328, true 72865",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M18: shows 153697.1491, true 169234.1491",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M20: shows -93912.0378, true -109449.0378",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N12: shows 631296, true 786666",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N18: shows 1635893.1605, true 1791263.1605",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N20: shows -1116469.1314, true -1271839.1314",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!D5: shows -80458.5735, true -95995.5735",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!D7: shows 1909371.6461, true 1893834.6461",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!E4: shows 1909371.6461, true 1893834.6461",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!E5: shows -87082.9249, true -102619.9249",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!E7: shows 1820488.7212, true 1789414.7212",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!F4: shows 1820488.7212, true 1789414.7212",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!F5: shows -100133.2468, true -115670.2468",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!F7: shows 1718555.4744, true 1671944.4744",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G4: shows 1718555.4744, true 1671944.4744",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G5: shows -107451.6398, true -122988.6398",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G7: shows 1609303.8346, true 1547155.8346",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H4: shows 1609303.8346, true 1547155.8346",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H5: shows -102902.2826, true -118439.2826",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H7: shows 1504601.5519, true 1426916.5519",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I4: shows 1504601.5519, true 1426916.5519",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I5: shows -101306.1905, true -116843.1905",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I7: shows 1401495.3615, true 1308273.3615",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J4: shows 1401495.3615, true 1308273.3615",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J5: shows -99615.0108, true -115152.0108",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J7: shows 1300080.3506, true 1191321.3506",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K4: shows 1300080.3506, true 1191321.3506",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K5: shows -92913.2678, true -108450.2678",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K7: shows 1205367.0829, true 1081071.0829",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L4: shows 1205367.0829, true 1081071.0829",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L5: shows -95924.1765, true -111461.1765",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L7: shows 1107642.9064, true 967809.9064",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M4: shows 1107642.9064, true 967809.9064",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M5: shows -93912.0378, true -109449.0378",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M7: shows 1011930.8686, true 856560.8686",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!B9: shows 1011930.8686, true 856560.8686"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "S4",
+     "what_is_wrong": "The last hire was added under the list and the total row was not stretched to include it. The table by team does include it",
+     "where": [
+      {
+       "file": "Headcount plan 2026.xlsx",
+       "sheet": "Plan",
+       "cell": "F18:R18"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "F18",
+       "shows": 80535.0,
+       "true_value": 80535.0,
+       "formula": "=SUM(F5:F16)",
+       "true_formula": "=SUM(F5:F17)"
+      },
+      {
+       "cell": "G18",
+       "shows": 89581.6667,
+       "true_value": 89581.6667,
+       "formula": "=SUM(G5:G16)",
+       "true_formula": "=SUM(G5:G17)"
+      },
+      {
+       "cell": "H18",
+       "shows": 89581.6667,
+       "true_value": 89581.6667,
+       "formula": "=SUM(H5:H16)",
+       "true_formula": "=SUM(H5:H17)"
+      },
+      {
+       "cell": "I18",
+       "shows": 89581.6667,
+       "true_value": 97251.6667,
+       "formula": "=SUM(I5:I16)",
+       "true_formula": "=SUM(I5:I17)"
+      },
+      {
+       "cell": "J18",
+       "shows": 103741.6667,
+       "true_value": 111411.6667,
+       "formula": "=SUM(J5:J16)",
+       "true_formula": "=SUM(J5:J17)"
+      },
+      {
+       "cell": "K18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(K5:K16)",
+       "true_formula": "=SUM(K5:K17)"
+      },
+      {
+       "cell": "L18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(L5:L16)",
+       "true_formula": "=SUM(L5:L17)"
+      },
+      {
+       "cell": "M18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(M5:M16)",
+       "true_formula": "=SUM(M5:M17)"
+      },
+      {
+       "cell": "N18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(N5:N16)",
+       "true_formula": "=SUM(N5:N17)"
+      },
+      {
+       "cell": "O18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(O5:O16)",
+       "true_formula": "=SUM(O5:O17)"
+      },
+      {
+       "cell": "P18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(P5:P16)",
+       "true_formula": "=SUM(P5:P17)"
+      },
+      {
+       "cell": "Q18",
+       "shows": 111706.6667,
+       "true_value": 119376.6667,
+       "formula": "=SUM(Q5:Q16)",
+       "true_formula": "=SUM(Q5:Q17)"
+      },
+      {
+       "cell": "R18",
+       "shows": 1234968.3333,
+       "true_value": 1303998.3333,
+       "formula": "=SUM(R5:R16)",
+       "true_formula": "=SUM(R5:R17)"
+      }
+     ],
+     "affects": [],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "S1",
+     "what_is_wrong": "June growth is written into the formula as 10%, the rate from the old version. The assumption is now 6%",
+     "where": [
+      {
+       "file": "Tessaloop model v7 FINAL (2).xlsx",
+       "sheet": "Revenue",
+       "cell": "G5"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "G5",
+       "shows": 19.4421,
+       "true_value": 18.7352,
+       "formula": "=F5*1.1",
+       "true_formula": "=F5*(1+Assumptions!$B$6)"
+      }
+     ],
+     "affects": [
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!G7: shows 261.1533, true 260.4463",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!G9: shows 62676.7969, true 62507.12",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!H4: shows 261.1533, true 260.4463",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!H5: shows 20.6087, true 19.8593",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!H6: shows 4.7008, true 4.688",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!H7: shows 277.0612, true 275.6176",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!H9: shows 69819.4311, true 69455.6268",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!I4: shows 277.0612, true 275.6176",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!I5: shows 21.8452, true 21.0508",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!I6: shows 4.9871, true 4.9611",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!I7: shows 293.9193, true 291.7073",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!I9: shows 74067.6703, true 73510.2331",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!J4: shows 293.9193, true 291.7073",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!J5: shows 23.1559, true 22.3139",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!J6: shows 5.2905, true 5.2507",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!J7: shows 311.7847, true 308.7704",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!J9: shows 78569.7405, true 77810.1449",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!K4: shows 311.7847, true 308.7704",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!K5: shows 24.5453, true 23.6527",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!K6: shows 5.6121, true 5.5579",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!K7: shows 330.7178, true 326.8653",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!K9: shows 83340.8908, true 82370.0441",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!L4: shows 330.7178, true 326.8653",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!L5: shows 26.018, true 25.0719",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!L6: shows 5.9529, true 5.8836",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!L7: shows 350.7829, true 346.0535",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!L9: shows 88397.2847, true 87205.494",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!M4: shows 350.7829, true 346.0535",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!M5: shows 27.5791, true 26.5762",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!M6: shows 6.3141, true 6.229",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!M7: shows 372.0478, true 366.4008",
+      "Tessaloop model v7 FINAL (2).xlsx | Revenue!M9: shows 93756.0553, true 92332.9924",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G4: shows 62676.7969, true 62507.12",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G5: shows 21936.8789, true 21877.492",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G6: shows 1817.6271, true 1812.7065",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G7: shows 38922.2909, true 38816.9215",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G16: shows 17497.9307, true 16861.6423",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G18: shows 146373.9307, true 145737.6423",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G20: shows -107451.6398, true -106920.7208",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H4: shows 69819.4311, true 69455.6268",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H5: shows 23273.1437, true 23151.8756",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H6: shows 2024.7635, true 2014.2132",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H7: shows 44521.5239, true 44289.538",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H16: shows 18547.8065, true 17873.3408",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H18: shows 147423.8065, true 146749.3408",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H20: shows -102902.2826, true -102459.8028",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I4: shows 74067.6703, true 73510.2331",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I5: shows 24689.2234, true 24503.411",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I6: shows 2147.9624, true 2131.7968",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I7: shows 47230.4844, true 46875.0253",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I16: shows 19660.6749, true 18945.7413",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I18: shows 148536.6749, true 147821.7413",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I20: shows -101306.1905, true -100946.716",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J4: shows 78569.7405, true 77810.1449",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J5: shows 26189.9135, true 25936.715",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J6: shows 2278.5225, true 2256.4942",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J7: shows 50101.3046, true 49616.9357",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J16: shows 20840.3154, true 20082.4857",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J18: shows 149716.3154, true 148958.4857",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J20: shows -99615.0108, true -99341.55",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K4: shows 88397.2847, true 87205.494",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K5: shows 27780.2969, true 27456.6814",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K6: shows 2563.5213, true 2528.9593",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K7: shows 58053.4665, true 57219.8533",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K8: shows 0.6567, true 0.6561",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K16: shows 22090.7343, true 21287.4349",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K18: shows 150966.7343, true 150163.4349",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K20: shows -92913.2678, true -92943.5816",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L4: shows 88397.2847, true 87205.494",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L5: shows 29465.7616, true 29068.498",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L6: shows 2563.5213, true 2528.9593",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L7: shows 56368.0019, true 55608.0366",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L16: shows 23416.1784, true 22564.681",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L18: shows 152292.1784, true 151440.681",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L20: shows -95924.1765, true -95832.6443",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M4: shows 93756.0553, true 92332.9924",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M5: shows 31252.0184, true 30777.6641",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M6: shows 2718.9256, true 2677.6568",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M7: shows 59785.1113, true 58877.6715",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M16: shows 24821.1491, true 23918.5618",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M18: shows 153697.1491, true 152794.5618",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M20: shows -93912.0378, true -93916.8904",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N4: shows 820485.9474, true 814828.789",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N5: shows 277267.8259, true 275452.9264",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N6: shows 23794.0925, true 23630.0349",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N7: shows 519424.0291, true 515745.8277",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N16: shows 217902.1605, true 212561.2591",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N18: shows 1635893.1605, true 1630552.2591",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N20: shows -1116469.1314, true -1114806.4314",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G5: shows -107451.6398, true -106920.7208",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G7: shows 1609303.8346, true 1609834.7536",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H4: shows 1609303.8346, true 1609834.7536",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H5: shows -102902.2826, true -102459.8028",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H7: shows 1504601.5519, true 1505574.9508",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I4: shows 1504601.5519, true 1505574.9508",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I5: shows -101306.1905, true -100946.716",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I7: shows 1401495.3615, true 1402828.2349",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J4: shows 1401495.3615, true 1402828.2349",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J5: shows -99615.0108, true -99341.55",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J7: shows 1300080.3506, true 1301686.6849",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K4: shows 1300080.3506, true 1301686.6849",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K5: shows -92913.2678, true -92943.5816",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K7: shows 1205367.0829, true 1206943.1033",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L4: shows 1205367.0829, true 1206943.1033",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L5: shows -95924.1765, true -95832.6443",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L7: shows 1107642.9064, true 1109310.4589",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M4: shows 1107642.9064, true 1109310.4589",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M5: shows -93912.0378, true -93916.8904",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M7: shows 1011930.8686, true 1013593.5686",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!B9: shows 1011930.8686, true 1013593.5686"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "S12",
+     "what_is_wrong": "October picks up November's revenue. The link is one column out",
+     "where": [
+      {
+       "file": "Tessaloop model v7 FINAL (2).xlsx",
+       "sheet": "P&L",
+       "cell": "K4"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "K4",
+       "shows": 88397.2847,
+       "true_value": 83340.8908,
+       "formula": "=Revenue!L9",
+       "true_formula": "=Revenue!K9"
+      }
+     ],
+     "affects": [
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K6: shows 2563.5213, true 2416.8858",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K7: shows 58053.4665, true 53143.708",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K8: shows 0.6567, true 0.6377",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K20: shows -92913.2678, true -97823.0263",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N4: shows 820485.9474, true 815429.5535",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N6: shows 23794.0925, true 23647.4571",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N7: shows 519424.0291, true 514514.2706",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N20: shows -1116469.1314, true -1121378.8899",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K5: shows -92913.2678, true -97823.0263",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K7: shows 1205367.0829, true 1200457.3244",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L4: shows 1205367.0829, true 1200457.3244",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L7: shows 1107642.9064, true 1102733.1479",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M4: shows 1107642.9064, true 1102733.1479",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M7: shows 1011930.8686, true 1007021.1101",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!B9: shows 1011930.8686, true 1007021.1101"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "S3",
+     "what_is_wrong": "Hosting cost per customer is per year, as the Basis column says, but the model charges the full amount every month. Every month is wrong in the same way, so nothing looks out of line",
+     "where": [
+      {
+       "file": "Tessaloop model v7 FINAL (2).xlsx",
+       "sheet": "P&L",
+       "cell": "B5:M5"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B5",
+       "shows": 16518.768,
+       "true_value": 1376.564,
+       "formula": "=Revenue!B7*Assumptions!$B$10",
+       "true_formula": "=Revenue!B7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "C5",
+       "shows": 17467.9902,
+       "true_value": 1455.6658,
+       "formula": "=Revenue!C7*Assumptions!$B$10",
+       "true_formula": "=Revenue!C7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "D5",
+       "shows": 18474.92,
+       "true_value": 1539.5767,
+       "formula": "=Revenue!D7*Assumptions!$B$10",
+       "true_formula": "=Revenue!D7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "E5",
+       "shows": 19543.0062,
+       "true_value": 1628.5839,
+       "formula": "=Revenue!E7*Assumptions!$B$10",
+       "true_formula": "=Revenue!E7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "F5",
+       "shows": 20675.905,
+       "true_value": 1722.9921,
+       "formula": "=Revenue!F7*Assumptions!$B$10",
+       "true_formula": "=Revenue!F7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "G5",
+       "shows": 21936.8789,
+       "true_value": 1828.0732,
+       "formula": "=Revenue!G7*Assumptions!$B$10",
+       "true_formula": "=Revenue!G7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "H5",
+       "shows": 23273.1437,
+       "true_value": 1939.4286,
+       "formula": "=Revenue!H7*Assumptions!$B$10",
+       "true_formula": "=Revenue!H7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "I5",
+       "shows": 24689.2234,
+       "true_value": 2057.4353,
+       "formula": "=Revenue!I7*Assumptions!$B$10",
+       "true_formula": "=Revenue!I7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "J5",
+       "shows": 26189.9135,
+       "true_value": 2182.4928,
+       "formula": "=Revenue!J7*Assumptions!$B$10",
+       "true_formula": "=Revenue!J7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "K5",
+       "shows": 27780.2969,
+       "true_value": 2315.0247,
+       "formula": "=Revenue!K7*Assumptions!$B$10",
+       "true_formula": "=Revenue!K7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "L5",
+       "shows": 29465.7616,
+       "true_value": 2455.4801,
+       "formula": "=Revenue!L7*Assumptions!$B$10",
+       "true_formula": "=Revenue!L7*Assumptions!$B$10/12"
+      },
+      {
+       "cell": "M5",
+       "shows": 31252.0184,
+       "true_value": 2604.3349,
+       "formula": "=Revenue!M7*Assumptions!$B$10",
+       "true_formula": "=Revenue!M7*Assumptions!$B$10/12"
+      }
+     ],
+     "affects": [
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!B7: shows 29309.0141, true 44451.2181",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!B8: shows 0.621, true 0.9418",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!B20: shows -73325.9859, true -58183.7819",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!C7: shows 30993.2054, true 47005.5298",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!C8: shows 0.621, true 0.9418",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!C20: shows -81443.7946, true -65431.4702",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!D7: shows 32779.7865, true 49715.1298",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!D8: shows 0.621, true 0.9418",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!D20: shows -80458.5735, true -63523.2302",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!E7: shows 34674.8767, true 52589.2991",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!E8: shows 0.621, true 0.9418",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!E20: shows -87082.9249, true -69168.5025",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!F7: shows 36684.9629, true 55637.8758",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!F8: shows 0.621, true 0.9418",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!F20: shows -100133.2468, true -81180.3339",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G7: shows 38922.2909, true 59031.0965",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G8: shows 0.621, true 0.9418",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!G20: shows -107451.6398, true -87342.8341",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H7: shows 44521.5239, true 65855.2389",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H8: shows 0.6377, true 0.9432",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!H20: shows -102902.2826, true -81568.5676",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I7: shows 47230.4844, true 69862.2726",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I8: shows 0.6377, true 0.9432",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!I20: shows -101306.1905, true -78674.4023",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J7: shows 50101.3046, true 74108.7253",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J8: shows 0.6377, true 0.9432",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!J20: shows -99615.0108, true -75607.5901",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K7: shows 58053.4665, true 83518.7387",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K8: shows 0.6567, true 0.9448",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!K20: shows -92913.2678, true -67447.9956",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L7: shows 56368.0019, true 83378.2833",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L8: shows 0.6377, true 0.9432",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!L20: shows -95924.1765, true -68913.895",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M7: shows 59785.1113, true 88432.7949",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M8: shows 0.6377, true 0.9432",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!M20: shows -93912.0378, true -65264.3542",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N5: shows 277267.8259, true 23105.6522",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N7: shows 519424.0291, true 773586.2028",
+      "Tessaloop model v7 FINAL (2).xlsx | P&L!N20: shows -1116469.1314, true -862306.9577",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!B5: shows -73325.9859, true -58183.7819",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!B7: shows 2074874.0141, true 2090016.2181",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!C4: shows 2074874.0141, true 2090016.2181",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!C5: shows -81443.7946, true -65431.4702",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!C7: shows 1991630.2195, true 2022784.7478",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!D4: shows 1991630.2195, true 2022784.7478",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!D5: shows -80458.5735, true -63523.2302",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!D7: shows 1909371.6461, true 1957461.5177",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!E4: shows 1909371.6461, true 1957461.5177",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!E5: shows -87082.9249, true -69168.5025",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!E7: shows 1820488.7212, true 1886493.0152",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!F4: shows 1820488.7212, true 1886493.0152",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!F5: shows -100133.2468, true -81180.3339",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!F7: shows 1718555.4744, true 1803512.6813",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G4: shows 1718555.4744, true 1803512.6813",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G5: shows -107451.6398, true -87342.8341",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!G7: shows 1609303.8346, true 1714369.8471",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H4: shows 1609303.8346, true 1714369.8471",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H5: shows -102902.2826, true -81568.5676",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!H7: shows 1504601.5519, true 1631001.2796",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I4: shows 1504601.5519, true 1631001.2796",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I5: shows -101306.1905, true -78674.4023",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!I7: shows 1401495.3615, true 1550526.8772",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J4: shows 1401495.3615, true 1550526.8772",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J5: shows -99615.0108, true -75607.5901",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!J7: shows 1300080.3506, true 1473119.2871",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K4: shows 1300080.3506, true 1473119.2871",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K5: shows -92913.2678, true -67447.9956",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!K7: shows 1205367.0829, true 1403871.2915",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L4: shows 1205367.0829, true 1403871.2915",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L5: shows -95924.1765, true -68913.895",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!L7: shows 1107642.9064, true 1333157.3965",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M4: shows 1107642.9064, true 1333157.3965",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M5: shows -93912.0378, true -65264.3542",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!M7: shows 1011930.8686, true 1266093.0423",
+      "Tessaloop model v7 FINAL (2).xlsx | Cash!B9: shows 1011930.8686, true 1266093.0423"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "S11",
+     "what_is_wrong": "Running costs add the three payroll lines and the payroll subtotal, so payroll is counted twice",
+     "where": [
+      {
+       "file": "Actuals Aug-25.xlsx",
+       "sheet": "P&L",
+       "cell": "B22:C22"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B22",
+       "shows": 182482.98,
+       "true_value": 105682.98,
+       "formula": "=SUM(B13:B21)",
+       "true_formula": "=SUM(B16:B21)"
+      },
+      {
+       "cell": "C22",
+       "shows": 182300,
+       "true_value": 105500,
+       "formula": "=SUM(C13:C21)",
+       "true_formula": "=SUM(C16:C21)"
+      }
+     ],
+     "affects": [
+      "Actuals Aug-25.xlsx | P&L!F22: shows 836294.16, true 759494.16",
+      "Actuals Aug-25.xlsx | P&L!B24: shows -128803.38, true -52003.38",
+      "Actuals Aug-25.xlsx | P&L!C24: shows -140250, true -63450",
+      "Actuals Aug-25.xlsx | P&L!F24: shows -514422.83, true -437622.83",
+      "Investor update Q3 metrics.xlsx | Metrics!C10: shows 128803, true 52003",
+      "Investor update Q3 metrics.xlsx | Metrics!C11: shows 2327219, true 2404019",
+      "Investor update Q3 metrics.xlsx | Metrics!D11: shows 2268178, true 2344978",
+      "Investor update Q3 metrics.xlsx | Metrics!B16: shows 9.0071, true 13.3982"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "S8",
+     "what_is_wrong": "A normal cloud invoice entered as a minus, so it lowers hosting cost instead of raising it",
+     "where": [
+      {
+       "file": "actuals_sep25_v2.xlsx",
+       "sheet": "GL",
+       "cell": "D11"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "D11",
+       "shows": -563.82,
+       "true_value": 563.82
+      }
+     ],
+     "affects": [
+      "actuals_sep25_v2.xlsx | P&L!B8: shows 0.0, true 1127.64",
+      "actuals_sep25_v2.xlsx | P&L!F8: shows 8289.03, true 9416.67",
+      "actuals_sep25_v2.xlsx | P&L!D8: shows -1200.0, true -72.36",
+      "actuals_sep25_v2.xlsx | P&L!B10: shows 1336.33, true 2463.97",
+      "actuals_sep25_v2.xlsx | P&L!F10: shows 18844.02, true 19971.66",
+      "actuals_sep25_v2.xlsx | P&L!D10: shows -1113.67, true 13.97",
+      "actuals_sep25_v2.xlsx | P&L!B11: shows 44719.21, true 43591.57",
+      "actuals_sep25_v2.xlsx | P&L!F11: shows 355070.54, true 353942.9",
+      "actuals_sep25_v2.xlsx | P&L!D11: shows 2669.21, true 1541.57",
+      "actuals_sep25_v2.xlsx | P&L!B24: shows -59040.89, true -60168.53",
+      "actuals_sep25_v2.xlsx | P&L!F24: shows -508183.72, true -509311.36",
+      "actuals_sep25_v2.xlsx | P&L!D24: shows 209.11, true -918.53",
+      "Investor update Q3 metrics.xlsx | Metrics!D10: shows 59041, true 60169",
+      "Investor update Q3 metrics.xlsx | Metrics!D11: shows 2268178, true 2267050",
+      "Investor update Q3 metrics.xlsx | Metrics!B16: shows 9.0071, true 8.9624"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "S9",
+     "what_is_wrong": "The year to August was copied before the 11,520 annual plan was booked. August's own file shows the higher figure",
+     "where": [
+      {
+       "file": "actuals_sep25_v2.xlsx",
+       "sheet": "P&L",
+       "cell": "E4"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E4",
+       "shows": 296415.76,
+       "true_value": 307935.76
+      }
+     ],
+     "affects": [
+      "actuals_sep25_v2.xlsx | P&L!F4: shows 338895.76, true 350415.76",
+      "actuals_sep25_v2.xlsx | P&L!E6: shows 327859.02, true 339379.02",
+      "actuals_sep25_v2.xlsx | P&L!F6: shows 373914.56, true 385434.56",
+      "actuals_sep25_v2.xlsx | P&L!E11: shows 310351.33, true 321871.33",
+      "actuals_sep25_v2.xlsx | P&L!F11: shows 355070.54, true 366590.54",
+      "actuals_sep25_v2.xlsx | P&L!E24: shows -449142.83, true -437622.83",
+      "actuals_sep25_v2.xlsx | P&L!F24: shows -508183.72, true -496663.72"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "S13",
+     "what_is_wrong": "The label changed to 'Software & tools' but the budget sheet still says 'Software and tools'. IFERROR hides the failed lookup and shows a budget of 0",
+     "where": [
+      {
+       "file": "actuals_sep25_v2.xlsx",
+       "sheet": "P&L",
+       "cell": "A18"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "A18",
+       "shows": "Software & tools",
+       "true_value": "Software and tools"
+      }
+     ],
+     "affects": [
+      "actuals_sep25_v2.xlsx | P&L!C18: shows 0, true 4200",
+      "actuals_sep25_v2.xlsx | P&L!D18: shows 4391.16, true 191.16",
+      "actuals_sep25_v2.xlsx | P&L!C22: shows 101300, true 105500",
+      "actuals_sep25_v2.xlsx | P&L!D22: shows 2460.1, true -1739.9",
+      "actuals_sep25_v2.xlsx | P&L!C24: shows -59250, true -63450",
+      "actuals_sep25_v2.xlsx | P&L!D24: shows 209.11, true 4409.11",
+      "actuals_sep25_v2.xlsx | GL!B13: shows Software & tools, true Software and tools",
+      "actuals_sep25_v2.xlsx | GL!B14: shows Software & tools, true Software and tools",
+      "actuals_sep25_v2.xlsx | GL!B16: shows Software & tools, true Software and tools",
+      "actuals_sep25_v2.xlsx | GL!B17: shows Software & tools, true Software and tools",
+      "actuals_sep25_v2.xlsx | GL!B22: shows Software & tools, true Software and tools",
+      "actuals_sep25_v2.xlsx | GL!B31: shows Software & tools, true Software and tools"
+     ],
+     "guess_before_running": "maybe"
+    },
+    {
+     "id": "S7",
+     "what_is_wrong": "The pool row has the full approved pool, but 360,000 of it is already listed as options held by the people above. Those options are counted twice",
+     "where": [
+      {
+       "file": "Cap table post-seed.xlsx",
+       "sheet": "Cap table",
+       "cell": "E10"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "E10",
+       "shows": 1200000,
+       "true_value": 840000
+      }
+     ],
+     "affects": [
+      "Cap table post-seed.xlsx | Cap table!F10: shows 1200000, true 840000",
+      "Cap table post-seed.xlsx | Cap table!E14: shows 1560000, true 1200000",
+      "Cap table post-seed.xlsx | Cap table!F14: shows 11120000, true 10760000",
+      "Cap table post-seed.xlsx | Cap table!G5: shows 0.3777, true 0.3903",
+      "Cap table post-seed.xlsx | Cap table!G6: shows 0.3237, true 0.3346",
+      "Cap table post-seed.xlsx | Cap table!G7: shows 0.0162, true 0.0167",
+      "Cap table post-seed.xlsx | Cap table!G8: shows 0.0108, true 0.0112",
+      "Cap table post-seed.xlsx | Cap table!G9: shows 0.0054, true 0.0056",
+      "Cap table post-seed.xlsx | Cap table!G10: shows 0.1079, true 0.0781",
+      "Cap table post-seed.xlsx | Cap table!G12: shows 0.0324, true 0.0335",
+      "Cap table post-seed.xlsx | Cap table!G14: shows 1.0205, true 1.0163",
+      "Cap table post-seed.xlsx | Cap table!F16: shows 13900000.0, true 13450000.0"
+     ],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "S6",
+     "what_is_wrong": "This holder's share is divided by issued shares only, while every other row divides by all shares including options. The column adds up to more than 100%",
+     "where": [
+      {
+       "file": "Cap table post-seed.xlsx",
+       "sheet": "Cap table",
+       "cell": "G11"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "G11",
+       "shows": 0.1464,
+       "true_value": 0.1259,
+       "formula": "=F11/($C$14+$D$14)",
+       "true_formula": "=F11/$F$14"
+      }
+     ],
+     "affects": [
+      "Cap table post-seed.xlsx | Cap table!G14: shows 1.0205, true 1.0"
+     ],
+     "guess_before_running": "found"
+    },
+    {
+     "id": "S2",
+     "what_is_wrong": "Labelled September but points at August's revenue",
+     "where": [
+      {
+       "file": "Investor update Q3 metrics.xlsx",
+       "sheet": "Metrics",
+       "cell": "B14"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B14",
+       "shows": 483840.0,
+       "true_value": 509760.0,
+       "formula": "=C5*12",
+       "true_formula": "=D5*12"
+      }
+     ],
+     "affects": [],
+     "guess_before_running": "missed"
+    },
+    {
+     "id": "S10",
+     "what_is_wrong": "Cash is divided by the burn of the whole quarter, not by the average month. The answer is in quarters but is labelled months, so runway looks three times too short",
+     "where": [
+      {
+       "file": "Investor update Q3 metrics.xlsx",
+       "sheet": "Metrics",
+       "cell": "B16"
+      }
+     ],
+     "cells": [
+      {
+       "cell": "B16",
+       "shows": 9.0071,
+       "true_value": 27.0212,
+       "formula": "=D11/SUM(B10:D10)",
+       "true_formula": "=D11/AVERAGE(B10:D10)"
+      }
+     ],
+     "affects": [],
+     "guess_before_running": "missed"
+    }
+   ],
+   "looks_odd_but_is_fine": [
+    {
+     "id": "S-ok1",
+     "file": "Headcount plan 2026.xlsx",
+     "sheet": "Plan",
+     "cell": "E5",
+     "why_it_is_fine": "A salary of zero. The founder is unpaid until the next round, as the note says"
+    },
+    {
+     "id": "S-ok2",
+     "file": "Tessaloop model v7 FINAL (2).xlsx",
+     "sheet": "Revenue",
+     "cell": "H8",
+     "why_it_is_fine": "July's price formula differs from its neighbours. The agreed price rise starts that month"
+    },
+    {
+     "id": "S-ok3",
+     "file": "Actuals Aug-25.xlsx",
+     "sheet": "GL",
+     "cell": "D18",
+     "why_it_is_fine": "A negative hosting cost. It is a credit from the supplier, as the description says"
+    },
+    {
+     "id": "S-ok4",
+     "file": "Actuals Aug-25.xlsx",
+     "sheet": "GL",
+     "cell": "D32",
+     "why_it_is_fine": "Lifts August subscriptions well above July and September. One customer paid a year up front, as the description says"
+    },
+    {
+     "id": "S-ok5",
+     "file": "Cap table post-seed.xlsx",
+     "sheet": "Cap table",
+     "cell": "C13:G13",
+     "why_it_is_fine": "A holder with no shares. The SAFEs have not converted yet, as the note says"
+    }
+   ]
+  }
+ }
+}

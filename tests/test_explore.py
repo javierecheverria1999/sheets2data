@@ -10,13 +10,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet import runtime
-from finsheet.agents import AgentError, run_agents
-from finsheet.books import split_name
-from finsheet.cli import main
-from finsheet.formula import Unsupported, parse, to_python
-from finsheet.runtime import ExcelError, Run
-from finsheet.tools import Workspace, call, check_plan
+from sheets2data import runtime
+from sheets2data.agents import AgentError, run_agents
+from sheets2data.books import split_name
+from sheets2data.cli import main
+from sheets2data.formula import Unsupported, parse, to_python
+from sheets2data.runtime import ExcelError, Run
+from sheets2data.tools import Workspace, call, check_plan
 
 
 @pytest.fixture(scope="module")
@@ -140,7 +140,8 @@ def test_plans_with_invented_facts_are_sent_back(ws):
 def test_tools_explain_mistakes(ws):
     assert call(ws, "read", {"file": "nope.xlsx", "sheet": "x"})[1]
     assert "Sheets:" in call(ws, "read", {"file": "costs_2025-01.xlsx", "sheet": "x"})[0]
-    assert "smaller range" in call(ws, "read", {"file": "sales_2025-01.xlsx", "sheet": "Orders", "area": "A1:H160"})[0]
+    text, error = call(ws, "read", {"file": "sales_2025-01.xlsx", "sheet": "Orders", "area": "A1:H160"})
+    assert not error and "A100: " in text and "A101: " not in text and text.endswith("The rest is A101:H160")
     assert call(ws, "trace", {})[1] and call(ws, "delete", {})[1]
 
 
@@ -181,7 +182,7 @@ def test_agents_that_never_finish_stop(ws):
 def test_mcp_server(company, tmp_path):
     msgs = [{"id": 1, "method": "initialize", "params": {}}, {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"},
             {"id": 3, "method": "tools/call", "params": {"name": "overview", "arguments": {}}}, {"id": 4, "method": "nope"}]
-    r = subprocess.run([sys.executable, "-m", "finsheet.cli", "serve", str(company[0]), "-o", str(tmp_path)],
+    r = subprocess.run([sys.executable, "-m", "sheets2data.cli", "serve", str(company[0]), "-o", str(tmp_path)],
                        input="\n".join(json.dumps({"jsonrpc": "2.0", **m}) for m in msgs), capture_output=True, text=True)
     out = [json.loads(x) for x in r.stdout.splitlines()]
     assert [m["id"] for m in out] == [1, 2, 3, 4]
