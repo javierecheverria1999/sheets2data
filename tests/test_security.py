@@ -405,7 +405,12 @@ def server(company, tmp_path, monkeypatch):
     while not (tmp_path / "r" / ".server.json").exists():
         time.sleep(0.02)
     yield json.loads((tmp_path / "r" / ".server.json").read_text()), tmp_path / "r", t
-    (tmp_path / "r" / ".server.json").unlink(missing_ok=True)
+    for _ in range(100):  # on Windows it cannot be removed while the server reads it
+        try:
+            (tmp_path / "r" / ".server.json").unlink(missing_ok=True)
+            break
+        except PermissionError:
+            time.sleep(0.03)
     t.join(10)
     assert not t.is_alive()
 

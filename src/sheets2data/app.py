@@ -520,6 +520,11 @@ class Handler(BaseHTTPRequestHandler):
         why = self._refused() or ("" if 0 <= size <= 5_000_000 else "Too large")
         if why:
             self.close_connection = True
+            self.connection.settimeout(1)
+            try:  # hanging up on someone who is still sending hides the reason from them, on Windows
+                self.rfile.read(min(max(size, 0), 100_000))
+            except OSError:
+                pass
             return self._send(403, {"error": why})
         app, app.used = self.app, time.time()
         try:
