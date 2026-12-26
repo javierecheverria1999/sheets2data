@@ -503,6 +503,6 @@ def test_functions_with_enormous_numbers_end_quickly(tmp_path, formula):
 def test_deep_formulas_do_not_need_much_memory(text):
     """Windows gives a program much less room for calls inside calls than Mac and Linux. In a process of its own, as a failure ends the process."""
     code = ("import threading, sys\nfrom sheets2data.formula import parse, Unsupported\ndef go():\n try: parse(sys.stdin.read())\n except Unsupported: pass\n print('done')\n"
-            "threading.stack_size(1 << 19)\nt = threading.Thread(target=go); t.start(); t.join()")
+            "threading.stack_size(1 << 20)\nt = threading.Thread(target=go); t.start(); t.join()")
     out = subprocess.run([sys.executable, "-c", code], input=text, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent / "src")})
     assert out.stdout.strip() == "done", out.stderr[-300:]

@@ -62,7 +62,7 @@ def tokens(text, keep_space=False):
 
 # Without limits, a strange file could use up the memory for calls and stop the program. Excel allows 64 brackets and functions inside each
 # other. In 952 real workbooks the longest row of steps was under 50.
-NESTED, STEPS = 100, 400
+NESTED, STEPS = 70, 400
 
 
 def parse(formula: str, names=None, depth=0):
