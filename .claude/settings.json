@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Skill(check-my-files)",
+      "Skill(check-my-files)",
       "Bash(./sheets2data start *)",
       "Bash(./sheets2data overview)",
       "Bash(./sheets2data data)",
@@ -84,7 +85,7 @@
     ],
     "deny": [
       "Edit(**/*.xlsx)", "Edit(**/*.xlsm)", "Edit(**/*.xls)",
-      "Edit(/results/*/**)", "Edit(/results/.server.json)"
+      "Edit(/results/*-*/**)", "Edit(/results/.server.json)"
     ]
   }
 }

@@ -20,7 +20,7 @@ from .pipeline import generate, impact, load_rules, prove
 from .runtime import ExcelError, Run, clean
 from .safe import check_pipeline, compile_formula
 
-MAX_CELLS = 400
+MAX_CELLS = 800
 MAX_TEXT = 300  # letters shown from one cell
 _CELL = re.compile(r"^(?P<file>.+?\.xls[xm])\s*(?:›|>|/|!)\s*(?P<rest>.+)$", re.I)
 
@@ -145,8 +145,12 @@ def read(ws, file, sheet, area="A1:J40"):
     if None in (c1, r1, c2, r2):
         raise ToolError("Give a range with rows, such as A1:F20")
     r2, c2 = min(r2, sh.rows), min(c2, sh.cols)
-    if (r2 - r1 + 1) * (c2 - c1 + 1) > MAX_CELLS:
-        raise ToolError(f"That is over {MAX_CELLS} cells. Ask for a smaller range")
+    wide, more = c2 - c1 + 1, ""
+    if wide > MAX_CELLS:
+        raise ToolError(f"That is over {MAX_CELLS} cells in one row. Ask for fewer columns")
+    if (r2 - r1 + 1) * wide > MAX_CELLS:
+        last, r2 = r2, r1 + MAX_CELLS // wide - 1
+        more = f"\nNot finished: {MAX_CELLS} cells at a time. The rest is {a1(r2 + 1, c1)}:{a1(last, c2)}"
     out = []
     for r in range(r1, r2 + 1):
         cells = []
@@ -156,7 +160,7 @@ def read(ws, file, sheet, area="A1:J40"):
                 cells.append(f"{a1(r, c)}: {_say(v)}" + (f"  {{{_say(f, 2000)}}}" if f else ""))
         if cells:
             out.append(" | ".join(cells))
-    return "\n".join(out) or "Those cells are empty"
+    return ("\n".join(out) or "Those cells are empty") + more
 
 
 def trace(ws, file, cell, sheet):

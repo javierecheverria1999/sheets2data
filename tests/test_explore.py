@@ -140,7 +140,8 @@ def test_plans_with_invented_facts_are_sent_back(ws):
 def test_tools_explain_mistakes(ws):
     assert call(ws, "read", {"file": "nope.xlsx", "sheet": "x"})[1]
     assert "Sheets:" in call(ws, "read", {"file": "costs_2025-01.xlsx", "sheet": "x"})[0]
-    assert "smaller range" in call(ws, "read", {"file": "sales_2025-01.xlsx", "sheet": "Orders", "area": "A1:H160"})[0]
+    text, error = call(ws, "read", {"file": "sales_2025-01.xlsx", "sheet": "Orders", "area": "A1:H160"})
+    assert not error and "A100: " in text and "A101: " not in text and text.endswith("The rest is A101:H160")
     assert call(ws, "trace", {})[1] and call(ws, "delete", {})[1]
 
 

@@ -166,8 +166,16 @@ Look at every report. For each: what it is for, what is typed or pasted by hand,
 cells before you say what a sheet does.
 
 Then make the data clear. Give tables and columns names this company would use, say in one line what a row is, and look at each warning.
-Write `results/model.json` and run `sheets2data model results/model.json`. Merging two spellings, or joining two columns, is for the person to
-approve: propose it, with the reason.
+Write `results/model.json` and run `sheets2data model results/model.json`. Leave out what needs no change:
+
+```json
+{"tables": {"id from data": {"name": "suppliers", "description": "Who we buy from", "columns": {"supplier": {"name": "supplier_name", "description": "..."}}}},
+ "merge_names": [{"keep": "right spelling", "also": ["other spelling"], "columns": ["table.column"], "why": "..."}],
+ "join_columns": [{"table": "id from data", "keep": "header", "also": "other header", "why": "..."}],
+ "reject_links": ["id of a wrong link"], "periods": {"FILE.xlsx": "2025-11"}}
+```
+
+Names and descriptions are used at once. The rest is for the person to approve on the page, so give the reason in `why`.
 
 ## 3. Look for mistakes
 
