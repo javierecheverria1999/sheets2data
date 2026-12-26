@@ -76,7 +76,7 @@ def start(folder, browser=True):
     if browser:
         _open(url)
     end = time.time() + 90
-    while (state := _send("/api/state", None))["stage"] not in {"ready", "error"} and time.time() < end:
+    while ((state := _send("/api/state", None))["stage"] not in {"ready", "error"} or state["data"]["building"]) and time.time() < end:
         time.sleep(0.3)
     out = [f"Page: {url}"]
     if state["stage"] == "error":
@@ -84,11 +84,16 @@ def start(folder, browser=True):
     elif state["stage"] != "ready":
         out.append(f"Still working: {state['stage']}. Large files take a few minutes")
     else:
-        f = state["findings"]
-        out += [f"Read {sum(len(r['files']) for r in state['reports'])} files in {len(state['reports'])} reports. {len(f)} findings, "
-                f"{sum(x['wrong'] for x in f)} of which can make a figure wrong",
+        out += [f"Read {sum(len(r['files']) for r in state['reports'])} files in {len(state['reports'])} reports. The fixed checks have "
+                f"{len(state['findings'])} hints. They miss most mistakes, so read the files",
                 "A plan from last time is already on the page" if state["plan"] else "No plan yet"]
         out += [f"Not read: {n}: {why}" for n, why in state["skipped"]]
+    if state["data"]["ready"]:
+        d = _send("/api/data", None)
+        out.append(f"{len(d['tables'])} tables, {len(d['links'])} links between them, {len(d['warnings'])} warnings, {len(d['asks'])} questions for the person. "
+                   f"See them with: {ME} data")
+    elif state["data"]["error"]:
+        out.append(state["data"]["error"])
     return "\n".join(out)
 
 

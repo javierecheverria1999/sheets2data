@@ -17,18 +17,21 @@ import shutil
 import sys
 import threading
 import time
+import traceback
 import zipfile
+from types import SimpleNamespace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from socketserver import TCPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .books import files_in, split_name
+from .dataset import Dataset, check
 from .delivery import deliver
 from .findings import WRONG
 from .report import build
 from .safe import Unsafe
-from .tools import ToolError, Workspace, call, check_plan, show_figure, unknown_figures
+from .tools import DATA_TOOLS, ToolError, Workspace, call, check_plan, show_figure, unknown_figures
 
 PAGE = Path(__file__).parent / "data" / "app.html"
 IDLE_HOURS = 12
@@ -37,7 +40,8 @@ CHOICES = {"yes", "fine", "unsure"}
 
 
 _ONCE = set("""typed_over stale_copy error_cell wrong_total failed_check text_number broken_link repeated_row text_date odd_date size_slip
-    sign_slip opening_gap not_counted big_jump not_updated files_disagree""".split())
+    sign_slip opening_gap not_counted big_jump not_updated files_disagree
+    wrong_rows list_differs turned_date negative_time repeated_period""".split())
 
 
 def finding_key(f):
@@ -56,7 +60,8 @@ def finding_key(f):
 
 def activity_text(name, a):
     """What the assistant is doing, in plain words."""
-    return {"overview": "Listing the files and how they connect", "problems": "Going through the problems found",
+    return {"overview": "Listing the files and how they connect", "problems": "Going through the hints from the fixed checks",
+            "data": "Going through your tables", "sql": "Asking your data a question", "notes": "Reading the notes and comments in the files",
             "effect": f"Working out what changes if {a.get('finding')} is corrected",
             "read": f"Reading {a.get('sheet')} in {a.get('file')}",
             "trace": f"Following {a.get('sheet')} {a.get('cell')} in {a.get('file')}",
@@ -82,6 +87,10 @@ class App:
         self.seen = [t for t in kept("seen", list) if isinstance(t, str)]
         self.view = {}
         self.plan = self.done = None
+        proposal = self._load("model.json").get("model")
+        self.proposal = proposal if isinstance(proposal, dict) else {}  # names from the assistant. What it wants to merge is only a question
+        self.data, self.data_error, self.data_version, self.building, self.wanted = None, "", 0, False, 0
+        self.data_lock, self.since, self.data_of = threading.RLock(), {}, None
         self.later(self.refresh)
 
     def later(self, work):
@@ -125,7 +134,7 @@ class App:
 
     def _signature(self):
         out = []
-        for f in files_in(self.folder, ".xlsx", ".xlsm"):
+        for f in files_in(self.folder, ".xlsx", ".xlsm", ".xls", ".csv"):
             try:
                 st = f.stat()
                 out.append([str(f.relative_to(self.folder)), st.st_mtime_ns, st.st_size])
@@ -143,6 +152,7 @@ class App:
             self.plan = self.done = None
             if changed:
                 self.seen, self.activity = [], []
+            self.new_files()
             try:
                 self.stage = "Reading your files"
                 ws = Workspace(self.folder)
@@ -167,6 +177,85 @@ class App:
             except Exception as e:
                 self.stage, self.error = "error", f"Something went wrong while reading the files ({type(e).__name__}: {e})"
 
+    # ---- the data ----
+
+    def new_files(self):
+        self.remake()
+
+    def remake(self):
+        """Build the tables again, beside everything else. Answers that arrive meanwhile are used in one more build."""
+        with self.news:
+            self.wanted += 1
+            if self.building:
+                return
+            self.building = True
+        self.later(self._make)
+
+    def _make(self):
+        while True:
+            with self.news:
+                turn, files, decisions = self.wanted, self._signature(), dict(self.decisions)
+                if self.data_of != files:
+                    self.data = None  # tables of other files
+            made, error = None, ""
+            try:
+                with self.data_lock:
+                    made = Dataset(self.folder, self.out / "data", self.proposal, decisions)
+            except (Unsafe, PermissionError) as e:
+                error = f"{e}." if isinstance(e, Unsafe) else "The data file is open in another program. Close it there, then answer or change something here."
+            except Exception as e:
+                traceback.print_exc()  # in results/server.log, for whoever is asked to help
+                error = f"The tables could not be made from these files ({type(e).__name__}). The rest of this page still works."
+            with self.news:
+                if turn != self.wanted:
+                    continue
+                if made:
+                    if files == self.data_of:  # after an answer, "what is new" still means the files
+                        made.summary["since_last_time"] = self.since
+                    self.data, self.since, self.data_of = made, made.summary.get("since_last_time") or {}, files
+                self.data_error, self.building = error, False
+                self.data_version += 1
+                self.news.notify_all()
+                return
+
+    def made(self, seconds=300):
+        """The tables, once they are built."""
+        with self.news:
+            self.news.wait_for(lambda: not self.building, seconds)
+            if self.building or not self.data:
+                raise ToolError("The tables are still being made. Try again in a moment" if self.building else self.data_error or "There are no tables yet")
+            return self.data
+
+    def rows(self, table, start):
+        with self.data_lock:
+            try:
+                return self.made(0).preview(table, int(start), 25 if int(start) else 5)
+            except (KeyError, ValueError):
+                raise ToolError("That table is no longer there") from None
+
+    def take(self, what):
+        """The data as one Excel file, or everything in a zip."""
+        with self.data_lock:
+            d = self.made(0)
+            return d.workbook() if what == "workbook" else d.package()
+
+    def model(self, proposal):
+        """Names and descriptions are used at once. Merges, joins and the rest wait for the person."""
+        self.refresh()
+        if bad := check(self.folder, proposal, self.decisions):
+            return "Not accepted. Correct these and submit again:\n- " + "\n- ".join(bad), True
+        said = [x.get("description", "") for t in proposal.get("tables", {}).values() for x in (t, *t.get("columns", {}).values())]
+        said += [str(x.get("why", "")) for x in proposal.get("merge_names", []) + proposal.get("join_columns", [])]
+        if bad := unknown_figures(said, self.known()):
+            return "Not accepted. Correct these and submit again:\n- " + "\n- ".join(bad), True
+        self.proposal, self.activity = proposal, []
+        self._save("model.json", {"model": proposal})
+        self.remake()
+        d = self.made()
+        open_ = [a for a in d.asks if a["key"] not in self.decisions]
+        return "Accepted. The page now uses these names." + (f" {len(open_)} for the person to approve there: " + " ".join(a["title"] for a in open_) if open_ else "") \
+            + (f"\nWarning: {d.note}" if d.note else ""), False
+
     def _describe(self, ws):
         reports = [{"name": s, "files": [b.name for b in v.values()]} for s, v in ws.folder.series.items()]
         return {
@@ -186,6 +275,7 @@ class App:
         return {"folder": self.folder.name, "stage": self.stage, "error": self.error, **self.view, "plan": self.plan, "delivery": self.done,
                 "approved": sorted({a["key"] for a in self.approved().values()}),
                 "decisions": self.decisions, "chat": self.chat[-60:], "activity": self.activity[-8:],
+                "data": {"ready": self.data is not None, "building": self.building, "error": self.data_error, "version": self.data_version},
                 "listening": self.listening > 0, "busy": bool(self.activity) and time.time() - self.activity[-1]["at"] < 45}
 
     def effect(self, fid):
@@ -238,7 +328,14 @@ class App:
         if choice and choice not in CHOICES:
             raise ToolError("Unknown choice")
         now = dt.datetime.now().astimezone().isoformat(sep=" ", timespec="seconds")
+        again = False
         with self.news:
+            for a in self.data.asks if self.data else ():
+                if a["key"] in ids:
+                    before = self.decisions.pop(a["key"], {}).get("choice")
+                    if choice:
+                        self.decisions[a["key"]] = {**a, "choice": choice, "at": now}
+                    again |= bool({before, choice} & {"yes", "fine"})
             for i, item in self.items().items():
                 if i in ids:
                     if choice:
@@ -246,6 +343,8 @@ class App:
                     else:
                         self.decisions.pop(item["key"], None)
             self.save()
+        if again:
+            self.remake()
 
     def deliver(self, plan):
         self.refresh()
@@ -300,8 +399,9 @@ class App:
 
     def tool(self, name, args):
         self.refresh()
+        ws = SimpleNamespace(data=self.made()) if name in DATA_TOOLS else None  # these work even when the checks cannot
         with self.lock:
-            text, error = call(self.ready(), name, args)
+            text, error = call(ws or self.ready(), name, args)
             if not error:
                 self.activity = [*self.activity[-60:], {"text": activity_text(name, args), "at": time.time()}]
                 if text not in self.seen:
@@ -335,6 +435,8 @@ class App:
     def decided(self):
         names = {"yes": "APPROVED, make this change", "fine": "leave it, it is meant to be like that", "unsure": "not sure yet, do not change it"}
         rows = [f"{i}: {names[d['choice']]} ({item['title']})" for i, item in self.items().items() if (d := self.decisions.get(item["key"]))]
+        names = {"yes": "APPROVED and done in the data", "fine": "NO, leave them as they are", "unsure": "not sure yet, so not done"}
+        rows += [f"data: {names[d['choice']]} ({d['title']})" for k, d in self.decisions.items() if k.startswith("data: ")]
         return "\n".join(rows) or "nothing decided yet"
 
     def wait(self, seconds):
@@ -370,7 +472,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, kind="application/json"):
         data = body if isinstance(body, bytes) else (body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)).encode()
         self.send_response(code)
-        for k, v in {"Content-Type": kind + ("; charset=utf-8" if "zip" not in kind else ""), "Content-Length": str(len(data)),
+        for k, v in {"Content-Type": kind + ("; charset=utf-8" if kind.startswith("text/") or kind.endswith("json") else ""), "Content-Length": str(len(data)),
                      "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
                      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; "
                                                 "img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}.items():
@@ -399,6 +501,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, self.app.state())
             if url.path == "/api/effect":
                 return self._send(200, self.app.effect(parse_qs(url.query).get("id", [""])[0]))
+            if url.path == "/api/data":
+                return self._send(200, self.app.made(0).view())
+            if url.path == "/api/rows":
+                q = parse_qs(url.query)
+                return self._send(200, self.app.rows(q.get("table", [""])[0], q.get("start", ["0"])[0]))
         except ToolError as e:
             return self._send(400, {"error": str(e)})
         except Exception as e:
@@ -427,8 +534,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {})
             if self.path == "/api/package":
                 return self._send(200, app.package(), "application/zip")
-            if self.path in {"/cli/tool", "/cli/submit", "/cli/reply"}:
-                out, error = (app.tool(a["name"], a["args"]) if self.path == "/cli/tool" else
+            if self.path in {"/api/data/workbook", "/api/data/package"}:
+                return self._send(200, app.take(self.path.split("/")[-1]), "application/octet-stream")
+            if self.path in {"/cli/tool", "/cli/submit", "/cli/reply", "/cli/model"}:
+                out, error = (app.tool(a["name"], a["args"]) if self.path == "/cli/tool" else app.model(a["plan"]) if self.path == "/cli/model" else
                               app.submit(a["plan"]) if self.path == "/cli/submit" else app.reply(text("text")))
                 return self._send(200, {"text": out, "error": error})
             if self.path == "/cli/deliver":
