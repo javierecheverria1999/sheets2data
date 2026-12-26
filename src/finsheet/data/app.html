@@ -31,6 +31,8 @@ button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid var(
 table{border-collapse:collapse;width:100%;font-size:.94rem;margin:14px 0 0}th,td{text-align:left;font-weight:400;padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 thead th{font-size:.85rem;color:var(--soft)}.n{text-align:right;width:1%;padding-inline:18px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.new{background:var(--mark);font-weight:600}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}.steps>li{counter-increment:s;position:relative;padding:16px 0 14px 44px;margin:0;border-top:1px solid var(--line)}.steps>li:first-child{border-top:0;padding-top:0}.steps>li:first-child::before{top:-1px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--accent);font-weight:700;text-align:center;line-height:28px}.steps p{margin:0 0 6px}
 summary{cursor:pointer;color:var(--accent);padding:6px 0;margin-top:6px;width:fit-content}code{font:.88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;resize:vertical;min-height:46px}
 label{display:block;margin:0 0 5px}.q{margin:0 0 16px}
@@ -69,6 +71,7 @@ details.table[open]>summary::before{transform:translateY(-3px) rotate(45deg)}det
  <div id="summary" style="margin-top:20px"></div>
  <section id="done"></section>
  <section id="trouble"></section>
+ <section id="ideas"></section>
  <section id="data"></section>
  <section id="asks"></section>
  <section id="joined"></section>
@@ -188,11 +191,33 @@ function drawData(n) {
   n.append(el("div", {className: "card"}, el("h2", {style: "margin:0 0 6px", textContent: "Take your data with you"}), el("div", {className: "row", style: "margin:10px 0"},
       el("button", {className: "main", textContent: "Download as one Excel file", onclick: () => act(() => save("/api/data/workbook", "Your data.xlsx"))}),
       el("button", {textContent: "Download everything", onclick: () => act(() => save("/api/data/package", "Your data.zip"))})),
-    el("p", {className: "soft small", style: "margin:0", textContent: "The Excel file has one tidy sheet for each table. “Everything” is a zip with that file, a database (SQLite), CSV files and a description of every column."})),
+    el("p", {className: "soft small", style: "margin:0", textContent: "The Excel file has one tidy sheet for each table. “Everything” is a zip with that file, a database (SQLite), CSV files, a description of every column and a guide, so that you can give the folder to any AI."})),
     ...news.map(t => el("p", {textContent: t})),
     el("h2", {textContent: "Your tables"}), el("p", {className: "soft", textContent: "Open one to see its rows. Every row says which file and line it came from."}), ...big.slice(0, max).map(tableCard),
     big.length > max ? el("button", {textContent: `Show ${big.length - max} more tables`, onclick: () => { more.tables = 1e9; shown.data = ""; draw() }}) : "");
   if (lists.length) n.append(el("h3", {style: "margin-top:26px", textContent: "Lists they share"}), el("p", {className: "soft small", textContent: "Names that several tables use. Each one is written once, so the tables can be connected."}), ...lists.map(tableCard));
+}
+// How to keep the files from now on. The fixed hints come first, and Claude's own ideas take their place.
+const future = it => it.mine && it.aim !== "correct" && !it.fs.some(f => f.wrong);
+function drawIdeas(n) {
+  n.replaceChildren(); if (!D?.tables.length) return;
+  const its = web ? [] : items().filter(future), hints = D.advice || [], max = more.ideas || 3;
+  const step = x => el("li", {}, el("h3", {textContent: x.title}), el("p", {textContent: x.why}), el("p", {}, el("b", {textContent: "Do this: "}), x.how));
+  const list = xs => el("div", {className: "card"}, el("ol", {className: "steps"}, ...xs.map(step)));
+  const good = D.fine.length ? el("details", {}, el("summary", {textContent: `Nothing to change found for ${many(D.fine.length, "other habit")}`}), el("ul", {className: "small"}, ...D.fine.map(t => el("li", {textContent: t})))) : null;
+  n.append(el("h2", {textContent: "Make your files ready for AI and for the future"}));
+  if (its.length) {
+    n.append(el("p", {className: "soft", textContent: `Claude suggests this, the most useful first. ${its.filter(choice).length} of ${its.length} decided. Nothing is changed until you approve it.`}), ...its.map(card));
+    if (hints.length) n.append(el("details", {}, el("summary", {textContent: `${many(hints.length, "general hint")} from fixed checks`}), list(hints)));
+    return follow(n, its);
+  }
+  if (!hints.length) return n.append(el("p", {className: "soft", textContent: "The fixed checks found no habits to change in these files."}));
+  n.append(el("p", {className: "soft", textContent: "What we saw in your files, and what to do from now on. Start with the first one."}), list(hints.slice(0, max)),
+    hints.length > max ? el("button", {textContent: `Show ${hints.length - max} more`, onclick: () => { more.ideas = 99; shown.ideas = ""; draw() }}) : "", good || "");
+  if (!web) return n.append(el("p", {className: "soft small", textContent: "These come from fixed checks. Claude's own suggestions replace them once it has read your files."}));
+  const text = el("textarea", {readOnly: true, rows: 9, value: D.ask_ai, ariaLabel: "Text for an AI"}), copy = el("button", {className: "main", textContent: "Copy this text"});
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(D.ask_ai) } catch { text.select(); document.execCommand("copy") } copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy this text", 2500) };
+  n.append(el("details", {}, el("summary", {textContent: "Ask an AI for a plan"}), el("p", {textContent: "Paste this into the AI you use. It has the names of your tables, columns and files, and none of the rows. Nothing is sent from this page."}), text, el("div", {className: "row"}, copy)));
 }
 // Each list or table, with the tables that point at it.
 function drawLinks(n) {
@@ -252,7 +277,7 @@ function items() {
   for (const i of S.plan?.improvements || []) {
     const fs = i.findings.map(id => left.get(id)).filter(Boolean);
     fs.forEach(f => left.delete(f.id));
-    out.push({mine: true, title: i.title, why: i.why, how: i.how, effort: i.effort, cells: i.evidence, fs, ids: i.findings.length ? fs.map(f => f.id) : ["idea: " + i.title]});
+    out.push({mine: true, aim: i.kind, title: i.title, why: i.why, how: i.how, effort: i.effort, cells: i.evidence, fs, ids: i.findings.length ? fs.map(f => f.id) : ["idea: " + i.title]});
   }
   const rest = [...left.values()].sort((a, b) => b.wrong - a.wrong);
   return out.concat(rest.map(f => ({title: f.title, why: plain(f.detail) + (/[.?!]$/.test(f.detail) ? "" : "."), how: ADVICE[f.kind], cells: f.cells, fs: [f], ids: [f.id]})));
@@ -309,7 +334,8 @@ function group(name, its, heading, note) {
 function follow(box, its) {
   if (!moved) return;
   const {k, choice: c} = moved, at = [...box.querySelectorAll(".card")], i = at.findIndex(n => n.dataset.k === k), it = its.find(x => x.ids.join() === k);
-  moved = null; if (i < 0 || !it || (choice(it) || null) !== c) return;
+  if (i < 0 || !it) return;
+  moved = null; if ((choice(it) || null) !== c) return;
   say("said", c ? `${said(it, c)}. ${its.filter(choice).length} of ${its.length} decided.` : "Your answer was removed.");
   const next = c ? [...at.slice(i), ...at].find(n => n.classList.contains("open")) || at[i] : at[i];
   next.querySelector("h3").focus({preventScroll: true});
@@ -372,7 +398,7 @@ function draw() {
   say("lead", count ? `${many(files, "file")} turned into ${many(count, "table")} with ${many(total, "row")}. Look through them before you use them. Your files were not changed.` : "");
   redraw("jump", [D?.asks, D?.warnings, S.decisions, S.plan], n => {
     const ask = askItems().filter(a => !choice(a)).length, warn = D?.warnings.length || 0;
-    n.replaceChildren(...[ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "proposal") + " from Claude"])(its.filter(i => i.mine && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
+    n.replaceChildren(...[ask && ["asks", many(ask, "question") + " for you"], warn && ["unsure", many(warn, "thing") + " to check"], S.plan && (k => k && ["todo", many(k, "correction") + " to decide"])(its.filter(i => i.mine && !future(i) && !choice(i)).length)].filter(Boolean).map(([id, t]) => el("a", {href: "#" + id, textContent: t, onclick: e => { e.preventDefault(); $(id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); const h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}) }})));
   });
   const waiting = (S.chat || []).some(m => m.who === "you" && !m.sent), st = $("status");
   const working = data.building ? D ? "Updating your tables" : "Making your tables" : "";
@@ -382,6 +408,7 @@ function draw() {
   say("now", now); st.className = notice || S.error || (waiting && !S.listening && !S.busy) ? "off" : working || (S.stage !== "ready" && !(S.unchecked && !checking)) || S.busy ? "busy" : "";
   // The tables. They do not wait for the checks, and the checks do not need them.
   redraw("trouble", [data.error, !!D], n => n.replaceChildren(...(data.error ? [el("div", {className: "card"}, el("h2", {style: "margin:0 0 6px", textContent: D ? "The tables could not be updated" : "The tables could not be made"}), el("p", {style: "margin:0", textContent: data.error}))] : [])));
+  redraw("ideas", [D?.advice, D?.tables, S.plan, S.findings, S.decisions], drawIdeas);
   redraw("data", [D?.tables, D?.since], drawData);
   redraw("asks", [D?.asks, S.decisions], drawAsks);
   redraw("joined", [D?.links, D?.tables], drawLinks);
@@ -407,7 +434,7 @@ function draw() {
         el("tbody", {}, ...d.edits.slice(0, 500).map(x => el("tr", {}, ...x.map(t => el("td", {textContent: t}))))))) : null));
   });
   redraw("todo", [S.plan, S.findings, S.decisions, S.unchecked, checking, S.stage === "error"], n => {
-    const mine = its.filter(i => i.mine), hints = its.filter(i => !i.mine), done = mine.filter(choice).length; n.replaceChildren();
+    const mine = its.filter(i => i.mine && !future(i)), hints = its.filter(i => !i.mine), done = mine.filter(choice).length; n.replaceChildren();
     if (web) {
       const fixed = "Fixed checks, with no AI, compare your formulas, totals and months. They miss most mistakes, and many of the things they point at are harmless.";
       if (S.unchecked || checking) return n.append(el("h2", {textContent: "Worth a look"}), el("p", {className: "soft", textContent: fixed}), checking ? el("p", {textContent: "Checking. This page waits until it is done, and large files can take minutes."}) :
@@ -416,12 +443,12 @@ function draw() {
       n.append(...(its.length ? group("all", its, "Worth a look", `${fixed} ${its.filter(choice).length} of ${its.length} decided.`) : [el("h2", {textContent: "Worth a look"}), el("p", {className: "soft", textContent: "The fixed checks found nothing. They miss most mistakes, so that does not mean the files are right."})]));
     } else {
       if (!checked()) return;
-      if (S.plan) n.append(...(mine.length ? group("mine", mine, "What Claude found", `${done} of ${mine.length} decided. Most valuable first. Nothing is changed until you approve it.`) : [el("h2", {textContent: "What Claude found"}), el("p", {className: "soft", textContent: "Claude proposes no changes. That does not prove every figure is right."})]));
-      else n.append(el("h2", {textContent: "What Claude finds"}), el("p", {className: "soft", textContent: "Claude reads every sheet and lists the mistakes and ideas here. That has not happened yet."}));
+      if (S.plan) n.append(...(mine.length ? group("mine", mine, "What Claude found", `${done} of ${mine.length} decided. Most valuable first. Nothing is changed until you approve it.`) : [el("h2", {textContent: "What Claude found"}), el("p", {className: "soft", textContent: "Claude found no mistakes. That does not prove every figure is right."})]));
+      else n.append(el("h2", {textContent: "What Claude finds"}), el("p", {className: "soft", textContent: "Claude reads every sheet and lists the mistakes here. That has not happened yet."}));
       if (hints.length) n.append(el("details", {open: !!more.open, ontoggle: e => more.open = e.target.open}, el("summary", {textContent: `${many(hints.length, "hint")} from the fixed checks`}),
         el("p", {className: "soft", textContent: "Claude uses these as a start. They miss most mistakes, and many point at nothing wrong."}), ...group("hints", hints)));
     }
-    follow(n, its);
+    follow(n, its.filter(i => !future(i)));
   });
   redraw("questions", [S.plan?.questions], n => {
     const qs = S.plan?.questions || []; n.replaceChildren(); if (!qs.length) return;

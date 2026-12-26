@@ -1,12 +1,13 @@
 # Sheets2Data
 
-**Turn the Excel files your company runs on into proper, connected data.**
+**Drop in the Excel files your company runs on. Get back clean, connected data, and advice on how to keep it AI-friendly and future-proof.**
 
 Give it a folder of reports, ledgers, rotas, price lists and trackers. It finds the real tables inside them, joins the months
-together, connects them, and gives you a small, clean database where every number leads back to its cell. With Claude, it also
-reads the files like a careful finance consultant: it finds the mistakes, explains them, and corrects copies once you agree.
+together and connects them, so that people, programs and AI can use them. Every number leads back to its cell. Then it tells you what to
+change in the way you keep your files. With Claude, it works like a careful consultant: advice for your business, the mistakes in your files, and
+corrected copies once you agree.
 
-![The page: your tables, how they connect, and what needs your attention](docs/page.png)
+![The page: suggestions from your own files, then your data to download](docs/page.png)
 
 *The company in the picture is invented.*
 
@@ -21,7 +22,7 @@ You need [Claude Code](https://claude.com/claude-code) with a Claude plan or API
 /plugin install sheets2data --marketplace javierecheverria1999/sheets2data
 ```
 
-Then open Claude Code in the folder with your files and say **"check my Excel files"**. A page opens on your own computer, and
+Then open Claude Code in the folder with your files and say **"make my Excel files ready for AI"**. A page opens on your own computer, and
 you decide everything there.
 
 <details><summary>Other ways to start</summary>
@@ -51,6 +52,8 @@ On Windows, write `.\sheets2data` in PowerShell or `sheets2data` in the Command 
 | | |
 |---|---|
 | **A database** | One SQLite file, plus the same tables as CSV and as SQL that loads in PostgreSQL |
+| **Suggestions** | What to change so your files stay easy to use, for people and for AI. Each one says what was seen in your files and what to do |
+| **A guide for AI** | Give the downloaded folder to any AI. The guide explains the tables, the rules and what is not certain |
 | **An explanation** | What each table and column means, what identifies a row, and how the tables connect |
 | **A trail** | The file, sheet and cell every value came from, and a list of what was left out and why |
 | **A list of mistakes** (with Claude) | In plain words, with the figures before and after |

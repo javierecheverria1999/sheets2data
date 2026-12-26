@@ -203,6 +203,16 @@ def _groups(found):
     return out
 
 
+def _worked_out_from(these, those):
+    """Do formulas on these sheets read those sheets? Then equal figures are a calculation, not a copy."""
+    names = {(g.file, g.sheet) for g in those}
+    for g in these:
+        for text in g.formulas.values():
+            if "!" in text and any(file == g.file and (f"{sheet}!" in text or f"{sheet.replace(chr(39), chr(39) * 2)}'!" in text) for file, sheet in names):
+                return True
+    return False
+
+
 class _Builder:
     def __init__(self, folder, model):
         self.path, self.model = Path(folder), model or {}
@@ -580,7 +590,7 @@ class _Builder:
         extras = [f for f in data.fields if f.role == "value" and any(v is not None for v in data.values(f.key))]
         data.fields = [f for f in data.fields if f.role != "value" or f in extras]
         data.primary = links.find_key(data) if extras else []
-        labels = [f for f in data.fields if f.role != "value"]
+        labels = [f for f in data.fields if f.role != "value" or f.key in data.primary]
         keep = [f for f in labels if not extras or not data.primary or f.key in data.primary or f.role == "partition"]
         names = {f.name for f in keep} | {"source_file", "source_sheet", "source_row", "source_cell"}
         out = []
@@ -589,6 +599,8 @@ class _Builder:
             out.append(Field(d, title, "dim", unique(snake(title), names), description="Was a column header."))
         figures = [Field(k, t, "value", unique(snake(t), names)) for k, t in measures.items()]
         child = Data(data.id, data.title, [_copy(f) for f in keep] + out + figures, [], data.sources, data.name, files=data.files)
+        for f in child.fields[:len(keep)]:
+            f.role = "label" if f.role == "value" else f.role  # a staff number that names the row
         child.found = g
         child.map = {}
         counts = Counter()
@@ -661,6 +673,8 @@ class _Builder:
                 for key in {k for f in g for c, (k, _) in f.keys.items() if c not in f.table.labels}:
                     cols = {i: next((c for c, (k, _) in f.keys.items() if k == key), None) for i, f in enumerate(g)}
                     places.append((name, key, True, self._by_name(srcs, at, None, key, cols)))
+        grids = {name: [f.grid for f in g] for name, g in self.reports}
+        grids.update({d.id: [s.grid for s in d.sources] for d in self.tables})
         out = []
         for d, key, made, mine in places:
             if made or len(mine) < 3 or len({v for v in mine.values() if v}) < 3:
@@ -671,7 +685,7 @@ class _Builder:
                 if d2 is d or any({a[0], b[0]} == near for a, b in self.stated) or len(shared) < 0.9 * len(mine) or not made2:
                     continue
                 equal = sum(abs(mine[k] - theirs[k]) <= max(0.01, 1e-9 * abs(theirs[k])) for k in shared)
-                if equal >= 0.7 * len(mine):
+                if equal >= 0.7 * len(mine) and not _worked_out_from(grids[d2.id if isinstance(d2, Data) else d2], grids[d.id]):
                     old = [f"{' '.join(str(x) for x in k if x)}: {mine[k]:,.2f} here, {theirs[k]:,.2f} there" for k in sorted(shared, key=str)
                            if abs(mine[k] - theirs[k]) > max(0.01, 1e-9 * abs(theirs[k]))]
                     out.append({"table": d, "column": d.field(key), "of": d2, "of_column": key2, "equal": equal, "all": len(mine), "differ": old})

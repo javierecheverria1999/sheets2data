@@ -286,6 +286,8 @@ def data(ws):
         [f"  {_say(a['title'], 600)} {_say(a['detail'], 600)} Why: {_say(a['why'], 600)}" for a in v["asks"]] or ["  nothing"])
     out += ["", "WARNINGS. Look at each one"] + ([f"  {_say(w, 1000)}" for w in v["warnings"]] or ["  none"])
     out += [f"  sheet not used: {x['file']}, {x['sheet']}: {x['status']}" + (f", {_say(x['note'])}" if x["note"] else "") for x in v["sheets"]]
+    out += ["", "HOW THEY KEEP THEIR FILES. Hints from fixed checks, for your own suggestions"] + [
+        f"  {_say(x['title'])}: {_say(x['why'], 1000)}" for x in v["advice"]] + [f"  nothing to change found: {x}" for x in v["fine"]]
     p = v["proof"]
     out += ["", f"PROOF: {p['figures_on_sheets']:,} figures on the sheets, {p['in_data']:,} in the tables, {p['left_out']:,} left out on purpose, {p['lost']:,} lost, "
                 f"{p['counted_twice']:,} counted twice. {p['totals']['equal']:,} of {p['totals']['all']:,} totals come out the same. {p['means']}"]

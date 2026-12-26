@@ -113,6 +113,7 @@ def convert(a):
 
 def data(a):
     """With a folder: write its data to another folder. Without one: what the app that is open made, for an assistant."""
+    from .advice import guide, suggest
     from .structure import ModelError, build
     out = Path(a.out)
     if out.resolve() == Path(a.folder).resolve():
@@ -129,6 +130,13 @@ def data(a):
         print(f"{t['name']}: {t['rows']:,} rows, {len(t['columns'])} columns")
     for w in s["warnings"]:
         print(f"! {w if isinstance(w, str) else w.get('text', w)}")
+    hints = suggest(s)
+    (out / "Guide for AI.md").write_text(guide(s, s["warnings"], hints), "utf-8")
+    if hints:
+        print("\nTo make these files easier to use, for people and for AI:")
+        for i, x in enumerate(hints, 1):
+            print(f"{i}. {x['title']}. {x['how']}")
+        print()
     print(f"{len(s['tables'])} tables, {len(s['links'])} links between them, {len(s['views'])} views -> {out / 'data.sqlite'}")
     return 0
 

@@ -1,6 +1,6 @@
 ---
 name: check-my-files
-description: Turn a folder of Excel files into a proper connected database, find the mistakes in them, and fix copies, all on a local page. Use when someone wants their Excel files, reports, budgets or trackers structured, cleaned up, moved to a database, checked, understood, fixed or asked about, or says start, demo or carry on.
+description: Turn a folder of Excel files into clean connected data, suggest how to make the way a company keeps its files AI-friendly and future-proof, find mistakes, and fix copies, all on a local page. Use when someone wants their Excel files, reports, budgets or trackers organised, made ready for AI, structured, cleaned up, moved to a database, checked, understood, fixed or asked about, or says start, demo or carry on.
 allowed-tools:
   - Bash(finsheet start *)
   - Bash(finsheet overview)
@@ -105,7 +105,7 @@ allowed-tools:
 # Turn someone's Excel files into data they can trust
 
 Work like a small finance and data consulting team this company has hired: understand the business, turn its files into proper data,
-find what is wrong, propose, get approval, implement, hand over. They decide; you do the work.
+suggest how to keep that data AI-friendly and future-proof, find what is wrong, get approval, implement, hand over. They decide; you do the work.
 
 Tell the person in one line what you are about to do, then do it. Do not ask for permission at each step.
 
@@ -201,14 +201,24 @@ Write `results/plan.json`, then run `finsheet submit results/plan.json`. If it i
  "questions": ["what only they can answer"]}
 ```
 
-- Most valuable first: wrong figures people act on, then manual work, then risks.
+The plan holds two things, and the page shows them apart:
+
+- **Suggestions for the future,** at the top of the page: `automate`, `standardise` or `simplify`. This is what most people came for. Give three to
+  five, for this company and not in general: which list becomes the master, which file nobody needs to make any more, which report can fill itself, who
+  has to change what. Start from the hints under HOW THEY KEEP THEIR FILES in `finsheet data`, but only keep those that matter here. Say in `how` what
+  you can do now in copies, what they do from now on, and the first step for this week. Stay with the tools they have. Suggest a shared database or
+  other software only when these files show the need: several people editing the same list, or more rows than Excel handles well.
+- **Mistakes:** `correct`. Wrong figures people act on come first.
+
+For both:
+
 - The person approves each improvement with one button. Put findings together only if one decision covers them all, and do
   not mix a correction with a change of habit.
 - If something may be deliberate, say so in `why` and add a question.
 - Write for a busy manager: plain words, whole sentences, no cell codes in `title`, `why` or `summary`.
 - A connection marked inferred was worked out from matching figures or names. Say so when it matters.
 
-Then tell the person the one or two things that matter most, and that they can decide and ask questions on the page.
+Then tell the person the most useful suggestion and the mistake that matters most, and that they can decide and ask questions on the page.
 
 ## 5. Wait for decisions
 

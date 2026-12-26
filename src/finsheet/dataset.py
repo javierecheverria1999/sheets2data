@@ -25,6 +25,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.xml.functions import fromstring
 
+from . import advice
 from .structure import ModelError, _checked, build
 
 ROWS, SECONDS, LETTERS = 200, 5, 40_000  # the most one question may return, and take
@@ -165,6 +166,7 @@ class Dataset:
         full = {v["name"] for v in s["views"]}
         self.shown = {t["name"]: f"{t['name']}_full" if f"{t['name']}_full" in full else t["name"] for t in s["tables"]}
         self.rows = {t: self._run(f'SELECT count(*) FROM "{t}"')[1][0][0] for t in self.shown}
+        self.advice = advice.suggest(s, [(a["entry"]["keep"], a["entry"]["also"]) for a in yes if a["kind"] == "merge_names"])
 
     def _say(self, w):
         return "A name or answer from before does not fit these files, so it was not used: " + w[len(UNUSED):] if w.startswith(UNUSED) else w
@@ -198,6 +200,7 @@ class Dataset:
             "proof": {k: p[k] for k in ("figures_on_sheets", "in_data", "in_headers", "left_out", "lost", "counted_twice", "changed", "complete", "means",
                                         "totals", "other_formulas")},
             "since": s.get("since_last_time") or {},
+            "advice": self.advice, "fine": advice.fine(self.advice), "ask_ai": advice.question(s, self.advice),
         }
 
     def preview(self, table, start=0, count=5):
@@ -306,6 +309,7 @@ class Dataset:
         out = io.BytesIO()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("Your data.xlsx", self.workbook())
+            z.writestr("Guide for AI.md", advice.guide(self.summary, self.warnings, self.advice))
             for name in ("data.sqlite", "data-dictionary.md", "datapackage.json", "schema.sql", "load.sql", "model.json"):
                 z.write(self.out / name, name)
             for f in sorted((self.out / "csv").glob("*.csv")):

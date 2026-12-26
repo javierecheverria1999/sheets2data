@@ -454,6 +454,16 @@ def _adds_up(grid, r, c, top):
     return bool(refs) and all(not s and c1 == c2 == c and not (r1 <= r <= r2) and r1 > top for s, r1, c1, r2, c2 in refs)
 
 
+_NO_FIGURE = re.compile(r"[-–—?.x*]+|off|closed|shut|open|sick|ill|holiday|hols?|leave|annual leave|a/?l|absent|away|training|none|nil|nothing|n/?a|not (known|available|applicable|yet|open|in)"
+                        r"|unknown|missing|pending|awaited|to follow|tb[acd]|free|void|cancelled|canceled|left|no data|no show|bank holiday|day off"
+                        r"|libre|cerrado|baja|vacaciones|frei|krank|urlaub|geschlossen|repos|ferm[eé]|cong[eé]|malade|chiuso|ferie", re.I)
+
+
+def _no_figure(grid, r, cols):
+    """Do the words in this row stand where a figure is missing? "off" among hours is not a header."""
+    return all(_NO_FIGURE.fullmatch(str(grid.rows[r][c]).strip()) for c in cols)
+
+
 def _body(grid, t, free):
     """Walk down from the header and sort every row into data, heading, total or note. `free(r, c)` is False in other tables."""
     left, right = t.left, t.right
@@ -488,7 +498,8 @@ def _body(grid, t, free):
             break
         if len(row) >= 2 and fills and not figures:
             swapped = [c for c in row if numeric.get(c, 0) > 0.5 * len(fills)]
-            if (len(swapped) >= max(1, 0.5 * len(row) - 1) or gap) and _is_header(grid, r, sorted(row), left, right):
+            if (len(swapped) >= max(1, 0.5 * len(row) - 1) or gap) and not (swapped and not gap and _no_figure(grid, r, swapped)) \
+                    and _is_header(grid, r, sorted(row), left, right):
                 break
         elif len(row) >= 2 and gap and across and len(set(_periods(grid, r, sorted(row)).values())) >= 2 \
                 and _is_header(grid, r, sorted(row), left, right):
