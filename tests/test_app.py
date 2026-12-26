@@ -172,6 +172,18 @@ def test_the_whole_job(live):
     assert s["plan"] is None and s["delivery"] is None and s["decisions"][accepted["key"]]["choice"] == "fine"
 
 
+def test_it_never_says_ready_without_results(tmp_path, company, monkeypatch):
+    folder = shutil.copytree(company, tmp_path / "files")
+    app = appmod.App(folder, tmp_path / "out")
+    app.refresh()
+    assert app.state()["stage"] == "ready" and app.state()["reports"]
+    seen = []
+    monkeypatch.setattr(app, "new_files", lambda: seen.append(app.state()))
+    (folder / "supplier_list.xlsx").unlink()
+    app.refresh()
+    assert seen[0]["stage"] == "Reading your files" and "reports" not in seen[0] and app.state()["stage"] == "ready"
+
+
 def test_an_empty_folder_waits_for_files(tmp_path, company):
     (tmp_path / "files").mkdir()
     a = appmod.App(tmp_path / "files", tmp_path / "r")

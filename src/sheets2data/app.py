@@ -148,13 +148,13 @@ class App:
             now = self._signature()
             if now == self.signature:
                 return
+            self.stage = "Reading your files"  # before the old results go, so that nobody sees "ready" without results
             changed, self.signature, self.error, self.ws, self.view = self.signature is not None, now, "", None, {}
             self.plan = self.done = None
             if changed:
                 self.seen, self.activity = [], []
             self.new_files()
             try:
-                self.stage = "Reading your files"
                 ws = Workspace(self.folder)
                 self.stage = "Looking for problems"
                 view = self._describe(ws)
@@ -272,7 +272,11 @@ class App:
         if self.stage in {"ready", "error"} and self._signature() != self.signature and self.lock.acquire(blocking=False):
             self.lock.release()
             self.later(self.refresh)
-        return {"folder": self.folder.name, "stage": self.stage, "error": self.error, **self.view, "plan": self.plan, "delivery": self.done,
+        while True:  # the stage and the results of the same moment
+            view, stage = self.view, self.stage
+            if view is self.view:
+                break
+        return {"folder": self.folder.name, "stage": stage, "error": self.error, **view, "plan": self.plan, "delivery": self.done,
                 "approved": sorted({a["key"] for a in self.approved().values()}),
                 "decisions": self.decisions, "chat": self.chat[-60:], "activity": self.activity[-8:],
                 "data": {"ready": self.data is not None, "building": self.building, "error": self.data_error, "version": self.data_version},
