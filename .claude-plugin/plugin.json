@@ -1,21 +1,21 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "finsheet",
-  "version": "0.1.0",
-  "description": "Finds what's wrong in a folder of Excel files, proposes fixes on a local page, and makes the approved ones in copies.",
+  "name": "sheets2data",
+  "version": "0.2.0",
+  "description": "Turns a folder of Excel files into clean, connected data, suggests how to keep it AI-friendly and future-proof, and corrects mistakes in copies once you agree.",
   "author": {
-    "name": "finsheet contributors",
-    "url": "https://github.com/javierecheverria1999/finsheet"
+    "name": "Sheets2Data contributors",
+    "url": "https://github.com/javierecheverria1999/sheets2data"
   },
-  "homepage": "https://github.com/javierecheverria1999/finsheet",
-  "repository": "https://github.com/javierecheverria1999/finsheet",
+  "homepage": "https://github.com/javierecheverria1999/sheets2data",
+  "repository": "https://github.com/javierecheverria1999/sheets2data",
   "license": "MIT",
   "keywords": [
     "excel",
     "spreadsheets",
     "xlsx",
-    "finance",
-    "reports"
+    "database",
+    "ai-ready"
   ],
   "skills": [
     "./.claude/skills/"

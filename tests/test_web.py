@@ -17,9 +17,9 @@ sys.path[:0] = [str(ROOT / "demo"), str(ROOT / "web")]
 import build  # noqa: E402
 from make_company import make  # noqa: E402
 
-from finsheet.findings import Finding  # noqa: E402
-from finsheet.findings_base import TITLES  # noqa: E402
-from finsheet.web import WebApp, handle  # noqa: E402
+from sheets2data.findings import Finding  # noqa: E402
+from sheets2data.findings_base import TITLES  # noqa: E402
+from sheets2data.web import WebApp, handle  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -126,19 +126,19 @@ def test_the_page_can_only_contact_its_own_site_and_pyodide():
 
 
 def test_every_module_is_in_the_browser_version():
-    ours = {p.name for p in (ROOT / "src/finsheet").glob("*.py")}
+    ours = {p.name for p in (ROOT / "src/sheets2data").glob("*.py")}
     with zipfile.ZipFile(io.BytesIO(build.engine(ROOT / "out/cache"))) as z:
-        assert {f"finsheet/{n}" for n in ours} <= set(z.namelist())
+        assert {f"sheets2data/{n}" for n in ours} <= set(z.namelist())
 
 
 def test_every_kind_of_finding_says_what_to_do():
-    html = (ROOT / "src/finsheet/data/app.html").read_text("utf-8")
+    html = (ROOT / "src/sheets2data/data/app.html").read_text("utf-8")
     advice = set(re.findall(r"(\w+): \"", html[html.index("const ADVICE"):html.index("// ---- the tables")]))
     assert set(TITLES) <= advice, set(TITLES) - advice
 
 
 def test_the_local_page_has_nothing_from_the_website():
-    html = (ROOT / "src/finsheet/data/app.html").read_text("utf-8")
+    html = (ROOT / "src/sheets2data/data/app.html").read_text("utf-8")
     assert "jsdelivr" not in html and "https://" not in html and "<link" not in html
 
 

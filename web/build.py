@@ -1,4 +1,4 @@
-"""Build the browser version of finsheet: a folder of plain files that any web host can serve.
+"""Build the browser version of sheets2data: a folder of plain files that any web host can serve.
 
     python3 web/build.py            build into out/site
     python3 web/build.py --serve    build, then open it on this computer
@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-REPO = "https://github.com/javierecheverria1999/finsheet"
+REPO = "https://github.com/javierecheverria1999/sheets2data"
 PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"  # Python for the browser. The version is fixed
 PYODIDE_BYTES = 12_262_519  # unpacked size of what that version downloads, for the progress bar
 
@@ -80,8 +80,8 @@ def pack(files):
 
 
 def engine(cache):
-    files = {f"finsheet/{p.relative_to(ROOT / 'src/finsheet').as_posix()}": p.read_bytes()
-             for p in (ROOT / "src/finsheet").rglob("*") if p.suffix in {".py", ".json"}}
+    files = {f"sheets2data/{p.relative_to(ROOT / 'src/sheets2data').as_posix()}": p.read_bytes()
+             for p in (ROOT / "src/sheets2data").rglob("*") if p.suffix in {".py", ".json"}}
     for url, digest in PACKAGES:
         files.update(contents(*fetch(url, digest, cache)))
     return pack(files)
@@ -92,7 +92,7 @@ def page(versions):
     start = (HERE / "start.html").read_text("utf-8")
     for k, v in {"REPO": REPO, "PYODIDE_BYTES": str(PYODIDE_BYTES), "PYODIDE": PYODIDE, **versions}.items():
         start = start.replace("{{" + k + "}}", v)
-    html = (ROOT / "src/finsheet/data/app.html").read_text("utf-8")
+    html = (ROOT / "src/sheets2data/data/app.html").read_text("utf-8")
     for mark, name in (("<!-- web: head -->", "head"), ("<!-- web: body -->", "body")):
         if html.count(mark) != 1:
             raise SystemExit(f"app.html should contain {mark} once")

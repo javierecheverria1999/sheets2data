@@ -1,16 +1,16 @@
 # The fair test
 
-What does finsheet do with companies it has never seen? We tested that once, on 24 December 2026, and this page has everything needed to check it.
+What does Sheets2Data do with companies it has never seen? We tested that once, on 24 December 2026, and this page has everything needed to check it.
 
 ## How it was done
 
 1. **A separate AI agent invented four companies** and planted 56 mistakes, taken from published cases of real spreadsheet errors. It also
    wrote down the right tables, links and spellings, and 41 things that look odd but are fine. It could read the README and see the example
-   company, but not the code, the tests or earlier answers, and it never ran finsheet.
+   company, but not the code, the tests or earlier answers, and it never ran sheets2data.
 2. **A second calculation engine** ([IronCalc](https://www.ironcalc.com/)) recalculated all 4,662 formulas in the files, to make sure that nothing else was wrong.
 3. **The code was frozen** and the [scoring rules](../bench/fair_test/RULES.md) were written before the answers were opened.
 4. **The code ran once** on each company, without AI.
-5. **Four fresh Claude Opus 5.6 agents** then reviewed one company each, using finsheet and the [same instructions](../bench/fair_test/TASK.md). They had copies without
+5. **Four fresh Claude Opus 5.6 agents** then reviewed one company each, using Sheets2Data and the [same instructions](../bench/fair_test/TASK.md). They had copies without
    the answers. We searched their logs afterwards: none of them opened the answers.
 
 | Company | Files | Planted | Fixed checks found | Claude found | Claude's extra entries |
@@ -52,7 +52,7 @@ count said 38, because we had not yet looked for those empty cells.
   score. The next one needs new companies.
 
 An [earlier test](blind-test.md) on four other companies went badly: 12 of 51 found, and 176 of 204 warnings were false alarms. We fixed those cases, and on these
-new companies the fixed checks did no better. That is why finsheet now leaves finding mistakes to Claude and calls its own checks hints.
+new companies the fixed checks did no better. That is why Sheets2Data now leaves finding mistakes to Claude and calls its own checks hints.
 
 ## Repeat it
 

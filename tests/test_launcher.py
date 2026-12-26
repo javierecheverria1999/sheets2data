@@ -1,6 +1,6 @@
 """The launchers, run the way Claude Code runs them: a line of text handed to Bash, PowerShell or the Command Prompt.
 
-Needs the internet once, to fill a private folder. Runs on GitHub, or here with FINSHEET_TEST_LAUNCHERS=1.
+Needs the internet once, to fill a private folder. Runs on GitHub, or here with SHEETS2DATA_TEST_LAUNCHERS=1.
 """
 import base64
 import json
@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from finsheet.app import Server
+from sheets2data.app import Server
 
 ROOT = Path(__file__).parent.parent
 WINDOWS = os.name == "nt"
 FOLDER = "Ünï cödé & Söhne"
-online = pytest.mark.skipif(not (os.getenv("CI") or os.getenv("FINSHEET_TEST_LAUNCHERS")), reason="set FINSHEET_TEST_LAUNCHERS=1 to run")
+online = pytest.mark.skipif(not (os.getenv("CI") or os.getenv("SHEETS2DATA_TEST_LAUNCHERS")), reason="set SHEETS2DATA_TEST_LAUNCHERS=1 to run")
 
 
 def find(name):
@@ -53,7 +53,7 @@ def run(shell, line, cwd, env):
 
 @pytest.fixture(scope="module")
 def env(tmp_path_factory):
-    """A computer where finsheet was never used, and where the first "python" and "python3" are the Microsoft Store stand-ins."""
+    """A computer where sheets2data was never used, and where the first "python" and "python3" are the Microsoft Store stand-ins."""
     stub = tmp_path_factory.mktemp("Store apps")
     for name in ("python", "python3"):
         if WINDOWS:
@@ -65,8 +65,8 @@ def env(tmp_path_factory):
     if not WINDOWS:  # py stands for the Python that does work
         (stub.parent / "py").unlink(missing_ok=True)
         (stub.parent / "py").symlink_to(sys.executable)
-    keep = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "FINSHEET", "VIRTUAL_ENV"))}
-    return {**keep, "PATH": os.pathsep.join([str(stub), others]), "FINSHEET_HOME": str(tmp_path_factory.mktemp("home") / "finsheet é")}
+    keep = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "SHEETS2DATA", "VIRTUAL_ENV"))}
+    return {**keep, "PATH": os.pathsep.join([str(stub), others]), "SHEETS2DATA_HOME": str(tmp_path_factory.mktemp("home") / "sheets2data é")}
 
 
 @pytest.fixture(params=SHELLS)
@@ -83,24 +83,24 @@ def test_the_whole_job_from_another_folder(shell, env, tmp_path):
     (tmp_path / "json.py").write_text("raise SystemExit('ran code from the folder being checked')")
     env = {**env, "PATH": os.pathsep.join([env["PATH"], str(ROOT / "bin")])}
     q = '"' if shell == "cmd" else "'"
-    code, out, err = run(shell, f"finsheet start {q}{FOLDER}{q} --no-browser", tmp_path, env)
+    code, out, err = run(shell, f"sheets2data start {q}{FOLDER}{q} --no-browser", tmp_path, env)
     assert code == 0 and "Read 14 files in 6 reports" in out, out + err
     if shell == "bash":  # PowerShell adds messages of its own
         assert err.strip() in {"", "Setting up, this happens once..."}
     try:
-        code, out, err = run(shell, "finsheet overview", tmp_path, env)
+        code, out, err = run(shell, "sheets2data overview", tmp_path, env)
         assert code == 0 and "management report" in out and "›" in out, out + err
-        code, out, err = run(shell, f"finsheet calc costs {q}By category{q} {q}=SUM(B4:B11){q}", tmp_path, env)
+        code, out, err = run(shell, f"sheets2data calc costs {q}By category{q} {q}=SUM(B4:B11){q}", tmp_path, env)
         assert code == 0 and "costs_2025-03.xlsx: 83,805.3576" in out, out + err
-        code, out, err = run(shell, f"finsheet calc costs {q}By category{q} {q}=B4/B5{q}", tmp_path, env)
+        code, out, err = run(shell, f"sheets2data calc costs {q}By category{q} {q}=B4/B5{q}", tmp_path, env)
         assert "costs_2025-01.xlsx: 6.9183" in out, out + err
         if shell != "cmd":  # quotes inside an argument cannot be passed on from the Command Prompt
-            code, out, err = run(shell, "finsheet calc costs Ledger '=SUMIF(C:C,\"Rent\",F:F)'; finsheet decisions", tmp_path, env)
+            code, out, err = run(shell, "sheets2data calc costs Ledger '=SUMIF(C:C,\"Rent\",F:F)'; sheets2data decisions", tmp_path, env)
             assert "costs_2025-01.xlsx: 7,489.972" in out and "nothing decided yet" in out, out + err
-        code, out, err = run(shell, "finsheet trace costs nothing", tmp_path, env)
+        code, out, err = run(shell, "sheets2data trace costs nothing", tmp_path, env)
         assert code == 1 and err.strip(), out + err
     finally:
-        code, out, err = run(shell, "finsheet stop", tmp_path, env)
+        code, out, err = run(shell, "sheets2data stop", tmp_path, env)
     assert "Stopped" in out, out + err
 
 
@@ -108,7 +108,7 @@ def test_the_whole_job_from_another_folder(shell, env, tmp_path):
 def test_from_the_clone_with_the_example(shell, env, tmp_path):
     clone = tmp_path / "my clone"
     shutil.copytree(ROOT, clone, ignore=shutil.ignore_patterns(".git", ".venv", "results", "__pycache__"))
-    name = ".\\finsheet" if shell == "cmd" else "./finsheet"
+    name = ".\\sheets2data" if shell == "cmd" else "./sheets2data"
     code, out, err = run(shell, f"{name} start example --no-browser", clone, env)
     assert code == 0 and "Read 14 files in 6 reports" in out, out + err
     code, out, err = run(shell, f"{name} stop", clone, env)
@@ -119,7 +119,7 @@ def test_from_the_clone_with_the_example(shell, env, tmp_path):
 
 
 def test_a_failed_setup_says_why(tmp_path):
-    env = {**os.environ, "FINSHEET_HOME": str(tmp_path / "home"), "PIP_INDEX_URL": "http://127.0.0.1:9/", "PIP_RETRIES": "0"}
+    env = {**os.environ, "SHEETS2DATA_HOME": str(tmp_path / "home"), "PIP_INDEX_URL": "http://127.0.0.1:9/", "PIP_RETRIES": "0"}
     done = subprocess.run([sys.executable, str(ROOT / "bin" / "launch.py"), "decisions"], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert done.returncode and "No matching distribution" in done.stderr and "Setup failed at this step: pip install" in done.stderr
     assert not (tmp_path / "home" / ".ready").exists()

@@ -7,9 +7,9 @@ import openpyxl
 import pytest
 import xlsxwriter
 
-from finsheet import Chart, ModelMapper, convert, metrics, write_all
-from finsheet.periods import Partial, Period, parse_period
-from finsheet.reader import parse_number
+from sheets2data import Chart, ModelMapper, convert, metrics, write_all
+from sheets2data.periods import Partial, Period, parse_period
+from sheets2data.reader import parse_number
 
 
 @pytest.mark.parametrize("text,want", [
@@ -214,7 +214,7 @@ def test_bad_model_answers_leave_the_row_for_review(tmp_path, fake_model, reply)
 
 
 def test_same_file_name_twice_keeps_both_outputs(tmp_path):
-    from finsheet.cli import main
+    from sheets2data.cli import main
     paths = []
     for d in ("a", "b"):
         (tmp_path / d).mkdir()

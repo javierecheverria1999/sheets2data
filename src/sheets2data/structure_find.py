@@ -164,7 +164,7 @@ class Workbook:
     file: str
     path: Path
     grids: list
-    book: object      # the same file as the rest of finsheet sees it
+    book: object      # the same file as the rest of sheets2data sees it
     modified: object = None
     problems: list = field(default_factory=list)
 

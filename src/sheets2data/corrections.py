@@ -52,7 +52,7 @@ def put(cell, value, note="", text=False):
     if note:
         was = "empty" if old is None else str(getattr(old, "text", None) or old)[:1000]
         earlier = f"\n\nEarlier comment: {cell.comment.text}" if cell.comment else ""
-        cell.comment = Comment(ILLEGAL_CHARACTERS_RE.sub("", f"{note}. Was: {was}{earlier}"), "finsheet")
+        cell.comment = Comment(ILLEGAL_CHARACTERS_RE.sub("", f"{note}. Was: {was}{earlier}"), "sheets2data")
 
 
 def write_copies(ws, ids, out):

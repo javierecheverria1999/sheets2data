@@ -11,10 +11,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet.advice import HABITS, fine, question, suggest
-from finsheet.cli import main
-from finsheet.dataset import Dataset
-from finsheet.structure import build
+from sheets2data.advice import HABITS, fine, question, suggest
+from sheets2data.cli import main
+from sheets2data.dataset import Dataset
+from sheets2data.structure import build
 
 
 def folder(tmp_path, **files):

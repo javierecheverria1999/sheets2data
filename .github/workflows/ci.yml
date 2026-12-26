@@ -56,5 +56,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: pipx run --spec . finsheet explore demo/company -o out
+      - run: pipx run --spec . sheets2data explore demo/company -o out
       - run: test -s out/report.html

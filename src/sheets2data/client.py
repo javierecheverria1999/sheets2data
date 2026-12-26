@@ -13,7 +13,7 @@ from pathlib import Path
 from .tools import TOOLS, ToolError
 
 RESULTS = "results"
-ME = os.environ.get("FINSHEET_COMMAND", "finsheet")  # what the person types: ./finsheet in a clone
+ME = os.environ.get("SHEETS2DATA_COMMAND", "sheets2data")  # what the person types: ./sheets2data in a clone
 
 
 def _info():
@@ -29,7 +29,7 @@ def _send(path, body, timeout=600):
         raise ToolError(f"The app is not running. Start it with: {ME} start FOLDER")
     try:
         c = http.client.HTTPConnection("127.0.0.1", info["port"], timeout=timeout)
-        c.request("POST" if body is not None else "GET", path, None if body is None else json.dumps(body), {"X-Finsheet": info["key"]})
+        c.request("POST" if body is not None else "GET", path, None if body is None else json.dumps(body), {"X-Sheets2Data": info["key"]})
         r = c.getresponse()
         out = json.loads(r.read())
     except (OSError, ValueError, http.client.HTTPException):
@@ -63,7 +63,7 @@ def start(folder, browser=True):
         with open(Path(RESULTS) / "server.log", "w") as log:
             flags = {"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32" else {"start_new_session": True}
             # Not "-m": it would let Python load a json.py lying in the current folder, which holds someone's files.
-            run = "import sys; sys.path[:] = [p for p in sys.path if p]; from finsheet.app import run; run(*sys.argv[1:])"
+            run = "import sys; sys.path[:] = [p for p in sys.path if p]; from sheets2data.app import run; run(*sys.argv[1:])"
             subprocess.Popen([sys.executable, "-c", run, str(folder), RESULTS], stdin=subprocess.DEVNULL, stdout=log, stderr=log, **flags)
         for _ in range(150):
             if _info() and _alive():

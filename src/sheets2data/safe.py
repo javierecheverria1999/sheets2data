@@ -24,7 +24,7 @@ class Unsafe(ValueError):
 
 _VIEW = {n for n, v in vars(runtime._View).items() if callable(v) and not n.startswith("_")}  # what x offers: x.range, x.offset
 _WORDS = {n for n, v in vars(runtime).items() if callable(v) and not isinstance(v, type) and n != "rule"
-          and str(getattr(v, "__module__", "")).startswith("finsheet.")} | {"BLANK", "Range", "x", "r", "c"}
+          and str(getattr(v, "__module__", "")).startswith("sheets2data.")} | {"BLANK", "Range", "x", "r", "c"}
 _SHAPES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp, ast.Call, ast.Lambda, ast.arguments, ast.arg,
            ast.keyword, ast.Constant, ast.Tuple, ast.List, ast.Load, ast.boolop, ast.unaryop, ast.cmpop, ast.Add, ast.Sub, ast.Mult, ast.Div)
 
@@ -60,7 +60,7 @@ def check_pipeline(source):
                     ast.literal_eval(v)
                 _formula(body[0].value)
                 continue
-        elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) or isinstance(n, ast.ImportFrom) and n.module == "finsheet.runtime":
+        elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) or isinstance(n, ast.ImportFrom) and n.module == "sheets2data.runtime":
             continue
         elif isinstance(n, ast.Assign) and re.match(r"LAYOUT( = \{\}$|\[)", ast.unparse(n)):
             target = n.targets[0]
@@ -70,7 +70,7 @@ def check_pipeline(source):
                 ast.literal_eval(target.slice if not hasattr(ast, "Index") or not isinstance(target.slice, ast.Index) else target.slice.value)
                 ast.literal_eval(n.value)
                 continue
-        elif ast.unparse(n) == "if __name__ == '__main__':\n    from finsheet.pipeline import main\n    main(__file__)":
+        elif ast.unparse(n) == "if __name__ == '__main__':\n    from sheets2data.pipeline import main\n    main(__file__)":
             continue
         raise Unsafe("Text in these files could not be turned into safe code, so nothing was run")
 

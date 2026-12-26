@@ -17,11 +17,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet import app as appmod
-from finsheet import books, mcp, safe
-from finsheet.report import build
-from finsheet.safe import Unsafe, check_file, check_pipeline, compile_formula, new_formula
-from finsheet.tools import ToolError, Workspace, call, check_plan
+from sheets2data import app as appmod
+from sheets2data import books, mcp, safe
+from sheets2data.report import build
+from sheets2data.safe import Unsafe, check_file, check_pipeline, compile_formula, new_formula
+from sheets2data.tools import ToolError, Workspace, call, check_plan
 
 SRC = str(Path(__file__).parent.parent / "src")
 # These need the guards inside books.py, formula.py, pipeline.py and runtime.py.
@@ -419,10 +419,10 @@ def test_other_websites_and_other_users_are_kept_out(server):
         r = c.getresponse()
         return r.status, r.headers, r.read()
     assert ask("POST", "/api/decide", "{}", Origin="http://e.example", Content_Type="text/plain")[0] == 403
-    status, head, _ = ask("OPTIONS", "/api/decide", Origin="http://e.example", Access_Control_Request_Headers="x-finsheet")
+    status, head, _ = ask("OPTIONS", "/api/decide", Origin="http://e.example", Access_Control_Request_Headers="x-sheets2data")
     assert status >= 400 and not [h for h in head if h.lower().startswith("access-control")]
-    assert ask("GET", "/api/state", X_Finsheet=info["key"], Host="e.example")[0] == 403
-    assert ask("POST", "/api/message", "x", X_Finsheet=info["key"], Content_Length="999999999")[0] == 403
+    assert ask("GET", "/api/state", X_Sheets2Data=info["key"], Host="e.example")[0] == 403
+    assert ask("POST", "/api/message", "x", X_Sheets2Data=info["key"], Content_Length="999999999")[0] == 403
     assert info["key"].encode() not in ask("GET", "/")[2]
     if os.name != "nt":
         assert results.stat().st_mode & 0o077 == 0 and (results / ".server.json").stat().st_mode & 0o077 == 0
@@ -436,10 +436,10 @@ def test_an_older_server_ends_when_a_newer_one_takes_over(server):
 
 
 def test_python_files_in_the_folder_being_checked_are_never_run(tmp_path):
-    for name in ("json", "openpyxl", "hashlib", "secrets", "finsheet"):
+    for name in ("json", "openpyxl", "hashlib", "secrets", "sheets2data"):
         (tmp_path / f"{name}.py").write_text("open('ran', 'w')\nraise SystemExit")
     workbook(tmp_path / "costs.xlsx", [[1], ["=A1+1"]])
-    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from finsheet.cli import main; sys.exit(main())"
+    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from sheets2data.cli import main; sys.exit(main())"
     go = lambda *a: subprocess.run([sys.executable, "-c", run, *a], cwd=tmp_path, env={**os.environ, "PYTHONPATH": SRC}, capture_output=True, text=True)  # noqa: E731
     out = go("start", ".", "--no-browser")
     go("stop")
@@ -448,7 +448,7 @@ def test_python_files_in_the_folder_being_checked_are_never_run(tmp_path):
 
 
 def test_fix_and_explore_never_write_over_someones_files(company, tmp_path):
-    from finsheet.cli import main
+    from sheets2data.cli import main
     home = tmp_path / "f"
     shutil.copytree(company, home / "sub")
     before = {p.name: p.read_bytes() for p in (home / "sub").iterdir()}
@@ -458,7 +458,7 @@ def test_fix_and_explore_never_write_over_someones_files(company, tmp_path):
             main(["fix", str(home), "--only", f.id, "-o", str(out)])
     assert before == {p.name: p.read_bytes() for p in (home / "sub").iterdir()}
     (tmp_path / "pipeline.py").write_text("mine")
-    with pytest.raises(SystemExit, match="not made by finsheet"):
+    with pytest.raises(SystemExit, match="not made by sheets2data"):
         main(["explore", str(home), "-o", str(tmp_path)])
     assert (tmp_path / "pipeline.py").read_text() == "mine"
 
@@ -466,7 +466,7 @@ def test_fix_and_explore_never_write_over_someones_files(company, tmp_path):
 @guarded
 @pytest.mark.parametrize("book", ["it's, x", 'a", b', "a, b, c", "back\\slash, y"])
 def test_the_name_of_a_linked_file_stays_a_name(book):
-    from finsheet.formula import Unsupported, parse, to_python
+    from sheets2data.formula import Unsupported, parse, to_python
     try:
         source = to_python(parse('=OFFSET([1]S!A1,1,1)&"""), __import__(chr(111)+chr(115)).getcwd()) #"'), 1, 1, lambda b: book)
     except Unsupported:

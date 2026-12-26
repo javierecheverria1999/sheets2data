@@ -79,7 +79,7 @@ def build(ws, plan=None, author=""):
                 f"<div class='card {cls}'><h3>{x.id}. {e(x.title)}</h3><p>{e(x.detail)}</p><p class=soft>{_cells(x.cells)}</p>{_effect(ws, x)}</div>"
                 for x in group) + "</section>")
     out.append("<section><h2>Can the replacement be trusted?</h2>"
-               f"<p>finsheet rewrote the formulas as a Python pipeline and recalculated every one. {matched:,} of {cells:,} match the result Excel saved"
+               f"<p>Sheets2Data rewrote the formulas as a Python pipeline and recalculated every one. {matched:,} of {cells:,} match the result Excel saved"
                + (f"; {untranslated:,} use something it cannot translate yet, so Excel's own result was kept" if untranslated else "") + ".</p>"
                + _table(["Period", "Formulas", "Match", "Differ", "Not translated"],
                         [(e(p.period or "all"), f"{p.cells:,}", f"{p.matched:,}", f"{len(p.wrong):,}", f"{p.untranslated:,}") for p in proof], (1, 2, 3, 4)))

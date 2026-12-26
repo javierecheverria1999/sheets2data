@@ -1,5 +1,5 @@
 @echo off
-rem Finds Python and hands over to launch.py. For the Command Prompt. PowerShell uses finsheet.ps1, which keeps quotes in formulas.
+rem Finds Python and hands over to launch.py. For the Command Prompt. PowerShell uses sheets2data.ps1, which keeps quotes in formulas.
 setlocal DisableDelayedExpansion
 rem Do not run programs from the current folder: it holds someone's files.
 set "NoDefaultCurrentDirectoryInExePath=1"

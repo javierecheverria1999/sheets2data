@@ -37,7 +37,7 @@ You are the improver. You get a colleague's notes. Check the points that matter 
 - Then the manual work that can be removed, then the risks.
 - Join findings that have one cause into one improvement. Leave out what is not worth doing.
 - A finding can be harmless or deliberate. If you cannot tell, make it a question instead of an improvement.
-- finsheet already generates a Python pipeline that replaces the copying and calculation. Suggest it where it fits.
+- sheets2data already generates a Python pipeline that replaces the copying and calculation. Suggest it where it fits.
 When you are ready, call submit_plan once with the whole plan. If it is sent back, correct it and submit again."""
 
 
@@ -52,7 +52,7 @@ class ClaudeBackend:
         try:
             import anthropic
         except ImportError:
-            raise AgentError('Install the Claude SDK first: pip install "finsheet[claude]"') from None
+            raise AgentError('Install the Claude SDK first: pip install "sheets2data[claude]"') from None
         self.sdk, self.client, self.model, self.effort = anthropic, anthropic.Anthropic(), model, effort
 
     def start(self, system, task):

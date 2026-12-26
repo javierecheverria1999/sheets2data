@@ -1,4 +1,4 @@
-"""Score finsheet against the known answers, figure by figure."""
+"""Score sheets2data against the known answers, figure by figure."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from finsheet import Chart, ModelMapper, convert
+from sheets2data import Chart, ModelMapper, convert
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args()
     chart = Chart.load()
-    mapper = ModelMapper(chart, a.model_url, a.model, os.getenv("FINSHEET_API_KEY")) if a.model_url else None
+    mapper = ModelMapper(chart, a.model_url, a.model, os.getenv("SHEETS2DATA_API_KEY")) if a.model_url else None
     n, wrong, model_failures = Counter(), Counter(), 0
     files = sorted((Path(a.data) / a.split).glob("*.xlsx"))
     for path in files:

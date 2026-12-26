@@ -1,5 +1,5 @@
 name: A missing Excel function
-description: finsheet lists a formula as not translated
+description: Sheets2Data lists a formula as not translated
 labels: [function]
 body:
   - type: input

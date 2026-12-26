@@ -5,7 +5,7 @@ data dictionary you can read. The Excel files are only read, never changed. Code
 your computer.
 
 ```python
-from finsheet.structure import build
+from sheets2data.structure import build
 
 result = build("my-files")            # or build("my-files", "model.json")
 result.write("results/data")          # the files listed below
@@ -105,6 +105,9 @@ different, it is in `about_changes`, with the value before and after. Rows from 
 before stays as `data.previous.sqlite`.
 
 ## Your decisions: model.json
+
+This is for the command line. On the page you decide with buttons: merges and joins wait for your yes there, and the `model.json` in the download is a copy of the
+result.
 
 The run writes a `model.json` with every name it chose. Change it, by hand or with Claude, and build again with it:
 

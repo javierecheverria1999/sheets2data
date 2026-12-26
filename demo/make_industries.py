@@ -4,7 +4,7 @@
 
 Writes demo/restaurant, demo/agency, demo/construction, demo/startup and the answers, demo/industries.json.
 
-Every formula is written with its result, worked out here in Python and not by finsheet. Each planted mistake can be
+Every formula is written with its result, worked out here in Python and not by sheets2data. Each planted mistake can be
 switched off: the workbooks are worked out again without it, and the difference is the list of figures it affects.
 Same seed, same files. Every company, person and supplier is invented.
 """
@@ -122,7 +122,7 @@ class Company:
         return right if self.off == plant else wrong
 
     def plant(self, plant, where, what, guess):
-        """where: list of (file, sheet, cell). guess: made before running finsheet, will it be found?"""
+        """where: list of (file, sheet, cell). guess: made before running sheets2data, will it be found?"""
         self.planted[plant] = {"where": where, "what": what, "guess": guess}
 
     def odd(self, file, sheet, cell, why):
@@ -1466,8 +1466,8 @@ def answers(key, build, company):
 
 
 def make():
-    out = {"note": "Written by make_industries.py before finsheet was run on these files. 'affects' lists every other figure that would change if the mistake had never been made, "
-                   "including figures people copied from one file to another. guess_before_running is what the author expected finsheet to do: found, maybe or missed.", "companies": {}}
+    out = {"note": "Written by make_industries.py before sheets2data was run on these files. 'affects' lists every other figure that would change if the mistake had never been made, "
+                   "including figures people copied from one file to another. guess_before_running is what the author expected sheets2data to do: found, maybe or missed.", "companies": {}}
     for key, build in COMPANIES.items():
         folder = HERE / key
         folder.mkdir(exist_ok=True)

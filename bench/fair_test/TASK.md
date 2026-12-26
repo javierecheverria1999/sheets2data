@@ -3,7 +3,7 @@ You check a company's Excel files, the way a careful finance consultant would, u
 Rules
 - Work only inside your own company folder: `files/` (the workbooks, never change them) and `tool/`. Do not open, list or search any other
   folder on this computer, and do not look for answers, tests or other companies: that would spoil the measurement.
-- Use the tool first: `finsheet explore files -o out` and
+- Use the tool first: `sheets2data explore files -o out` and
   `... data files -o data`. The findings of `explore` are hints from fixed checks: many are false alarms, and most mistakes are not in them.
   Then read every sheet yourself, notes and labels included (openpyxl is available, and the SQLite database in data/ is handy for
   comparing files with SQL).

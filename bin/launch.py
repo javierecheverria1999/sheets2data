@@ -1,6 +1,6 @@
-"""Starts finsheet. The scripts beside this file find Python and run this; it needs only what comes with Python 3.9 or newer.
+"""Starts sheets2data. The scripts beside this file find Python and run this; it needs only what comes with Python 3.9 or newer.
 
-finsheet uses two libraries. They go in a private folder the first time, never in the computer's own Python. The versions and
+sheets2data uses two libraries. They go in a private folder the first time, never in the computer's own Python. The versions and
 the checksum of every download are fixed in requirements.txt.
 """
 import hashlib
@@ -18,12 +18,12 @@ WINDOWS = os.name == "nt"
 
 def home():
     """In a clone, .venv inside it. For the Claude Code plugin, whose folder is replaced on every update, the user's cache."""
-    if os.environ.get("FINSHEET_HOME"):
-        return Path(os.environ["FINSHEET_HOME"]).expanduser().resolve()
-    if os.environ.get("FINSHEET_COMMAND") == "./finsheet" and os.access(ROOT, os.W_OK):
+    if os.environ.get("SHEETS2DATA_HOME"):
+        return Path(os.environ["SHEETS2DATA_HOME"]).expanduser().resolve()
+    if os.environ.get("SHEETS2DATA_COMMAND") == "./sheets2data" and os.access(ROOT, os.W_OK):
         return ROOT / ".venv"
     # Not AppData on Windows: Python from the Microsoft Store is shown a private copy of that folder.
-    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "finsheet"
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "sheets2data"
 
 
 def python_in(env):
@@ -60,7 +60,7 @@ def lock(file):
 def step(command, advice):
     """Run one part of the setup. If it fails, show what it said before the advice.
 
-    It runs in finsheet's own folder: some parts start Python again, which would load a json.py lying in the person's folder.
+    It runs in sheets2data's own folder: some parts start Python again, which would load a json.py lying in the person's folder.
     """
     done = subprocess.run(command, cwd=ROOT / "bin", stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if done.returncode:
@@ -97,8 +97,8 @@ def main(args):
     # The current folder holds someone's files. Python must never load code from it, so it is left off sys.path.
     os.environ.pop("PYTHONHOME", None)
     os.environ.update(PYTHONPATH=str(ROOT / "src"), PYTHONUTF8="1", PYTHONSAFEPATH="1")
-    os.environ.setdefault("FINSHEET_COMMAND", "finsheet")
-    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from finsheet.cli import main; sys.exit(main())"
+    os.environ.setdefault("SHEETS2DATA_COMMAND", "sheets2data")
+    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from sheets2data.cli import main; sys.exit(main())"
     command = [str(python_in(env)), "-c", run, *args]
     if WINDOWS:
         try:

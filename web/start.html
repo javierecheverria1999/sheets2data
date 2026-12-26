@@ -60,7 +60,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
   <p class="soft small">From the example company. Every row says which file and line it came from.</p></section>
  <section id="help" class="card"><h2>What this page cannot do</h2>
   <p>It has no AI, so its suggestions come from fixed checks. It can misunderstand a layout, so look at the tables before you use them. It also points at a few things worth a look, but misses most mistakes in the files.</p>
-  <p><b>For advice that fits your business, a review of every sheet, and answers to your questions,</b> use finsheet with Claude: <a href="{{REPO}}#start">open the project in Claude Code</a> and say “make my Excel files ready for AI”. Claude reads parts of your files, so those parts are sent to Anthropic. You need a Claude plan or API key.</p></section>
+  <p><b>For advice that fits your business, a review of every sheet, and answers to your questions,</b> use Sheets2Data with Claude: <a href="{{REPO}}#start">open the project in Claude Code</a> and say “make my Excel files ready for AI”. Claude reads parts of your files, so those parts are sent to Anthropic. You need a Claude plan or API key.</p></section>
 </div>
 </div>
 <script>
@@ -84,7 +84,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
       worker = new Worker(url, {type: "module"});
       worker.onmessage = ({data: d}) => {
         if (d.got) return void ($("part").value = Math.min(1, d.got / total));
-        if (d.stage) return stage(d.stage), finsheetWeb.stage?.(d.stage);
+        if (d.stage) return stage(d.stage), sheets2dataWeb.stage?.(d.stage);
         const w = waiting.get(d.id); waiting.delete(d.id);
         d.error ? w?.no(new Error(d.error)) : w?.yes(d.out);
       };
@@ -93,7 +93,7 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
       URL.revokeObjectURL(url);
     })().catch(e => { end(e); throw told(navigator.onLine === false ? "You seem to be offline. The calculator has to download once. Connect to the internet and try again." : "The calculator did not load. Check your internet connection, or whether a blocker or company network stops cdn.jsdelivr.net, and try again.") });
   }
-  window.finsheetWeb = {
+  window.sheets2dataWeb = {
     async api(path, body) {
       let out;
       try { out = await ask("api", {path, body: body && JSON.stringify(body)}) }
@@ -134,16 +134,16 @@ progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:0
     try {
       const [args] = await Promise.all([get(), prepare()]);
       await ask("open", args, (args.files || []).map(f => f.data));
-      let s = await (await finsheetWeb.api("/api/tables", {})).json();
+      let s = await (await sheets2dataWeb.api("/api/tables", {})).json();
       if (mine !== turn) return;
-      const none = !s.data.ready || !(await (await finsheetWeb.api("/api/data")).json()).tables.length;
-      if (none) s = await (await finsheetWeb.api("/api/check", {})).json();  // it says why files could not be read
+      const none = !s.data.ready || !(await (await sheets2dataWeb.api("/api/data")).json()).tables.length;
+      if (none) s = await (await sheets2dataWeb.api("/api/check", {})).json();  // it says why files could not be read
       if (mine !== turn) return;
       if (none && s.stage === "error" && !s.findings) return oops(s.error);
       unsaved = false; $("chat").hidden = true;
-      screen("results"); await finsheetWeb.show(); $("title").tabIndex = -1; $("title").focus({preventScroll: true}); scrollTo(0, 0);
+      screen("results"); await sheets2dataWeb.show(); $("title").tabIndex = -1; $("title").focus({preventScroll: true}); scrollTo(0, 0);
       const size = (args.files || []).reduce((n, f) => n + f.size, 0);
-      if (s.unchecked && size < SMALL) finsheetWeb.check();
+      if (s.unchecked && size < SMALL) sheets2dataWeb.check();
     } catch (e) {
       if (mine !== turn) return;  // stopped by the person
       if (!e.told) end(e);

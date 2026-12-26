@@ -35,7 +35,7 @@ class Chart:
         if path:
             with open(path, encoding="utf-8") as f:
                 return cls(json.load(f))
-        return cls(json.loads(resources.files("finsheet").joinpath("data/chart.json").read_text("utf-8")))
+        return cls(json.loads(resources.files("sheets2data").joinpath("data/chart.json").read_text("utf-8")))
 
     def __getitem__(self, key) -> Account:
         return self.accounts[key]

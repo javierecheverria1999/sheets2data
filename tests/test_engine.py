@@ -4,12 +4,12 @@ import re
 import openpyxl
 import pytest
 
-from finsheet import runtime
-from finsheet.books import Folder
-from finsheet.findings import analyse
-from finsheet.formula import parse, to_python
-from finsheet.pipeline import _load, apply_rules, generate, impact, prove
-from finsheet.runtime import ExcelError, Run
+from sheets2data import runtime
+from sheets2data.books import Folder
+from sheets2data.findings import analyse
+from sheets2data.formula import parse, to_python
+from sheets2data.pipeline import _load, apply_rules, generate, impact, prove
+from sheets2data.runtime import ExcelError, Run
 
 
 def calc(formula, cells=None, at=(40, 20)):
@@ -197,7 +197,7 @@ def test_not_known_is_never_hidden():
 
 @pytest.mark.parametrize("formula", ["=SUM((A1:A3>1)*1)", "=TODAY()", "=RAND()", "=UNKNOWNFN(1)", "=Sheet1:Sheet3!A1", "=SUMPRODUCT(IF(A1:A3>1,1,0))"])
 def test_refused(formula):
-    from finsheet.formula import Unsupported
+    from sheets2data.formula import Unsupported
     with pytest.raises(Unsupported):
         to_python(parse(formula), 5, 5)
 
@@ -355,16 +355,16 @@ def test_circular_formulas_have_no_figure(tmp_path):
 
 
 def test_a_list_typed_in_a_formula_is_allowed_to_run():
-    from finsheet.formula import parse, to_python
-    from finsheet.safe import compile_formula
+    from sheets2data.formula import parse, to_python
+    from sheets2data.safe import compile_formula
     for text in ("=SUMPRODUCT(A1:A3,{1;2;3})", "=VLOOKUP(A1,{1,\"a\";2,\"b\"},2,FALSE)", "=SUM(SUMIFS(B1:B9,A1:A9,{\"x\",\"y\"}))"):
         assert callable(compile_formula(to_python(parse(text), 9, 9)))
 
 
 def test_a_formula_that_is_refused_does_not_stop_the_others(tmp_path, monkeypatch):
     import openpyxl
-    from finsheet import books
-    from finsheet.safe import Unsafe, compile_formula
+    from sheets2data import books
+    from sheets2data.safe import Unsafe, compile_formula
     wb = openpyxl.Workbook()
     for row in ([1], ["=A1+1"], ["=A1*7"]):
         wb.active.append(row)

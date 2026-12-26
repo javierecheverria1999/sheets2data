@@ -1,5 +1,5 @@
 {
- "note": "Written by make_industries.py before finsheet was run on these files. 'affects' lists every other figure that would change if the mistake had never been made, including figures people copied from one file to another. guess_before_running is what the author expected finsheet to do: found, maybe or missed.",
+ "note": "Written by make_industries.py before sheets2data was run on these files. 'affects' lists every other figure that would change if the mistake had never been made, including figures people copied from one file to another. guess_before_running is what the author expected sheets2data to do: found, maybe or missed.",
  "companies": {
   "restaurant": {
    "files": [

@@ -1,6 +1,6 @@
 """Turn a folder of everyday Excel files into a small relational database. Code only, no AI.
 
-    from finsheet.structure import build
+    from sheets2data.structure import build
     result = build("my-files")
     result.write("results/data")
     result.summary()          # plain JSON for a page

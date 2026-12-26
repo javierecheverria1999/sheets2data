@@ -22,8 +22,8 @@ import warnings
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from finsheet import books
-from finsheet.findings import WRONG, analyse
+from sheets2data import books
+from sheets2data.findings import WRONG, analyse
 
 VERDICTS = ("genuine", "harmless", "false alarm", "cannot tell")
 LIMIT = 600  # seconds per file

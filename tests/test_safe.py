@@ -8,11 +8,11 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from finsheet import delivery
-from finsheet.books import Folder
-from finsheet.report import build
-from finsheet.safe import Unsafe, check_pipeline, compile_formula
-from finsheet.tools import Workspace, calc
+from sheets2data import delivery
+from sheets2data.books import Folder
+from sheets2data.report import build
+from sheets2data.safe import Unsafe, check_pipeline, compile_formula
+from sheets2data.tools import Workspace, calc
 
 SRC = str(Path(__file__).parent.parent / "src")
 OFFSET = "=OFFSET('a, b, c'!A1,1,1)&\"+str(open(\"\"ran\"\",\"\"w\"\"))),0)#\""
@@ -88,9 +88,9 @@ def test_a_file_name_with_a_new_line(folder):
 
 def test_python_files_beside_the_workbooks(folder):
     workbook(folder / "costs.xlsx", [[1], ["=A1+1"]])
-    for name in ("json", "openpyxl", "hashlib", "secrets", "finsheet"):
+    for name in ("json", "openpyxl", "hashlib", "secrets", "sheets2data"):
         (folder / f"{name}.py").write_text("open('../ran', 'w')\nraise SystemExit")
-    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from finsheet.cli import main; sys.exit(main())"
+    run = "import sys; sys.path[:] = [p for p in sys.path if p]; from sheets2data.cli import main; sys.exit(main())"
 
     def go(*a):
         return subprocess.run([sys.executable, "-c", run, *a], cwd=folder, env={**os.environ, "PYTHONPATH": SRC}, capture_output=True, text=True)

@@ -12,7 +12,7 @@ import openpyxl
 import pytest
 from openpyxl.utils import get_column_letter
 
-from finsheet.structure import ModelError, build
+from sheets2data.structure import ModelError, build
 
 DEMO = Path(__file__).parent.parent / "demo"
 COMPANIES = ["company", "restaurant", "agency", "construction", "startup"]
@@ -523,7 +523,7 @@ def test_a_damaged_file_is_named_and_the_rest_goes_on(tmp_path):
 
 
 def test_the_command_writes_a_database(tmp_path, capsys):
-    from finsheet.cli import main
+    from sheets2data.cli import main
     folder = Path(__file__).parent.parent / "demo" / "company"
     assert main(["data", str(folder), "-o", str(tmp_path / "out")]) == 0
     assert (tmp_path / "out" / "data.sqlite").exists() and "tables" in capsys.readouterr().out

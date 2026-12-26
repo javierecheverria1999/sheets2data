@@ -1,6 +1,6 @@
 # Blind test on four new companies
 
-finsheet found **12 of 51** planted mistakes, and 176 of its 204 findings were false alarms.
+Sheets2Data found **12 of 51** planted mistakes, and 176 of its 204 findings were false alarms.
 
 The coffee company in `demo/company` scores 13 of 13, but its mistakes were planted alongside the checks. This test asks what
 happens on files the checks have never seen.
@@ -10,10 +10,10 @@ happens on files the checks have never seen.
 1. We invented four companies: a restaurant group, a design agency, a building contractor and a software startup. 31 workbooks,
    2,926 formulas.
 2. We planted 51 mistakes, drawn from [EuSpRIG's list of real spreadsheet errors](https://eusprig.org/research-info/horror-stories/)
-   and from ordinary office habits. The author had read the README but not finsheet's code, tests or existing answers.
+   and from ordinary office habits. The author had read the README but not Sheets2Data's code, tests or existing answers.
 3. We added 23 things that look odd but are fine, most with a note in the file saying why.
-4. The answers (`demo/industries.json`) were committed before finsheet was run. The git history shows the order.
-5. We ran `./finsheet explore`, the checks done by code. **No AI was used.** Claude reads the files and may notice more, or less.
+4. The answers (`demo/industries.json`) were committed before Sheets2Data was run. The git history shows the order.
+5. We ran `./sheets2data explore`, the checks done by code. **No AI was used.** Claude reads the files and may notice more, or less.
    That has not been measured here.
 
 ## Result
@@ -42,7 +42,7 @@ budget list (S13).
 | Each company's folder together | 2,785 of 2,926 | 122 | 19 |
 | Each file on its own | 2,926 of 2,926 | 0 | 0 |
 
-In all 122 differences the workbook is right and finsheet is wrong. When it groups monthly files, it uses one month's formulas for
+In all 122 differences the workbook is right and Sheets2Data is wrong. When it groups monthly files, it uses one month's formulas for
 the others. Months differ in length, so the rows do not line up. In the startup, August's planted mistake was even applied to July,
 which was correct.
 
@@ -114,7 +114,7 @@ follow from a number stored as text, which that package cannot add and Excel can
 - Four invented companies by one author. Real files will differ, and real mistakes are not spread this evenly.
 - After the first run we fixed one slip of our own: last week's sales in `Flash report w45.xlsx` covered two days, not seven. No
   planted mistake or answer changed, and the score stayed the same.
-- This was a blind test once. When finsheet is improved using this list, a better score here will not be blind. That needs new files.
+- This was a blind test once. When Sheets2Data is improved using this list, a better score here will not be blind. That needs new files.
 
-To repeat it: `python demo/make_industries.py` (needs `xlsxwriter`), then `./finsheet explore demo/restaurant -o results/restaurant`, and
+To repeat it: `python demo/make_industries.py` (needs `xlsxwriter`), then `./sheets2data explore demo/restaurant -o results/restaurant`, and
 the same for `agency`, `construction` and `startup`.

@@ -60,7 +60,7 @@ details.table[open]>summary::before{transform:translateY(-3px) rotate(45deg)}det
  details.table>summary{padding:14px 16px}.inside{padding:0 16px 14px}}
 @media print{button,summary,aside,#bar,.top{display:none!important}.wrap{display:block}.card{break-inside:avoid}}
 </style></head><body>
-<header class="top"><b>finsheet</b><div id="links"><span class="soft small">This page runs on your computer</span></div></header>
+<header class="top"><b>Sheets2Data</b><div id="links"><span class="soft small">This page runs on your computer</span></div></header>
 <!-- web: body -->
 <div class="wrap"><main>
  <h1 id="title">Your data</h1>
@@ -88,11 +88,11 @@ details.table[open]>summary::before{transform:translateY(-3px) rotate(45deg)}det
 <div id="bar" hidden><div><p id="count"></p><button class="main" id="make">Make these changes</button></div></div>
 <script>
 const $ = id => document.getElementById(id);
-const web = window.finsheetWeb;  // set when this page runs by itself in a browser, with no local app and no assistant
+const web = window.sheets2dataWeb;  // set when this page runs by itself in a browser, with no local app and no assistant
 let key = ""; if (!web) { key = location.hash.slice(1); try { if (key) sessionStorage.k = key; else key = sessionStorage.k || "" } catch {} }
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n };
 const api = web ? web.api : async (path, body) => {
-  const r = await fetch(path, {method: body ? "POST" : "GET", headers: {"X-Finsheet": key}, body: body && JSON.stringify(body)});
+  const r = await fetch(path, {method: body ? "POST" : "GET", headers: {"X-Sheets2Data": key}, body: body && JSON.stringify(body)});
   if (r.ok) return r; throw Object.assign(new Error((await r.json().catch(() => ({}))).error || "That did not work"), {told: true});
 };
 const STOPPED = web ? "Something went wrong in this page. Reload it to start again." : "The app has stopped. Ask Claude to start it again.";

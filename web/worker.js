@@ -1,4 +1,4 @@
-// Runs finsheet's Python in the background, so the page stays responsive. Files arrive here from the page and go nowhere else.
+// Runs sheets2data's Python in the background, so the page stays responsive. Files arrive here from the page and go nowhere else.
 let py, web, app;
 
 // Count bytes as they arrive, for an honest progress bar.
@@ -23,7 +23,7 @@ const calls = {
     self.fetch = real;
     postMessage({stage: "Starting"});
     py.runPython("import sys; sys.path.insert(0, '/engine')");
-    web = py.pyimport("finsheet.web");
+    web = py.pyimport("sheets2data.web");
   },
   open({name, files = [], zip}) {
     app?.destroy(); app = null;

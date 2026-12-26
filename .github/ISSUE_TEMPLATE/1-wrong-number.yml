@@ -1,5 +1,5 @@
 name: A wrong number
-description: finsheet shows a figure that Excel does not, or changed something it should not have
+description: Sheets2Data shows a figure that Excel does not, or changed something it should not have
 labels: [wrong number]
 body:
   - type: markdown
@@ -25,11 +25,11 @@ body:
     attributes: { label: What Excel gives }
     validations: { required: true }
   - type: input
-    id: finsheet
-    attributes: { label: What finsheet gives }
+    id: sheets2data
+    attributes: { label: What Sheets2Data gives }
     validations: { required: true }
   - type: input
     id: version
     attributes:
       label: Your computer
-      placeholder: Windows 11, Excel 365 in German, finsheet 0.1.0
+      placeholder: Windows 11, Excel 365 in German, Sheets2Data 0.2.0

@@ -11,8 +11,8 @@ from pathlib import Path
 
 from openpyxl.utils import get_column_letter, range_boundaries
 
-from finsheet.structure import build
-from finsheet.tools import Workspace
+from sheets2data.structure import build
+from sheets2data.tools import Workspace
 
 HERE = Path(__file__).parent
 

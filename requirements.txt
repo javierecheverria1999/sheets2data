@@ -7,7 +7,7 @@ et-xmlfile==2.0.0 \
 openpyxl==3.1.5 \
     --hash=sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2 \
     --hash=sha256:cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050
-    # via finsheet (pyproject.toml)
+    # via sheets2data (pyproject.toml)
 rapidfuzz==3.13.0 ; python_full_version < '3.10' \
     --hash=sha256:09e908064d3684c541d312bd4c7b05acb99a2c764f6231bd507d4b4b65226c23 \
     --hash=sha256:0da54aa8547b3c2c188db3d1c7eb4d1bb6dd80baa8cdaeaec3d1da3346ec9caa \
@@ -103,7 +103,7 @@ rapidfuzz==3.13.0 ; python_full_version < '3.10' \
     --hash=sha256:fd742c03885db1fce798a1cd87a20f47f144ccf26d75d52feb6f2bae3d57af05 \
     --hash=sha256:fe5790a36d33a5d0a6a1f802aa42ecae282bf29ac6f7506d8e12510847b82a45 \
     --hash=sha256:fedd316c165beed6307bf754dee54d3faca2c47e1f3bcbd67595001dfa11e969
-    # via finsheet (pyproject.toml)
+    # via sheets2data (pyproject.toml)
 rapidfuzz==3.14.5 ; python_full_version == '3.10.*' \
     --hash=sha256:0084b687b02b4e569b46d8d6d4ad25659528e6081cd6d067ca453a69035f07e4 \
     --hash=sha256:01550fe5f60fd176aa66b7611289d46dc4aa4b1b904874c7b6d1d54e581c5ec1 \
@@ -188,7 +188,7 @@ rapidfuzz==3.14.5 ; python_full_version == '3.10.*' \
     --hash=sha256:f9fff308486bbd2c8c24f25e8e152c7594d3fe8db265a2d6a1ce24d58671127f \
     --hash=sha256:fbf1b8bb2695415b347f3727da1addca2acb82c9b97ac86bebf8b1bead1eb12d \
     --hash=sha256:feedf219672eef83ea6be6f3bb093bba396a8560fc75be85ba225f082903df0a
-    # via finsheet (pyproject.toml)
+    # via sheets2data (pyproject.toml)
 rapidfuzz==4.0.1 ; python_full_version >= '3.11' \
     --hash=sha256:049ee179ce8524bbaf27fbabbfcb79931a43e6f09199a271f8437a198103587f \
     --hash=sha256:0604eb59663f62ce1268c7e7d218440dd97e0b8debf8632b35a74284052c5b39 \
@@ -306,4 +306,4 @@ rapidfuzz==4.0.1 ; python_full_version >= '3.11' \
     --hash=sha256:fa666f0a6cb4c89545286387638766ef250dfaf849d5440bdffa507ef37ddf12 \
     --hash=sha256:fbd24a5401095d25a24de48797d675b1771b178b5c708f0e133b23896348d3d1 \
     --hash=sha256:fd707252add32640c3141c7383b5c2fbc388e560953e9528c0ff98938a385469
-    # via finsheet (pyproject.toml)
+    # via sheets2data (pyproject.toml)

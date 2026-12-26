@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from openpyxl.utils import column_index_from_string
 
-from finsheet import books
-from finsheet.books import Book, Sheet
-from finsheet.findings import TITLES, WRONG, analyse
+from sheets2data import books
+from sheets2data.books import Book, Sheet
+from sheets2data.findings import TITLES, WRONG, analyse
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 import accuracy  # noqa: E402

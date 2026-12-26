@@ -14,9 +14,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet import app as appmod
-from finsheet.delivery import deliver
-from finsheet.tools import ToolError, Workspace, call
+from sheets2data import app as appmod
+from sheets2data.delivery import deliver
+from sheets2data.tools import ToolError, Workspace, call
 
 
 @pytest.fixture(scope="module")
@@ -92,7 +92,7 @@ class Client:
 
     def __call__(self, path, body=None, key=None, host=None, raw=False):
         c = http.client.HTTPConnection("127.0.0.1", self.info["port"], timeout=30)
-        head = {"X-Finsheet": self.info["key"] if key is None else key, **({"Host": host} if host else {})}
+        head = {"X-Sheets2Data": self.info["key"] if key is None else key, **({"Host": host} if host else {})}
         c.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), head)
         r = c.getresponse()
         data = r.read()

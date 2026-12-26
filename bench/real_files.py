@@ -16,10 +16,10 @@ import warnings
 from collections import Counter
 from pathlib import Path
 
-from finsheet.books import Folder, load_book, same
-from finsheet.findings import analyse
-from finsheet.formula import a1
-from finsheet.runtime import ExcelError, Unsure
+from sheets2data.books import Folder, load_book, same
+from sheets2data.findings import analyse
+from sheets2data.formula import a1
+from sheets2data.runtime import ExcelError, Unsure
 
 
 def one(path, q):

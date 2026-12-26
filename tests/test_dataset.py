@@ -14,10 +14,10 @@ from openpyxl.comments import Comment
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet import app as appmod
-from finsheet import cli
-from finsheet.dataset import Dataset, answers
-from finsheet.tools import TOOLS, ToolError, Workspace, call
+from sheets2data import app as appmod
+from sheets2data import cli
+from sheets2data.dataset import Dataset, answers
+from sheets2data.tools import TOOLS, ToolError, Workspace, call
 
 MERGE = {"keep": "Nordic Freight", "also": ["Nordik Freight"], "columns": ["purchase_orders.supplier"], "why": "One letter apart"}
 
@@ -78,7 +78,7 @@ def test_sql_can_only_read_the_tables(ws, query):
 
 
 def test_sql_that_never_ends_is_stopped(ws, monkeypatch):
-    monkeypatch.setattr("finsheet.dataset.SECONDS", 0.3)
+    monkeypatch.setattr("sheets2data.dataset.SECONDS", 0.3)
     began = time.time()
     assert "longer than" in ask(ws, "SELECT count(*) FROM sales_orders a, sales_orders b, sales_orders c, sales_orders d")
     assert time.time() - began < 5

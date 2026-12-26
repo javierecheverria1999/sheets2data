@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Report it privately through [GitHub's security advisories](https://github.com/javierecheverria1999/finsheet/security/advisories/new), not in
+Report it privately through [GitHub's security advisories](https://github.com/javierecheverria1999/sheets2data/security/advisories/new), not in
 an issue. Describe what an attacker could do and how to see it happen, with invented files. This is a small project with no fixed response
 time. Fixes go into the newest version only.
 
@@ -11,10 +11,10 @@ time. Fixes go into the newest version only.
 | | |
 |---|---|
 | **Reads** | the `.xlsx`, `.xlsm`, `.csv` and `.xls` files in the folder you choose. Macros are never run |
-| **Writes** | a `results` folder where you started it, or the folder you name with `-o`. Its two libraries go in `.venv` inside a clone, otherwise in `.cache/finsheet` in your home folder. Changes are made in copies of your workbooks |
+| **Writes** | a `results` folder where you started it, or the folder you name with `-o`. Its two libraries go in `.venv` inside a clone, otherwise in `.cache/sheets2data` in your home folder. Changes are made in copies of your workbooks |
 | **Listens** | on `127.0.0.1`, a random port, for the page. Only this computer can reach it, and every request for data needs a key that is new each time |
 | **Connects to** | pypi.org once, to install `openpyxl` and `rapidfuzz`. The exact versions and checksums are in `requirements.txt` |
-| **Sends** | nothing by itself. When you use it with Claude, the cells Claude reads go to Anthropic under your own Claude account and terms. `finsheet data` and `finsheet explore` use no AI |
+| **Sends** | nothing by itself. When you use it with Claude, the cells Claude reads go to Anthropic under your own Claude account and terms. `sheets2data data` and `sheets2data explore` use no AI |
 
 `results` holds figures from your files, the conversation and, while it runs, the key to the page. Protect it like the files themselves.
 
@@ -32,18 +32,18 @@ If you find a way through any of these, please report it.
 
 ## What it does not protect against
 
-- Someone who already uses your account on this computer. They can read your files, and `results`, without finsheet.
-- A workbook that takes very long to work out. The worst cases are refused, but there is no overall time limit. Stop it with `finsheet stop`.
+- Someone who already uses your account on this computer. They can read your files, and `results`, without Sheets2Data.
+- A workbook that takes very long to work out. The worst cases are refused, but there is no overall time limit. Stop it with `sheets2data stop`.
 - An assistant that has full access to your computer. The page asks you to approve changes, and Claude Code asks before it runs other commands, but
   an assistant you allow to do anything could answer for you.
-- Wrong conclusions. A wrong number is a [bug](https://github.com/javierecheverria1999/finsheet/issues/new?template=1-wrong-number.yml), not a
+- Wrong conclusions. A wrong number is a [bug](https://github.com/javierecheverria1999/sheets2data/issues/new?template=1-wrong-number.yml), not a
   security problem.
 
 ## For companies
 
 - **To install without the internet or from your own package server,** set pip's usual options, such as `PIP_INDEX_URL`. The checksums are still
-  checked. `FINSHEET_HOME` chooses another folder for the libraries.
+  checked. `SHEETS2DATA_HOME` chooses another folder for the libraries.
 - **To read before you install:** the plugin adds one skill (`.claude/skills/check-my-files/SKILL.md`) and one command (`bin/`). It has no hooks,
   no background services and no MCP servers. Claude Code does not update it by itself unless you turn that on. To stay on one
-  release, add the marketplace with its tag, such as `javierecheverria1999/finsheet#v0.1.0`.
-- **To limit what may be sent to Claude,** use the settings and agreement of your Claude plan. finsheet has no such control of its own.
+  release, add the marketplace with its tag, such as `javierecheverria1999/sheets2data#v0.2.0`.
+- **To limit what may be sent to Claude,** use the settings and agreement of your Claude plan. Sheets2Data has no such control of its own.

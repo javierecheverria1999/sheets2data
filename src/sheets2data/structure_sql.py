@@ -856,7 +856,7 @@ class Result:
 
     def schema_sql(self):
         """The whole schema in plain SQL. It loads in SQLite and PostgreSQL."""
-        out = ["-- Made by finsheet from Excel files. Loads in SQLite and PostgreSQL.",
+        out = ["-- Made by sheets2data from Excel files. Loads in SQLite and PostgreSQL.",
                "-- In PostgreSQL, fill the tables afterwards with load.sql.", ""]
         for d in self.tables:
             out += [f"-- {_one_line(self.describe(d))}", self.table_sql(d) + ";", ""]
@@ -870,7 +870,7 @@ class Result:
         """Write everything to a folder. Rows from files that are gone are kept, and changes to earlier rows are listed."""
         out = Path(out)
         (out / "csv").mkdir(parents=True, exist_ok=True)
-        (out / ".finsheet").touch()  # so that these files are not read as if they were the person's
+        (out / ".sheets2data").touch()  # so that these files are not read as if they were the person's
         target, before = out / "data.sqlite", out / "data.previous.sqlite"
         db = sqlite3.connect(":memory:")
         self.db.backup(db)
@@ -949,7 +949,7 @@ class Result:
             fields = [{"name": c.split()[0], "type": kinds[c.split()[1]]} for c in cols.split(", ")]
             out.append(resource(name, text, fields, key.split(", ") if key else None))
         return {"$schema": "https://datapackage.org/profiles/2.0/datapackage.json", "name": "excel-data", "title": "Data from Excel files",
-                "description": "Made by finsheet. Text that starts with =, +, - or @ has an apostrophe before it in the CSV files, "
+                "description": "Made by sheets2data. Text that starts with =, +, - or @ has an apostrophe before it in the CSV files, "
                                "so that Excel does not run it as a formula. data.sqlite has the text as it was.",
                 "resources": out}
 

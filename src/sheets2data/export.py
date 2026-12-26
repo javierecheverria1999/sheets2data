@@ -71,7 +71,7 @@ def _workbook(result, chart):
             for cell, p in zip(ws[ws.max_row][1:], periods):
                 cell.number_format = "#,##0;(#,##0);-"
                 if fs := sources.get((a.id, p, sc)):
-                    cell.comment = Comment("\n".join(f"{f.ref}: {f.label} = {f.raw}" for f in fs)[:1500], "finsheet")
+                    cell.comment = Comment("\n".join(f"{f.ref}: {f.label} = {f.raw}" for f in fs)[:1500], "sheets2data")
                     if min(f.confidence for f in fs) < 0.85 and not all(f.checked for f in fs):
                         cell.fill = _REVIEW
             if a.kind == "total":

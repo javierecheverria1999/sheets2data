@@ -18,7 +18,7 @@ def serve(folder, out):
     def handle(method, params):
         if method == "initialize":
             return {"protocolVersion": params.get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "finsheet", "version": "0.1.0"},
+                    "serverInfo": {"name": "sheets2data", "version": "0.1.0"},
                     "instructions": f"First: {EXPLORER}\n\nThen: {IMPROVER}"}
         if method == "ping":
             return {}

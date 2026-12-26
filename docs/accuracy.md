@@ -4,7 +4,7 @@ The fixed checks are hints. They miss mistakes and they raise false alarms, so l
 
 | Test | Result |
 |---|---|
-| Four invented companies that the checks had never seen, 56 planted mistakes | The checks named 13. Claude, reading the files with finsheet, named 56 |
+| Four invented companies that the checks had never seen, 56 planted mistakes | The checks named 13. Claude, reading the files with Sheets2Data, named 56 |
 | The same test: how many warnings pointed at nothing planted | 74 of 99 |
 | Real workbooks, held-out half, read one at a time: genuine findings | 32 of 59, or 54% (95% interval 42% to 66%) |
 | The same: harmless, false alarm, cannot tell | 15, 10 and 2 |

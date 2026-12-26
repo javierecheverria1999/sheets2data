@@ -76,7 +76,7 @@ class App:
         tag = hashlib.sha256(str(self.folder).encode()).hexdigest()[:6]
         self.out = Path(results).resolve() / f"{re.sub(r'[^A-Za-z0-9_-]+', '-', self.folder.name) or 'files'}-{tag}"
         self.out.mkdir(parents=True, exist_ok=True)
-        (self.out / ".finsheet").touch()  # so the copies made here are not read as if they were the person's files
+        (self.out / ".sheets2data").touch()  # so the copies made here are not read as if they were the person's files
         self.lock, self.news = threading.RLock(), threading.Condition()
         self.ws, self.stage, self.error, self.signature = None, "Starting", "", None
         self.activity, self.listening, self.used = [], 0, time.time()
@@ -484,7 +484,7 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         if self.headers.get("Host") not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
             return "Wrong address"
-        if needs_key and not hmac.compare_digest(self.headers.get("X-Finsheet", "").encode(), self.key.encode()):
+        if needs_key and not hmac.compare_digest(self.headers.get("X-Sheets2Data", "").encode(), self.key.encode()):
             return "Open the page again from the link your assistant gave you"
         return ""
 

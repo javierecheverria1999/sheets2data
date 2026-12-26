@@ -59,7 +59,7 @@ class Workspace:
     @cached_property
     def data(self):
         """The tables made from the files. The app puts its own here, with what the person approved."""
-        self._made = tempfile.TemporaryDirectory(prefix="finsheet-")
+        self._made = tempfile.TemporaryDirectory(prefix="sheets2data-")
         return Dataset(self.path, self._made.name)
 
     @cached_property

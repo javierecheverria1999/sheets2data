@@ -237,9 +237,9 @@ def unreadable(path):
 
 
 def files_in(folder, *endings):
-    """Files in a folder and below, without the copies finsheet made itself: their folder holds a file called .finsheet."""
+    """Files in a folder and below, without the copies sheets2data made itself: their folder holds a file called .sheets2data."""
     folder = Path(folder)
-    made = {p.parent for p in folder.rglob(".finsheet")} - {folder}
+    made = {p.parent for p in folder.rglob(".sheets2data")} - {folder}
     return sorted(f for f in folder.rglob("*") if f.suffix.lower() in endings and not f.name.startswith("~$") and not made & set(f.parents))
 
 

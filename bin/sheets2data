@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finds Python and hands over to launch.py. For Mac, Linux and Git Bash on Windows; finsheet.ps1 and finsheet.cmd do the same there.
+# Finds Python and hands over to launch.py. For Mac, Linux and Git Bash on Windows; sheets2data.ps1 and sheets2data.cmd do the same there.
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
 skip=''
 IFS=$'\n'

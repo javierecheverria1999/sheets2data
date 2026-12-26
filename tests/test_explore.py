@@ -10,13 +10,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from make_company import make  # noqa: E402
 
-from finsheet import runtime
-from finsheet.agents import AgentError, run_agents
-from finsheet.books import split_name
-from finsheet.cli import main
-from finsheet.formula import Unsupported, parse, to_python
-from finsheet.runtime import ExcelError, Run
-from finsheet.tools import Workspace, call, check_plan
+from sheets2data import runtime
+from sheets2data.agents import AgentError, run_agents
+from sheets2data.books import split_name
+from sheets2data.cli import main
+from sheets2data.formula import Unsupported, parse, to_python
+from sheets2data.runtime import ExcelError, Run
+from sheets2data.tools import Workspace, call, check_plan
 
 
 @pytest.fixture(scope="module")
@@ -181,7 +181,7 @@ def test_agents_that_never_finish_stop(ws):
 def test_mcp_server(company, tmp_path):
     msgs = [{"id": 1, "method": "initialize", "params": {}}, {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"},
             {"id": 3, "method": "tools/call", "params": {"name": "overview", "arguments": {}}}, {"id": 4, "method": "nope"}]
-    r = subprocess.run([sys.executable, "-m", "finsheet.cli", "serve", str(company[0]), "-o", str(tmp_path)],
+    r = subprocess.run([sys.executable, "-m", "sheets2data.cli", "serve", str(company[0]), "-o", str(tmp_path)],
                        input="\n".join(json.dumps({"jsonrpc": "2.0", **m}) for m in msgs), capture_output=True, text=True)
     out = [json.loads(x) for x in r.stdout.splitlines()]
     assert [m["id"] for m in out] == [1, 2, 3, 4]

@@ -143,7 +143,7 @@
     {
       "title": "Stop pasting sales and cost figures into the management report",
       "why": "Each month someone copies eight cost figures and four sales figures by hand. If a source file changes afterwards, the report does not follow. February freight is out of step in just this way: 3,369.64 in the report against 4,009.64 in the costs file.",
-      "how": "Use the Python pipeline finsheet already generates to read the sales and costs files and fill the report. Make the corrections above first, so old mistakes are not repeated. Run it next to the manual report for one month and compare, then rerun it whenever a source file changes. Refunds, cash, new customers and budgets still need a person to enter them.",
+      "how": "Use the Python pipeline sheets2data already generates to read the sales and costs files and fill the report. Make the corrections above first, so old mistakes are not repeated. Run it next to the manual report for one month and compare, then rerun it whenever a source file changes. Refunds, cash, new customers and budgets still need a person to enter them.",
       "kind": "automate",
       "effort": "hours",
       "findings": [

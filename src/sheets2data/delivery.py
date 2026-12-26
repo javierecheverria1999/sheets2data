@@ -313,7 +313,7 @@ def version():
         return m[1]
     from importlib import metadata
     try:
-        return metadata.version("finsheet")
+        return metadata.version("sheets2data")
     except metadata.PackageNotFoundError:
         return "unknown"
 
@@ -515,7 +515,7 @@ def summary(rec):
         out += ["<h2>Not carried over</h2><p>These are missing from the changed copies. Copy them across from your originals.</p>", items(rec["losses"])]
     if rec["rebuilt"]:
         out += ["<h2>Check how these look</h2><p>These are in the changed copies, but their styling may differ from the original.</p>", items(rec["rebuilt"])]
-    out += ["<h2>Record</h2>", _table(["", ""], [("Made", e(rec["when"])), *([("Name given", e(rec["name"]))] if "name" in rec else []), ("Made with", f"finsheet {e(rec['version'])}")]),
+    out += ["<h2>Record</h2>", _table(["", ""], [("Made", e(rec["when"])), *([("Name given", e(rec["name"]))] if "name" in rec else []), ("Made with", f"Sheets2Data {e(rec['version'])}")]),
             "<p>The codes below are SHA-256 fingerprints. A file with the same fingerprint is exactly the file used or made here. "
             "Saving a new file in Excel changes its fingerprint, so keep an unopened copy with this record.</p>",
             _table(["New file", "Fingerprint", "Made from", "Fingerprint of the original"],

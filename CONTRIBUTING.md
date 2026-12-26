@@ -9,7 +9,7 @@ Issues are public. Do not attach a real workbook or paste real figures.
 
 1. Find the cell that is wrong and the cells its formula uses.
 2. In a new workbook, type that formula and a few invented values, until you see the same difference.
-3. Send that through the [wrong number form](https://github.com/javierecheverria1999/finsheet/issues/new?template=1-wrong-number.yml),
+3. Send that through the [wrong number form](https://github.com/javierecheverria1999/sheets2data/issues/new?template=1-wrong-number.yml),
    with what Excel gives. A workbook that Excel itself has saved is best, because Excel's own answer is then in the file.
 
 If you cannot reproduce it with invented values, describe the layout in words. That often is enough.
@@ -17,8 +17,8 @@ If you cannot reproduce it with invented values, describe the layout in words. T
 ## Work on the code
 
 ```bash
-git clone https://github.com/javierecheverria1999/finsheet
-cd finsheet
+git clone https://github.com/javierecheverria1999/sheets2data
+cd sheets2data
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install pytest xlsxwriter
@@ -32,7 +32,7 @@ It has to run on Python 3.9. Keep it small and readable, with no new libraries u
 
 ### Add an Excel function
 
-1. Write it in `src/finsheet/functions.py` (or `lookups.py`, `words.py` or `dates.py`) as a function with Excel's name in capitals. That is all it takes to register it. `num`, `text`,
+1. Write it in `src/sheets2data/functions.py` (or `lookups.py`, `words.py` or `dates.py`) as a function with Excel's name in capitals. That is all it takes to register it. `num`, `text`,
    `truth` and `Range` convert values the way Excel does. `fail("#N/A")` gives an Excel error.
 2. Add cases to the list above `test_formulas_behave_like_excel` in `tests/test_explore.py`. **Take the expected values from Excel**, not
    from its documentation. Include empty cells, text where a number belongs, and an error as input.
@@ -42,7 +42,7 @@ wrong one is believed.
 
 ### Add a check that finds problems
 
-1. Checks live in `src/finsheet/findings.py`, `findings_pasted.py` and `findings_lists.py`. Give yours a name and a title in `TITLES` (`findings_base.py`), write a function that returns `Finding`s, and call it in
+1. Checks live in `src/sheets2data/findings.py`, `findings_pasted.py` and `findings_lists.py`. Give yours a name and a title in `TITLES` (`findings_base.py`), write a function that returns `Finding`s, and call it in
    `analyse`. Add the name to `WRONG` only if it can make a figure wrong. The detail is read by someone who is not technical.
 2. Plant the problem in `demo/make_company.py` and add it to the expected list. The test fails if a check misses it or finds anything else.
 3. Run it on real workbooks with `bench/real_files.py FOLDER`, and read what it finds. Say in the pull request how many you read and how
@@ -55,8 +55,8 @@ company, and say in the pull request that you did.
 
 ### Change how it starts
 
-`bin/finsheet` (Bash), `bin/finsheet.ps1` (PowerShell) and `bin/finsheet.cmd` (Command Prompt) only look for Python. `bin/launch.py` does
-the rest. `FINSHEET_TEST_LAUNCHERS=1` adds the launcher tests to the others; they need the internet. GitHub runs them on Mac, Windows and Linux.
+`bin/sheets2data` (Bash), `bin/sheets2data.ps1` (PowerShell) and `bin/sheets2data.cmd` (Command Prompt) only look for Python. `bin/launch.py` does
+the rest. `SHEETS2DATA_TEST_LAUNCHERS=1` adds the launcher tests to the others; they need the internet. GitHub runs them on Mac, Windows and Linux.
 
 After changing the libraries in `pyproject.toml`, make `requirements.txt` again with the command at its top.
 

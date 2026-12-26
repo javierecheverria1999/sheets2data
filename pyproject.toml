@@ -3,14 +3,14 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "finsheet"
-version = "0.1.0"
-description = "Find what's wrong in your Excel files, fix it safely in copies, and see every number that changed."
+name = "sheets2data"
+version = "0.2.0"
+description = "Turn a folder of Excel files into clean, connected data, with suggestions to keep it AI-friendly and future-proof."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["excel", "spreadsheet", "xlsx", "audit", "formulas", "finance", "claude"]
+keywords = ["excel", "spreadsheet", "xlsx", "sqlite", "data-cleaning", "etl", "ai-ready", "formulas", "claude"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -22,19 +22,20 @@ classifiers = [
 dependencies = ["openpyxl>=3.1", "rapidfuzz>=3"]
 
 [project.urls]
-Source = "https://github.com/javierecheverria1999/finsheet"
-Issues = "https://github.com/javierecheverria1999/finsheet/issues"
-Changelog = "https://github.com/javierecheverria1999/finsheet/blob/main/CHANGELOG.md"
+Source = "https://github.com/javierecheverria1999/sheets2data"
+Issues = "https://github.com/javierecheverria1999/sheets2data/issues"
+Changelog = "https://github.com/javierecheverria1999/sheets2data/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 claude = ["anthropic>=1.14"]
+xls = ["xlrd>=2"]
 dev = ["pytest", "xlsxwriter"]
 
 [project.scripts]
-finsheet = "finsheet.cli:main"
+sheets2data = "sheets2data.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-finsheet = ["data/*.json", "data/*.html"]
+sheets2data = ["data/*.json", "data/*.html"]
